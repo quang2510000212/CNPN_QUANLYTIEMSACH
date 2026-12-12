@@ -1,57 +1,34 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Alert, Button, DatePicker, Input, Select, Space, Table, Typography } from 'antd'
 import dayjs from 'dayjs'
 import { fetchAuditLogs } from '../../../api/auditLogs.js'
-import { getErrorMessage } from '../../../api/errors.js'
-
-// Giá trị `action` theo api-contract.md mục 4.
-export const AUDIT_ACTIONS = [
-  'LOGIN',
-  'LOGIN_ERROR',
-  'CREATE',
-  'UPDATE',
-  'DELETE',
-  'BORROW',
-  'RETURN',
-  'PERMISSION_CHANGE',
-]
+import { useAsync } from '../../../hooks/useAsync.js'
+import { AUDIT_ACTIONS } from './auditActions.js'
 
 const PAGE_SIZE = 20
+const EMPTY_PAGE = { content: [], totalElements: 0 }
 
 export default function AuditLogsPage() {
   const [filters, setFilters] = useState({ username: '', action: undefined, range: null })
   const [paging, setPaging] = useState({ page: 0, size: PAGE_SIZE })
-  const [data, setData] = useState({ content: [], totalElements: 0 })
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
 
-  const load = useCallback(async () => {
-    const [start, end] = filters.range ?? []
-    try {
-      setData(
-        await fetchAuditLogs({
-          username: filters.username || undefined,
-          action: filters.action,
-          from: start ? start.startOf('day').toISOString() : undefined,
-          to: end ? end.endOf('day').toISOString() : undefined,
-          page: paging.page,
-          size: paging.size,
-        }),
-      )
-      setError(null)
-    } catch (e) {
-      setError(getErrorMessage(e, 'Không tải được nhật ký hoạt động'))
-    } finally {
-      setLoading(false)
-    }
-  }, [filters, paging])
-
-  useEffect(() => {
-    load()
-  }, [load])
+  const { data, loading, error, reload: load } = useAsync(
+    () => {
+      const [start, end] = filters.range ?? []
+      return fetchAuditLogs({
+        username: filters.username || undefined,
+        action: filters.action,
+        from: start ? start.startOf('day').toISOString() : undefined,
+        to: end ? end.endOf('day').toISOString() : undefined,
+        page: paging.page,
+        size: paging.size,
+      })
+    },
+    [filters, paging],
+    { initialData: EMPTY_PAGE, errorMessage: 'Không tải được nhật ký hoạt động' },
+  )
 
   const changeFilter = (patch) => {
-    setLoading(true)
     setFilters((f) => ({ ...f, ...patch }))
     setPaging((p) => ({ ...p, page: 0 }))
   }
@@ -104,13 +81,7 @@ export default function AuditLogsPage() {
           message={error}
           style={{ marginBottom: 16 }}
           action={
-            <Button
-              size="small"
-              onClick={() => {
-                setLoading(true)
-                load()
-              }}
-            >
+            <Button size="small" onClick={load}>
               Thử lại
             </Button>
           }
@@ -130,10 +101,7 @@ export default function AuditLogsPage() {
           showSizeChanger: true,
           showTotal: (total) => `Tổng ${total} bản ghi`,
         }}
-        onChange={(p) => {
-          setLoading(true)
-          setPaging({ page: p.current - 1, size: p.pageSize })
-        }}
+        onChange={(p) => setPaging({ page: p.current - 1, size: p.pageSize })}
       />
     </div>
   )

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useState } from 'react'
 import {
   Alert,
   Button,
@@ -26,10 +26,12 @@ import {
   updateReader,
 } from '../../api/readers.js'
 import { getErrorMessage, toFormFieldErrors } from '../../api/errors.js'
+import { useAsync } from '../../hooks/useAsync.js'
 import Can from '../../auth/Can.jsx'
 import ExportExcelButton from '../../components/ExportExcelButton.jsx'
 
 const PAGE_SIZE = 10
+const EMPTY_PAGE = { content: [], totalElements: 0 }
 const TYPES = [
   { value: 'STUDENT', label: 'Sinh viên' },
   { value: 'LECTURER', label: 'Giảng viên' },
@@ -44,38 +46,24 @@ const isExpired = (date) => Boolean(date) && dayjs(date).isBefore(dayjs(), 'day'
 export default function ReadersPage() {
   const [filters, setFilters] = useState({ keyword: '', type: undefined, status: undefined })
   const [paging, setPaging] = useState({ page: 0, size: PAGE_SIZE })
-  const [data, setData] = useState({ content: [], totalElements: 0 })
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
   const [dialog, setDialog] = useState(null) // { type: 'create' | 'edit' | 'extend', reader? }
   const [saving, setSaving] = useState(false)
   const [form] = Form.useForm()
 
-  const load = useCallback(async () => {
-    try {
-      setData(
-        await fetchReaders({
-          keyword: filters.keyword || undefined,
-          type: filters.type,
-          status: filters.status,
-          page: paging.page,
-          size: paging.size,
-        }),
-      )
-      setError(null)
-    } catch (e) {
-      setError(getErrorMessage(e, 'Không tải được danh sách độc giả'))
-    } finally {
-      setLoading(false)
-    }
-  }, [filters, paging])
-
-  useEffect(() => {
-    load()
-  }, [load])
+  const { data, loading, error, reload: load } = useAsync(
+    () =>
+      fetchReaders({
+        keyword: filters.keyword || undefined,
+        type: filters.type,
+        status: filters.status,
+        page: paging.page,
+        size: paging.size,
+      }),
+    [filters, paging],
+    { initialData: EMPTY_PAGE, errorMessage: 'Không tải được danh sách độc giả' },
+  )
 
   const changeFilter = (patch) => {
-    setLoading(true)
     setFilters((f) => ({ ...f, ...patch }))
     setPaging((p) => ({ ...p, page: 0 }))
   }
@@ -270,13 +258,7 @@ export default function ReadersPage() {
           message={error}
           style={{ marginBottom: 16 }}
           action={
-            <Button
-              size="small"
-              onClick={() => {
-                setLoading(true)
-                load()
-              }}
-            >
+            <Button size="small" onClick={load}>
               Thử lại
             </Button>
           }
@@ -296,10 +278,7 @@ export default function ReadersPage() {
           showSizeChanger: true,
           showTotal: (total) => `Tổng ${total} độc giả`,
         }}
-        onChange={(p) => {
-          setLoading(true)
-          setPaging({ page: p.current - 1, size: p.pageSize })
-        }}
+        onChange={(p) => setPaging({ page: p.current - 1, size: p.pageSize })}
       />
       <Modal
         title={dialog ? titles[dialog.type] : ''}

@@ -3,21 +3,13 @@ import { Alert, Button, Card, Col, DatePicker, Row, Space, Typography } from 'an
 import { FileExcelOutlined, FilePdfOutlined } from '@ant-design/icons'
 import { downloadReport } from '../../api/reports.js'
 import { getBlobErrorMessage, saveFile } from '../../utils/download.js'
-
-export const MAX_PERIOD_DAYS = 366
+import { validatePeriod } from './period.js'
 
 const REPORTS = [
   { type: 'loans', title: 'Mượn trả theo kỳ', desc: 'Thống kê lượt mượn, trả trong kỳ đã chọn.', range: true, file: 'bao-cao-muon-tra' },
   { type: 'overdue', title: 'Quá hạn hiện tại', desc: 'Danh sách các khoản mượn đang quá hạn tại thời điểm xuất.', range: false, file: 'bao-cao-qua-han' },
   { type: 'fines', title: 'Tiền phạt theo kỳ', desc: 'Tổng tiền phạt phát sinh trong kỳ đã chọn.', range: true, file: 'bao-cao-tien-phat' },
 ]
-
-/** Trả về thông báo lỗi nếu kỳ không hợp lệ, ngược lại null. */
-export function validatePeriod(range) {
-  if (!range?.[0] || !range?.[1]) return 'Vui lòng chọn kỳ báo cáo'
-  if (range[1].diff(range[0], 'day') + 1 > MAX_PERIOD_DAYS) return `Kỳ báo cáo tối đa ${MAX_PERIOD_DAYS} ngày`
-  return null
-}
 
 function ReportCard({ report }) {
   const [range, setRange] = useState(null)

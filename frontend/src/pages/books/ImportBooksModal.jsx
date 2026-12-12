@@ -3,15 +3,7 @@ import { Alert, Button, Checkbox, Modal, Result, Space, Table, Upload, message }
 import { DownloadOutlined, InboxOutlined } from '@ant-design/icons'
 import { downloadImportTemplate, importBooks } from '../../api/books.js'
 import { getBlobErrorMessage, saveFile } from '../../utils/download.js'
-
-export const MAX_IMPORT_SIZE = 5 * 1024 * 1024
-
-/** Trả về thông báo lỗi nếu file không hợp lệ, ngược lại null. */
-export function validateImportFile(file) {
-  if (!/\.xlsx$/i.test(file.name ?? '')) return 'Chỉ nhận file .xlsx'
-  if (file.size > MAX_IMPORT_SIZE) return 'File vượt quá 5MB'
-  return null
-}
+import { validateImportFile } from './importValidation.js'
 
 const ERROR_COLUMNS = [
   { title: 'Dòng', dataIndex: 'row', width: 90 },

@@ -1,39 +1,29 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Alert, Button, Drawer, Form, Input, Modal, Popconfirm, Select, Space, Table, Tag, message } from 'antd'
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons'
 import { createCopy, deleteCopy, fetchCopies, updateCopy } from '../../api/books.js'
 import { getErrorMessage, toFormFieldErrors } from '../../api/errors.js'
+import { useAsync } from '../../hooks/useAsync.js'
 import Can from '../../auth/Can.jsx'
 import { COPY_STATUS, EDITABLE_STATUSES } from './copyStatus.js'
 
 /** Drawer quản lý bản sao của một đầu sách. onChanged: gọi khi thêm/sửa/xóa để làm mới số lượng. */
 export default function CopiesDrawer({ book, onClose, onChanged }) {
   const bookId = book?.id
-  const [copies, setCopies] = useState([])
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState(null)
+  const {
+    data: loaded,
+    loading,
+    error,
+    reload: load,
+  } = useAsync(() => fetchCopies(bookId), [bookId], {
+    initialData: [],
+    errorMessage: 'Không tải được danh sách bản sao',
+    enabled: bookId != null,
+  })
+  const copies = loading ? [] : loaded
   const [editing, setEditing] = useState(null) // null = đóng, {} = thêm mới, copy = sửa
   const [saving, setSaving] = useState(false)
   const [form] = Form.useForm()
-
-  const load = useCallback(async () => {
-    if (bookId == null) return
-    try {
-      setCopies(await fetchCopies(bookId))
-      setError(null)
-    } catch (e) {
-      setError(getErrorMessage(e, 'Không tải được danh sách bản sao'))
-    } finally {
-      setLoading(false)
-    }
-  }, [bookId])
-
-  useEffect(() => {
-    if (bookId == null) return
-    setLoading(true)
-    setCopies([])
-    load()
-  }, [bookId, load])
 
   const isEdit = Boolean(editing?.id)
   const borrowed = editing?.status === 'BORROWED'
@@ -145,13 +135,7 @@ export default function CopiesDrawer({ book, onClose, onChanged }) {
           message={error}
           style={{ marginBottom: 16 }}
           action={
-            <Button
-              size="small"
-              onClick={() => {
-                setLoading(true)
-                load()
-              }}
-            >
+            <Button size="small" onClick={load}>
               Thử lại
             </Button>
           }

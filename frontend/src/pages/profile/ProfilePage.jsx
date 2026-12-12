@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Alert, Button, Descriptions, Form, Input, Spin, Tabs, Tag, Typography, message } from 'antd'
 import dayjs from 'dayjs'
 import { fetchMyProfile, updateMyProfile } from '../../api/me.js'
 import { getErrorMessage, toFormFieldErrors } from '../../api/errors.js'
+import { useAsync } from '../../hooks/useAsync.js'
 import LoansTab from './LoansTab.jsx'
 import FinesTab from './FinesTab.jsx'
 import ReservationsTab from './ReservationsTab.jsx'
@@ -14,31 +15,14 @@ const READER_STATUS = {
 }
 
 function ProfileTab() {
-  const [profile, setProfile] = useState(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
+  const { data: profile, loading, rawError, error: loadError, reload: load, setData: setProfile } = useAsync(
+    fetchMyProfile,
+    [],
+    { errorMessage: 'Không tải được hồ sơ' },
+  )
+  const error = rawError?.response?.status === 404 ? 'Tài khoản của bạn không có hồ sơ độc giả.' : loadError
   const [saving, setSaving] = useState(false)
   const [form] = Form.useForm()
-
-  const load = useCallback(async () => {
-    try {
-      const data = await fetchMyProfile()
-      setProfile(data)
-      setError(null)
-    } catch (e) {
-      setError(
-        e?.response?.status === 404
-          ? 'Tài khoản của bạn không có hồ sơ độc giả.'
-          : getErrorMessage(e, 'Không tải được hồ sơ'),
-      )
-    } finally {
-      setLoading(false)
-    }
-  }, [])
-
-  useEffect(() => {
-    load()
-  }, [load])
 
   const save = async (values) => {
     setSaving(true)
@@ -63,13 +47,7 @@ function ProfileTab() {
         showIcon
         message={error}
         action={
-          <Button
-            size="small"
-            onClick={() => {
-              setLoading(true)
-              load()
-            }}
-          >
+          <Button size="small" onClick={load}>
             Thử lại
           </Button>
         }

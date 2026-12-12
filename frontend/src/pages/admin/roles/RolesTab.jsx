@@ -1,38 +1,20 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Alert, Button, Form, Input, Modal, Popconfirm, Space, Table, Tag, message } from 'antd'
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons'
 import { createRole, deleteRole, fetchRoles, updateRole } from '../../../api/roles.js'
 import { getErrorMessage, toFormFieldErrors } from '../../../api/errors.js'
+import { useAsync } from '../../../hooks/useAsync.js'
 
 export const ROLE_NAME_PATTERN = /^[A-Z][A-Z0-9_]{2,30}$/
 
 export default function RolesTab() {
-  const [roles, setRoles] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
+  const { data: roles, loading, error, reload: load } = useAsync(fetchRoles, [], {
+    initialData: [],
+    errorMessage: 'Không tải được danh sách vai trò',
+  })
   const [editing, setEditing] = useState(null) // null = đóng, {} = thêm mới, role = sửa
   const [saving, setSaving] = useState(false)
   const [form] = Form.useForm()
-
-  const load = useCallback(async () => {
-    try {
-      setRoles(await fetchRoles())
-    } catch (e) {
-      setError(getErrorMessage(e, 'Không tải được danh sách vai trò'))
-    } finally {
-      setLoading(false)
-    }
-  }, [])
-
-  useEffect(() => {
-    load()
-  }, [load])
-
-  const reload = () => {
-    setLoading(true)
-    setError(null)
-    load()
-  }
 
   const isEdit = Boolean(editing?.name)
 
@@ -126,7 +108,7 @@ export default function RolesTab() {
           message={error}
           style={{ marginBottom: 16 }}
           action={
-            <Button size="small" onClick={reload}>
+            <Button size="small" onClick={load}>
               Thử lại
             </Button>
           }

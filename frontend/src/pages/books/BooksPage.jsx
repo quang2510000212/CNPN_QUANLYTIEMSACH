@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import {
   Alert,
   Button,
@@ -17,6 +17,7 @@ import { BarcodeOutlined, DeleteOutlined, EditOutlined, PlusOutlined, UploadOutl
 import { deleteBook, exportBooks, fetchBook, fetchBooks } from '../../api/books.js'
 import { fetchCatalog } from '../../api/catalog.js'
 import { getErrorMessage } from '../../api/errors.js'
+import { useAsync } from '../../hooks/useAsync.js'
 import Can from '../../auth/Can.jsx'
 import ExportExcelButton from '../../components/ExportExcelButton.jsx'
 import BookCover from './BookCover.jsx'
@@ -34,24 +35,28 @@ const EMPTY_FILTERS = {
   yearTo: null,
   available: false,
 }
+const EMPTY_OPTIONS = { categories: [], authors: [], publishers: [] }
+const EMPTY_PAGE = { content: [], totalElements: 0 }
 const toOptions = (list) => (list ?? []).map((i) => ({ value: i.id, label: i.name }))
 
 export default function BooksPage() {
-  const [options, setOptions] = useState({ categories: [], authors: [], publishers: [] })
   const [filters, setFilters] = useState(EMPTY_FILTERS)
   const [paging, setPaging] = useState({ page: 0, size: PAGE_SIZE })
-  const [data, setData] = useState({ content: [], totalElements: 0 })
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
   const [drawer, setDrawer] = useState({ open: false, book: null })
   const [copiesBook, setCopiesBook] = useState(null)
   const [importOpen, setImportOpen] = useState(false)
 
-  useEffect(() => {
-    Promise.all([fetchCatalog('categories'), fetchCatalog('authors'), fetchCatalog('publishers')])
-      .then(([categories, authors, publishers]) => setOptions({ categories, authors, publishers }))
-      .catch(() => message.warning('Không tải được danh mục thể loại, tác giả, nhà xuất bản'))
-  }, [])
+  const { data: options } = useAsync(
+    () =>
+      Promise.all([fetchCatalog('categories'), fetchCatalog('authors'), fetchCatalog('publishers')])
+        .then(([categories, authors, publishers]) => ({ categories, authors, publishers }))
+        .catch(() => {
+          message.warning('Không tải được danh mục thể loại, tác giả, nhà xuất bản')
+          return EMPTY_OPTIONS
+        }),
+    [],
+    { initialData: EMPTY_OPTIONS },
+  )
 
   const filterParams = useCallback(
     () => ({
@@ -66,30 +71,13 @@ export default function BooksPage() {
     [filters],
   )
 
-  const load = useCallback(async () => {
-    try {
-      setData(
-        await fetchBooks({
-          ...filterParams(),
-          page: paging.page,
-          size: paging.size,
-          sort: 'title,asc',
-        }),
-      )
-      setError(null)
-    } catch (e) {
-      setError(getErrorMessage(e, 'Không tải được danh sách sách'))
-    } finally {
-      setLoading(false)
-    }
-  }, [filterParams, paging])
-
-  useEffect(() => {
-    load()
-  }, [load])
+  const { data, loading, error, reload: load } = useAsync(
+    () => fetchBooks({ ...filterParams(), page: paging.page, size: paging.size, sort: 'title,asc' }),
+    [filterParams, paging],
+    { initialData: EMPTY_PAGE, errorMessage: 'Không tải được danh sách sách' },
+  )
 
   const changeFilter = (patch) => {
-    setLoading(true)
     setFilters((f) => ({ ...f, ...patch }))
     setPaging((p) => ({ ...p, page: 0 }))
   }
@@ -255,13 +243,7 @@ export default function BooksPage() {
           message={error}
           style={{ marginBottom: 16 }}
           action={
-            <Button
-              size="small"
-              onClick={() => {
-                setLoading(true)
-                load()
-              }}
-            >
+            <Button size="small" onClick={load}>
               Thử lại
             </Button>
           }
@@ -281,18 +263,12 @@ export default function BooksPage() {
           showSizeChanger: true,
           showTotal: (total) => `Tổng ${total} đầu sách`,
         }}
-        onChange={(p) => {
-          setLoading(true)
-          setPaging({ page: p.current - 1, size: p.pageSize })
-        }}
+        onChange={(p) => setPaging({ page: p.current - 1, size: p.pageSize })}
       />
       <ImportBooksModal
         open={importOpen}
         onClose={() => setImportOpen(false)}
-        onImported={() => {
-          setLoading(true)
-          load()
-        }}
+        onImported={load}
       />
       <CopiesDrawer book={copiesBook} onClose={() => setCopiesBook(null)} onChanged={load} />
       <BookFormDrawer
@@ -302,7 +278,6 @@ export default function BooksPage() {
         onClose={() => setDrawer({ open: false, book: null })}
         onSaved={() => {
           setDrawer({ open: false, book: null })
-          setLoading(true)
           load()
         }}
       />

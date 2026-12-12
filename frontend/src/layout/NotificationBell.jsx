@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Alert, Badge, Button, Empty, List, Popover, Spin, Typography, message } from 'antd'
 import {
   BellOutlined,
@@ -7,9 +7,6 @@ import {
   InfoCircleOutlined,
   ReadOutlined,
 } from '@ant-design/icons'
-import dayjs from 'dayjs'
-import relativeTime from 'dayjs/plugin/relativeTime'
-import 'dayjs/locale/vi'
 import {
   fetchNotifications,
   fetchUnreadCount,
@@ -17,10 +14,8 @@ import {
   markNotificationRead,
 } from '../api/notifications.js'
 import { getErrorMessage } from '../api/errors.js'
-
-dayjs.extend(relativeTime)
-
-export const POLL_INTERVAL_MS = 60_000
+import { useAsync } from '../hooks/useAsync.js'
+import { POLL_INTERVAL_MS, timeAgo } from './notificationUtils.js'
 
 const TYPE_ICONS = {
   DUE_SOON: <ClockCircleOutlined style={{ color: '#fa8c16' }} />,
@@ -29,27 +24,20 @@ const TYPE_ICONS = {
   SYSTEM: <InfoCircleOutlined style={{ color: '#1677ff' }} />,
 }
 
-/** "2026-12-12T08:00:00Z" -> "2 giờ trước" */
-export const timeAgo = (value) => (value ? dayjs(value).locale('vi').fromNow() : '')
-
 /** Chuông thông báo trên header: số chưa đọc (poll 60 giây) và danh sách 10 thông báo mới nhất. */
 export default function NotificationBell() {
-  const [count, setCount] = useState(0)
   const [open, setOpen] = useState(false)
-  const [items, setItems] = useState([])
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState(null)
+  const unread = useAsync(() => fetchUnreadCount().then((d) => d?.count ?? 0), [], { initialData: 0 })
+  const count = unread.data ?? 0
+  const { setData: setCount, reload: refreshCount } = unread
+  const list = useAsync(() => fetchNotifications({ page: 0, size: 10 }).then((p) => p?.content ?? []), [], {
+    initialData: [],
+    errorMessage: 'Không tải được thông báo',
+    enabled: open,
+  })
+  const { data: items, loading, error, setData: setItems } = list
 
-  const refreshCount = useCallback(async () => {
-    try {
-      const data = await fetchUnreadCount()
-      setCount(data?.count ?? 0)
-    } catch {
-      // lỗi mạng khi poll: giữ số cũ, thử lại ở lượt sau
-    }
-  }, [])
-
-  // Poll mỗi 60 giây, tạm dừng khi tab ẩn, cập nhật ngay khi tab hiện lại.
+  // Poll mỗi 60 giây, tạm dừng khi tab ẩn, cập nhật ngay khi tab hiện lại (lần đầu do useAsync tải).
   useEffect(() => {
     let timer = null
     const stop = () => {
@@ -68,7 +56,6 @@ export default function NotificationBell() {
         start()
       }
     }
-    refreshCount()
     if (!document.hidden) start()
     document.addEventListener('visibilitychange', onVisibility)
     return () => {
@@ -77,25 +64,9 @@ export default function NotificationBell() {
     }
   }, [refreshCount])
 
-  const loadList = useCallback(async () => {
-    setLoading(true)
-    try {
-      const page = await fetchNotifications({ page: 0, size: 10 })
-      setItems(page?.content ?? [])
-      setError(null)
-    } catch (e) {
-      setError(getErrorMessage(e, 'Không tải được thông báo'))
-    } finally {
-      setLoading(false)
-    }
-  }, [])
-
   const onOpenChange = (next) => {
     setOpen(next)
-    if (next) {
-      loadList()
-      refreshCount()
-    }
+    if (next) refreshCount()
   }
 
   const read = async (item) => {

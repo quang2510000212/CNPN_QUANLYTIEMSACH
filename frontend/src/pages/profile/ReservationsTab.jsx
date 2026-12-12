@@ -1,33 +1,19 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Alert, Button, Popconfirm, Table, message } from 'antd'
 import { cancelReservation, fetchMyReservations } from '../../api/reservations.js'
 import { getErrorMessage } from '../../api/errors.js'
+import { useAsync } from '../../hooks/useAsync.js'
 import { formatDate } from '../../utils/format.js'
-import { ReservationStatusTag } from '../../utils/labels.jsx'
+import { ReservationStatusTag } from '../../components/StatusTags.jsx'
 
 const CANCELLABLE = ['WAITING', 'READY']
 
 export default function ReservationsTab() {
-  const [items, setItems] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
+  const { data: items, loading, error, reload: load, setData: setItems } = useAsync(fetchMyReservations, [], {
+    initialData: [],
+    errorMessage: 'Không tải được danh sách đặt trước',
+  })
   const [cancellingId, setCancellingId] = useState(null)
-
-  const load = useCallback(async () => {
-    setLoading(true)
-    try {
-      setItems(await fetchMyReservations())
-      setError(null)
-    } catch (e) {
-      setError(getErrorMessage(e, 'Không tải được danh sách đặt trước'))
-    } finally {
-      setLoading(false)
-    }
-  }, [])
-
-  useEffect(() => {
-    load()
-  }, [load])
 
   const cancel = async (reservation) => {
     setCancellingId(reservation.id)

@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom/vitest'
+import { cleanup } from '@testing-library/react'
 import { message, notification } from 'antd'
-import { afterAll, afterEach } from 'vitest'
+import { afterAll, afterEach, vi } from 'vitest'
 
 // antd (responsive Sider/Grid) cần matchMedia, jsdom không có sẵn.
 if (!window.matchMedia) {
@@ -28,6 +29,8 @@ if (!window.ResizeObserver) {
 // message/notification của antd render ở root riêng (RTL không dọn): hủy và chờ một nhịp
 // để tránh cập nhật React chạy sau khi jsdom đã bị gỡ (lỗi "window is not defined").
 afterEach(async () => {
+  cleanup()
+  vi.useRealTimers()
   message.destroy()
   notification.destroy()
   await new Promise((resolve) => setTimeout(resolve, 0))

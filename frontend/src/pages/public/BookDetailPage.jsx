@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Alert, Button, Descriptions, Result, Space, Spin, Typography, message } from 'antd'
+import { Alert, Button, Descriptions, Space, Spin, Typography, message } from 'antd'
 import { useNavigate, useParams } from 'react-router-dom'
 import { fetchBook, fetchSimilarBooks } from '../../api/books.js'
 import { getErrorMessage } from '../../api/errors.js'

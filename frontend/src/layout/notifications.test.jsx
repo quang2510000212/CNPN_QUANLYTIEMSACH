@@ -5,7 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as api from '../api/notifications.js'
 import { AuthContext, defaultAuthValue } from '../auth/AuthContext.js'
 import HeaderAuth from './HeaderAuth.jsx'
-import NotificationBell, { POLL_INTERVAL_MS, timeAgo } from './NotificationBell.jsx'
+import NotificationBell from './NotificationBell.jsx'
+import { POLL_INTERVAL_MS, timeAgo } from './notificationUtils.js'
 
 vi.mock('../api/notifications.js')
 

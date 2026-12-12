@@ -1,4 +1,3 @@
-import { useCallback, useEffect, useState } from 'react'
 import { Alert, Button, Card, Col, Empty, Row, Skeleton, Statistic } from 'antd'
 import {
   Bar,
@@ -19,37 +18,15 @@ import {
   fetchLoansByMonth,
   fetchTopBooks,
 } from '../../api/dashboard.js'
-import { getErrorMessage } from '../../api/errors.js'
-import { formatMoney } from '../../utils/format.js'
+import { useAsync } from '../../hooks/useAsync.js'
+import { formatMoney, formatMonth } from '../../utils/format.js'
 
 const COLORS = ['#1677ff', '#13a8a8', '#fa8c16', '#722ed1', '#52c41a', '#eb2f96', '#faad14', '#2f54eb', '#a0d911', '#8c8c8c']
 const PRIMARY = COLORS[0]
 const SECONDARY = COLORS[1]
 
-/** "2026-01" -> "01/2026" */
-export const formatMonth = (month) => {
-  const m = /^(\d{4})-(\d{2})/.exec(month ?? '')
-  return m ? `${m[2]}/${m[1]}` : (month ?? '')
-}
-
 /** Tải dữ liệu một khối, có trạng thái loading/lỗi riêng và thử lại. */
-function useBlock(fetcher) {
-  const [state, setState] = useState({ data: null, loading: true, error: null })
-  const load = useCallback(() => {
-    let cancelled = false
-    setState((s) => ({ ...s, loading: true, error: null }))
-    fetcher()
-      .then((data) => !cancelled && setState({ data, loading: false, error: null }))
-      .catch(
-        (e) => !cancelled && setState({ data: null, loading: false, error: getErrorMessage(e, 'Không tải được dữ liệu') }),
-      )
-    return () => {
-      cancelled = true
-    }
-  }, [fetcher])
-  useEffect(() => load(), [load])
-  return { ...state, reload: load }
-}
+const useBlock = (fetcher) => useAsync(fetcher, [fetcher])
 
 /** Khung một khối biểu đồ với loading / lỗi / rỗng. */
 function ChartCard({ title, block, children }) {

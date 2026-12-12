@@ -5,7 +5,7 @@ import { DeleteOutlined } from '@ant-design/icons'
 import { fetchLoanItemByBarcode, returnLoanItems } from '../../api/loans.js'
 import { getErrorMessage } from '../../api/errors.js'
 import { formatDate, formatMoney } from '../../utils/format.js'
-import { CONDITIONS, FINE_REASONS } from '../../utils/labels.jsx'
+import { CONDITIONS, FINE_REASONS } from '../../utils/labels.js'
 
 const CONDITION_OPTIONS = Object.entries(CONDITIONS).map(([value, label]) => ({ value, label }))
 

@@ -8,6 +8,6 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: true,
-    setupFiles: './src/test/setup.js',
+    setupFiles: ['./src/test/guardLateWork.js', './src/test/setup.js'],
   },
 })

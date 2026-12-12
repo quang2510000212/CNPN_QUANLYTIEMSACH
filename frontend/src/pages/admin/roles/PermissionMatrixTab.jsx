@@ -1,58 +1,45 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Alert, Button, Checkbox, Space, Table, Tag, Tooltip, message } from 'antd'
 import { fetchRolePermissions, saveRolePermissions } from '../../../api/roles.js'
 import { getErrorMessage } from '../../../api/errors.js'
+import { useAsync } from '../../../hooks/useAsync.js'
 import { buildRows } from './buildRows.js'
 
 const sameSet = (a, b) => a.length === b.length && a.every((x) => b.includes(x))
 
 export default function PermissionMatrixTab() {
-  const [data, setData] = useState(null) // { roles, permissions, matrix }
-  const [draft, setDraft] = useState({}) // role -> string[] (bản đang sửa)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
+  const { data, loading, error, reload } = useAsync(fetchRolePermissions, [], {
+    errorMessage: 'Không tải được ma trận quyền',
+  })
+  const [local, setLocal] = useState({ source: null, saved: {}, edits: {} }) // theo từng lần tải: đã lưu / đang sửa
   const [savingRole, setSavingRole] = useState(null)
 
-  const load = useCallback(async () => {
-    try {
-      const result = await fetchRolePermissions()
-      setData(result)
-      setDraft(Object.fromEntries(result.roles.map((r) => [r.name, [...(result.matrix[r.name] ?? [])]])))
-    } catch (e) {
-      setError(getErrorMessage(e, 'Không tải được ma trận quyền'))
-    } finally {
-      setLoading(false)
-    }
-  }, [])
-
-  useEffect(() => {
-    load()
-  }, [load])
-
-  const reload = () => {
-    setLoading(true)
-    setError(null)
-    load()
-  }
-
+  const current = local.source === data ? local : { source: data, saved: {}, edits: {} }
+  const matrix = (role) => current.saved[role] ?? data?.matrix[role] ?? []
+  const draft = (role) => current.edits[role] ?? matrix(role)
   const rows = useMemo(() => buildRows(data?.permissions ?? []), [data])
 
-  const isDirty = (role) => !sameSet(draft[role] ?? [], data?.matrix[role] ?? [])
-  const adminLosesRoleManage = () => draft.ADMIN !== undefined && !draft.ADMIN.includes('ROLE_MANAGE')
+  const isDirty = (role) => !sameSet(draft(role), matrix(role))
+  const adminLosesRoleManage = () => current.edits.ADMIN !== undefined && !current.edits.ADMIN.includes('ROLE_MANAGE')
 
   const toggle = (role, code, checked) => {
-    setDraft((prev) => {
-      const current = prev[role] ?? []
-      return { ...prev, [role]: checked ? [...current, code] : current.filter((c) => c !== code) }
+    setLocal((prev) => {
+      const base = prev.source === data ? prev : { source: data, saved: {}, edits: {} }
+      const cur = base.edits[role] ?? base.saved[role] ?? data?.matrix[role] ?? []
+      const next = checked ? [...cur, code] : cur.filter((c) => c !== code)
+      return { ...base, edits: { ...base.edits, [role]: next } }
     })
   }
 
   const save = async (role) => {
     setSavingRole(role)
     try {
-      const result = await saveRolePermissions(role, draft[role])
-      setData((prev) => ({ ...prev, matrix: { ...prev.matrix, [role]: result.permissions } }))
-      setDraft((prev) => ({ ...prev, [role]: [...result.permissions] }))
+      const result = await saveRolePermissions(role, draft(role))
+      setLocal((prev) => {
+        const base = prev.source === data ? prev : { source: data, saved: {}, edits: {} }
+        const { [role]: _removed, ...edits } = base.edits
+        return { ...base, saved: { ...base.saved, [role]: [...result.permissions] }, edits }
+      })
       message.success(`Đã lưu quyền của vai trò ${role}`)
     } catch (e) {
       message.error(getErrorMessage(e, 'Không lưu được phân quyền'))
@@ -107,8 +94,8 @@ export default function PermissionMatrixTab() {
         onCell: (row) => (row.group ? { colSpan: 0 } : {}),
         render: (_, row) => {
           if (row.group) return null
-          const checked = (draft[role.name] ?? []).includes(row.code)
-          const changed = checked !== (data.matrix[role.name] ?? []).includes(row.code)
+          const checked = draft(role.name).includes(row.code)
+          const changed = checked !== matrix(role.name).includes(row.code)
           return (
             <Checkbox
               checked={checked}

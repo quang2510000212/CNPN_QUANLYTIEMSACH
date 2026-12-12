@@ -1,9 +1,8 @@
-import { useCallback, useEffect, useState } from 'react'
 import { Alert, Button, Checkbox, Empty, Input, InputNumber, Pagination, Select, Space, Spin, Typography } from 'antd'
 import { useSearchParams } from 'react-router-dom'
 import { fetchBooks } from '../../api/books.js'
 import { fetchCatalog } from '../../api/catalog.js'
-import { getErrorMessage } from '../../api/errors.js'
+import { useAsync } from '../../hooks/useAsync.js'
 import BookGrid from './BookGrid.jsx'
 
 export const SEARCH_PAGE_SIZE = 12
@@ -16,11 +15,6 @@ const toInt = (v) => {
 /** Trang tra cứu công khai; bộ lọc và trang hiện tại nằm trên URL query. */
 export default function SearchPage() {
   const [params, setParams] = useSearchParams()
-  const [categories, setCategories] = useState([])
-  const [authors, setAuthors] = useState([])
-  const [data, setData] = useState({ content: [], totalElements: 0 })
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
 
   const keyword = params.get('keyword') ?? ''
   const categoryId = toInt(params.get('categoryId'))
@@ -30,37 +24,24 @@ export default function SearchPage() {
   const available = params.get('available') === 'true'
   const page = Math.max(toInt(params.get('page')) ?? 1, 1) // trên URL đếm từ 1
 
-  useEffect(() => {
-    fetchCatalog('categories').then(setCategories).catch(() => {})
-    fetchCatalog('authors').then(setAuthors).catch(() => {})
-  }, [])
-
-  const load = useCallback(async () => {
-    try {
-      setData(
-        await fetchBooks({
-          keyword: keyword || undefined,
-          categoryId,
-          authorId,
-          yearFrom,
-          yearTo,
-          available: available ? true : undefined,
-          page: page - 1,
-          size: SEARCH_PAGE_SIZE,
-          sort: 'title,asc',
-        }),
-      )
-      setError(null)
-    } catch (e) {
-      setError(getErrorMessage(e, 'Không tải được danh sách sách'))
-    } finally {
-      setLoading(false)
-    }
-  }, [keyword, categoryId, authorId, yearFrom, yearTo, available, page])
-
-  useEffect(() => {
-    load()
-  }, [load])
+  const { data: categories } = useAsync(() => fetchCatalog('categories').catch(() => []), [], { initialData: [] })
+  const { data: authors } = useAsync(() => fetchCatalog('authors').catch(() => []), [], { initialData: [] })
+  const { data, loading, error, reload: load } = useAsync(
+    () =>
+      fetchBooks({
+        keyword: keyword || undefined,
+        categoryId,
+        authorId,
+        yearFrom,
+        yearTo,
+        available: available ? true : undefined,
+        page: page - 1,
+        size: SEARCH_PAGE_SIZE,
+        sort: 'title,asc',
+      }),
+    [keyword, categoryId, authorId, yearFrom, yearTo, available, page],
+    { initialData: { content: [], totalElements: 0 }, errorMessage: 'Không tải được danh sách sách' },
+  )
 
   /** Cập nhật tham số URL; đổi bộ lọc thì về trang 1. */
   const update = (patch, { keepPage = false } = {}) => {
@@ -70,7 +51,6 @@ export default function SearchPage() {
       else next.set(k, String(v))
     })
     if (!keepPage) next.delete('page')
-    setLoading(true)
     setParams(next)
   }
 
@@ -137,13 +117,7 @@ export default function SearchPage() {
           message={error}
           style={{ marginBottom: 16 }}
           action={
-            <Button
-              size="small"
-              onClick={() => {
-                setLoading(true)
-                load()
-              }}
-            >
+            <Button size="small" onClick={load}>
               Thử lại
             </Button>
           }

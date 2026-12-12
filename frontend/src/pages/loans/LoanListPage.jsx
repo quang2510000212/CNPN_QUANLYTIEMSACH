@@ -1,12 +1,13 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Alert, Select, Switch, Table, Tabs, Tag, Space, Typography } from 'antd'
 import dayjs from 'dayjs'
 import { exportLoans, fetchLoans, fetchReservations } from '../../api/loans.js'
-import { getErrorMessage } from '../../api/errors.js'
+import { useAsync } from '../../hooks/useAsync.js'
 import Can from '../../auth/Can.jsx'
 import ExportExcelButton from '../../components/ExportExcelButton.jsx'
 import { formatDate } from '../../utils/format.js'
-import { RESERVATION_STATUSES, ReservationStatusTag } from '../../utils/labels.jsx'
+import { RESERVATION_STATUSES } from '../../utils/labels.js'
+import { ReservationStatusTag } from '../../components/StatusTags.jsx'
 
 const PAGE_SIZE = 10
 const LOAN_STATUSES = [
@@ -18,26 +19,12 @@ const CONDITION_LABEL = { GOOD: 'Bình thường', DAMAGED: 'Hư hỏng', LOST: 
 /** Hook phân trang server dùng chung cho hai tab. */
 function usePagedList(fetcher, filters) {
   const [paging, setPaging] = useState({ page: 0, size: PAGE_SIZE })
-  const [data, setData] = useState({ content: [], totalElements: 0 })
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
   const filterKey = JSON.stringify(filters)
-
-  const load = useCallback(async () => {
-    setLoading(true)
-    try {
-      setData(await fetcher({ ...JSON.parse(filterKey), page: paging.page, size: paging.size }))
-      setError(null)
-    } catch (e) {
-      setError(getErrorMessage(e, 'Không tải được danh sách'))
-    } finally {
-      setLoading(false)
-    }
-  }, [fetcher, filterKey, paging])
-
-  useEffect(() => {
-    load()
-  }, [load])
+  const { data, loading, error } = useAsync(
+    () => fetcher({ ...JSON.parse(filterKey), page: paging.page, size: paging.size }),
+    [fetcher, filterKey, paging],
+    { initialData: { content: [], totalElements: 0 }, errorMessage: 'Không tải được danh sách' },
+  )
 
   const pagination = {
     current: paging.page + 1,

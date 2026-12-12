@@ -1,19 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Button, Drawer, Form, Input, InputNumber, Select, Space, Upload, message } from 'antd'
 import { UploadOutlined } from '@ant-design/icons'
 import { createBook, updateBook, uploadCover } from '../../api/books.js'
 import { getErrorMessage, toFormFieldErrors } from '../../api/errors.js'
 import BookCover from './BookCover.jsx'
-
-export const MAX_COVER_SIZE = 2 * 1024 * 1024
-const COVER_TYPES = ['image/jpeg', 'image/png']
-
-/** Trả về thông báo lỗi nếu file ảnh bìa không hợp lệ (jpg/png, ≤ 2MB), ngược lại null. */
-export function validateCover(file) {
-  if (!COVER_TYPES.includes(file.type)) return 'Ảnh bìa chỉ nhận định dạng JPG hoặc PNG'
-  if (file.size > MAX_COVER_SIZE) return 'Ảnh bìa tối đa 2MB'
-  return null
-}
+import { validateCover } from './coverValidation.js'
 
 const toOptions = (list) => (list ?? []).map((i) => ({ value: i.id, label: i.name }))
 
@@ -27,12 +18,14 @@ export default function BookFormDrawer({ open, book, options, onClose, onSaved }
   const [coverFile, setCoverFile] = useState(null)
   const isEdit = Boolean(book)
 
-  useEffect(() => {
-    if (!open) return
-    form.resetFields()
-    setCoverFile(null)
-    if (book) {
-      form.setFieldsValue({
+  // Mỗi lần mở Drawer: bỏ file ảnh bìa đã chọn lần trước (đặt lại state ngay trong lúc render, không dùng effect).
+  const [wasOpen, setWasOpen] = useState(open)
+  if (open !== wasOpen) {
+    setWasOpen(open)
+    if (open) setCoverFile(null)
+  }
+  const initialValues = book
+    ? {
         isbn: book.isbn,
         title: book.title,
         authorIds: (book.authors ?? []).map((a) => a.id),
@@ -41,9 +34,8 @@ export default function BookFormDrawer({ open, book, options, onClose, onSaved }
         publishYear: book.publishYear,
         price: book.price,
         description: book.description,
-      })
-    }
-  }, [open, book, form])
+      }
+    : undefined
 
   const beforeUpload = (file) => {
     const problem = validateCover(file)
@@ -114,7 +106,7 @@ export default function BookFormDrawer({ open, book, options, onClose, onSaved }
         </Space>
       }
     >
-      <Form form={form} layout="vertical">
+      <Form form={form} layout="vertical" preserve={false} initialValues={initialValues}>
         <Form.Item
           name="isbn"
           label="ISBN"

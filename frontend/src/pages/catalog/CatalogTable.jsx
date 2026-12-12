@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Alert, Button, Form, Input, Modal, Popconfirm, Space, Table, message } from 'antd'
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons'
 import {
@@ -8,38 +8,20 @@ import {
   updateCatalogItem,
 } from '../../api/catalog.js'
 import { getErrorMessage, toFormFieldErrors } from '../../api/errors.js'
+import { useAsync } from '../../hooks/useAsync.js'
 
 /**
  * Bảng CRUD dùng chung cho thể loại / tác giả / nhà xuất bản.
  * resource: 'categories' | 'authors' | 'publishers'; label: tên hiển thị thường ("thể loại").
  */
 export default function CatalogTable({ resource, label }) {
-  const [items, setItems] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
+  const { data: items, loading, error, reload: load } = useAsync(() => fetchCatalog(resource), [resource], {
+    initialData: [],
+    errorMessage: `Không tải được danh sách ${label}`,
+  })
   const [editing, setEditing] = useState(null) // null = đóng, {} = thêm mới, item = sửa
   const [saving, setSaving] = useState(false)
   const [form] = Form.useForm()
-
-  const load = useCallback(async () => {
-    try {
-      setItems(await fetchCatalog(resource))
-      setError(null)
-    } catch (e) {
-      setError(getErrorMessage(e, `Không tải được danh sách ${label}`))
-    } finally {
-      setLoading(false)
-    }
-  }, [resource, label])
-
-  useEffect(() => {
-    load()
-  }, [load])
-
-  const reload = () => {
-    setLoading(true)
-    load()
-  }
 
   const isEdit = Boolean(editing?.id)
 
@@ -128,7 +110,7 @@ export default function CatalogTable({ resource, label }) {
           message={error}
           style={{ marginBottom: 16 }}
           action={
-            <Button size="small" onClick={reload}>
+            <Button size="small" onClick={load}>
               Thử lại
             </Button>
           }

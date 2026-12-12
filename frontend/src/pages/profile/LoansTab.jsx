@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Alert, Button, Popconfirm, Table, Tag, Tooltip, message } from 'antd'
 import { fetchMyLoans, renewMyLoan } from '../../api/me.js'
 import { getErrorMessage } from '../../api/errors.js'
+import { useAsync } from '../../hooks/useAsync.js'
 import { formatDate } from '../../utils/format.js'
 import BookCover from '../books/BookCover.jsx'
 
@@ -20,26 +21,11 @@ function renewBlockedReason(loan) {
 /** status: ACTIVE (sách đang mượn) | RETURNED (lịch sử). */
 export default function LoansTab({ status }) {
   const active = status === 'ACTIVE'
-  const [loans, setLoans] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
+  const { data: loans, loading, error, reload: load, setData: setLoans } = useAsync(() => fetchMyLoans(status), [status], {
+    initialData: [],
+    errorMessage: 'Không tải được danh sách mượn',
+  })
   const [renewingId, setRenewingId] = useState(null)
-
-  const load = useCallback(async () => {
-    setLoading(true)
-    try {
-      setLoans(await fetchMyLoans(status))
-      setError(null)
-    } catch (e) {
-      setError(getErrorMessage(e, 'Không tải được danh sách mượn'))
-    } finally {
-      setLoading(false)
-    }
-  }, [status])
-
-  useEffect(() => {
-    load()
-  }, [load])
 
   const renew = async (loan) => {
     setRenewingId(loan.loanItemId)
