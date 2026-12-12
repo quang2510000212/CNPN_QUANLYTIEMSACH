@@ -16,10 +16,8 @@ import vn.edu.hutech.thuvien.config.ClockConfig;
 import vn.edu.hutech.thuvien.loan.entity.Reservation;
 import vn.edu.hutech.thuvien.loan.entity.ReservationStatus;
 import vn.edu.hutech.thuvien.loan.repository.ReservationRepository;
-import vn.edu.hutech.thuvien.notification.entity.Notification;
 import vn.edu.hutech.thuvien.notification.entity.NotificationType;
-import vn.edu.hutech.thuvien.notification.repository.NotificationRepository;
-import vn.edu.hutech.thuvien.reader.entity.Reader;
+import vn.edu.hutech.thuvien.notification.service.NotificationService;
 
 /**
  * Hàng đợi đặt trước: khi một bản sao được trả/nhả, chuyển cho người chờ lâu nhất (reservation READY, bản sao
@@ -31,11 +29,11 @@ public class ReservationQueueService {
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private final ReservationRepository reservations;
-    private final NotificationRepository notifications;
+    private final NotificationService notifications;
     private final LoanRulesService loanRules;
     private final Clock clock;
 
-    public ReservationQueueService(ReservationRepository reservations, NotificationRepository notifications,
+    public ReservationQueueService(ReservationRepository reservations, NotificationService notifications,
                                    LoanRulesService loanRules, Clock clock) {
         this.reservations = reservations;
         this.notifications = notifications;
@@ -68,19 +66,11 @@ public class ReservationQueueService {
     }
 
     private void notifyReady(Reservation reservation) {
-        Reader reader = reservation.getReader();
-        if (reader.getKeycloakUserId() == null) {
-            return; // độc giả chưa có tài khoản đăng nhập: không có người nhận thông báo
-        }
+        // NotificationService bỏ qua độc giả chưa có tài khoản đăng nhập (không có người nhận)
         String until = DATE.format(ZonedDateTime.ofInstant(reservation.getHoldUntil(), ClockConfig.ZONE));
-        Notification n = new Notification();
-        n.setRecipientKeycloakId(reader.getKeycloakUserId());
-        n.setReaderId(reader.getId());
-        n.setType(NotificationType.RESERVATION_READY);
-        n.setTitle("Sách đặt trước đã sẵn sàng");
-        n.setMessage("Sách \"" + reservation.getBook().getTitle() + "\" bạn đặt trước đã sẵn sàng. "
-                + "Vui lòng đến thư viện nhận sách trước ngày " + until + ".");
-        n.setCreatedAt(reservation.getReadyAt());
-        notifications.save(n);
+        notifications.notify(reservation.getReader(), NotificationType.RESERVATION_READY,
+                "Sách đặt trước đã sẵn sàng",
+                "Sách \"" + reservation.getBook().getTitle() + "\" bạn đặt trước đã sẵn sàng. "
+                        + "Vui lòng đến thư viện nhận sách trước ngày " + until + ".");
     }
 }

@@ -38,4 +38,9 @@ public interface BookCopyRepository extends JpaRepository<BookCopy, Long> {
     /** Bản sao của đầu sách theo trạng thái, kèm khóa ghi (dùng khi nhả bản sao RESERVED). */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     List<BookCopy> findByBookIdAndStatusOrderById(Long bookId, CopyStatus status);
+
+    /** Số lớn nhất trong các mã vạch dạng BC + chữ số (0 nếu chưa có) để sinh mã vạch tiếp theo. */
+    @Query(value = "select coalesce(max(cast(substring(barcode from 3) as bigint)), 0) from book_copies "
+            + "where barcode ~ '^BC[0-9]{1,15}$'", nativeQuery = true)
+    long maxAutoBarcodeNumber();
 }

@@ -50,7 +50,8 @@ class ReservationExpiryServiceTest {
         LoanRules rules = new LoanRules();
         rules.setHoldDays(3);
         when(loanRules.current()).thenReturn(rules);
-        ReservationQueueService queue = new ReservationQueueService(reservations, notifications, loanRules, CLOCK);
+        ReservationQueueService queue = new ReservationQueueService(reservations,
+                new vn.edu.hutech.thuvien.notification.service.NotificationService(notifications, CLOCK), loanRules, CLOCK);
         ReservationService reservationService = new ReservationService(reservations, null, null, copies, null,
                 queue, CLOCK);
         return new ReservationExpiryService(reservations, reservationService, CLOCK);

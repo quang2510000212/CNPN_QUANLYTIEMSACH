@@ -178,6 +178,13 @@ public class BookService {
                 book.getPrice(), book.getCreatedAt(), book.getUpdatedAt());
     }
 
+    /** Dựng BookSummary cho danh sách sách (giữ nguyên thứ tự), đếm bản sao bằng một query gom nhóm. */
+    @Transactional(readOnly = true)
+    public List<BookSummary> summarize(List<Book> list) {
+        Map<Long, BookCopyCount> counts = countsFor(list.stream().map(Book::getId).toList());
+        return list.stream().map(book -> toSummary(book, counts)).toList();
+    }
+
     BookSummary toSummary(Book book, Map<Long, BookCopyCount> counts) {
         BookCopyCount count = counts.get(book.getId());
         return new BookSummary(book.getId(), book.getIsbn(), book.getTitle(), authorRefs(book),

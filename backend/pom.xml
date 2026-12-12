@@ -89,6 +89,19 @@
             <version>2.0.3</version>
         </dependency>
 
+        <!-- Gửi email nhắc hạn (Mailpit khi chạy local, cổng 1025) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-mail</artifactId>
+        </dependency>
+
+        <!-- Import/export Excel (.xlsx) -->
+        <dependency>
+            <groupId>org.apache.poi</groupId>
+            <artifactId>poi-ooxml</artifactId>
+            <version>5.4.1</version>
+        </dependency>
+
         <!-- Kiểm thử -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

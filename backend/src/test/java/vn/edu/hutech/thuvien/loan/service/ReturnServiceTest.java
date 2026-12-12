@@ -78,7 +78,8 @@ class ReturnServiceTest {
         when(loanRules.current()).thenReturn(rules);
         when(reservations.findFirstByBookIdAndStatusOrderByCreatedAtAscIdAsc(any(), any()))
                 .thenReturn(Optional.empty());
-        ReservationQueueService queue = new ReservationQueueService(reservations, notifications, loanRules, CLOCK);
+        ReservationQueueService queue = new ReservationQueueService(reservations,
+                new vn.edu.hutech.thuvien.notification.service.NotificationService(notifications, CLOCK), loanRules, CLOCK);
         service = new ReturnService(loanItems, fines, loanRules, queue, CLOCK);
     }
 

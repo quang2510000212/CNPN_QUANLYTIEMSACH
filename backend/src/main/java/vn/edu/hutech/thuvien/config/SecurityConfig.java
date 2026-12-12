@@ -34,7 +34,7 @@ public class SecurityConfig {
     /** Danh mục tra cứu công khai: chỉ phương thức GET. */
     private static final String[] PUBLIC_GET_PATHS = {
             "/api/categories", "/api/authors", "/api/publishers",
-            "/api/books", "/api/books/{id:\\d+}", "/api/files/covers/*"
+            "/api/books", "/api/books/{id:\\d+}", "/api/books/{id:\\d+}/similar", "/api/files/covers/*"
     };
 
     @Bean

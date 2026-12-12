@@ -17,8 +17,11 @@ spring:
     locations: classpath:db/migration
   servlet:
     multipart:
-      max-file-size: 2MB
-      max-request-size: 3MB
+      max-file-size: 5MB
+      max-request-size: 6MB
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
   security:
     oauth2:
       resourceserver:
@@ -27,6 +30,9 @@ spring:
           issuer-uri: ${KEYCLOAK_ISSUER:http://localhost:8080/realms/thu-vien}
 
 app:
+  mail:
+    # Địa chỉ gửi email nhắc hạn trả sách
+    from: ${MAIL_FROM:noreply@thuvien.local}
   # Thư mục lưu file upload (ảnh bìa tại {upload-dir}/covers)
   upload-dir: ${UPLOAD_DIR:uploads}
   cors:
