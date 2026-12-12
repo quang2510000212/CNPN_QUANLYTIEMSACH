@@ -1,10 +1,5 @@
 import { Button, Result } from 'antd'
 import { useNavigate } from 'react-router-dom'
-import PlaceholderPage from './PlaceholderPage.jsx'
-
-export const FinesPage = () => (
-  <PlaceholderPage title="Khoản phạt" description="Thu tiền phạt và in biên nhận." />
-)
 
 function StatusResult({ status, title, subTitle }) {
   const navigate = useNavigate()

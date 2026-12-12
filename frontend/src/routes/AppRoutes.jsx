@@ -5,7 +5,6 @@ import RequirePermission from '../auth/RequirePermission.jsx'
 import AppLayout from '../layout/AppLayout.jsx'
 import {
   ForbiddenPage,
-  FinesPage,
   NotFoundPage,
 } from '../pages/pages.jsx'
 import UsersPage from '../pages/admin/users/UsersPage.jsx'
@@ -17,6 +16,7 @@ import SearchPage from '../pages/public/SearchPage.jsx'
 import BooksPage from '../pages/books/BooksPage.jsx'
 import CatalogPage from '../pages/catalog/CatalogPage.jsx'
 import ReadersPage from '../pages/readers/ReadersPage.jsx'
+import FinesPage from '../pages/fines/FinesPage.jsx'
 import LoanCreatePage from '../pages/loans/LoanCreatePage.jsx'
 import LoanListPage from '../pages/loans/LoanListPage.jsx'
 import ReturnPage from '../pages/loans/ReturnPage.jsx'
