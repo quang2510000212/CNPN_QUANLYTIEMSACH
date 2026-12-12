@@ -2,8 +2,12 @@ package vn.edu.hutech.thuvien.loan.repository;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
+
+import jakarta.persistence.LockModeType;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import vn.edu.hutech.thuvien.loan.entity.LoanItem;
@@ -38,4 +42,14 @@ public interface LoanItemRepository extends JpaRepository<LoanItem, Long> {
     /** Các dòng mượn của nhiều phiếu bằng một query; nạp sẵn bản sao và sách (không N+1). */
     @Query("select i from LoanItem i join fetch i.copy c join fetch c.book where i.loan.id in :loanIds order by i.id")
     List<LoanItem> findByLoanIds(@Param("loanIds") Collection<Long> loanIds);
+
+    /** Lượt mượn đang mở (chưa trả) của bản sao theo mã vạch; nạp sẵn phiếu, độc giả, bản sao, sách. */
+    @Query("select i from LoanItem i join fetch i.loan l join fetch l.reader join fetch i.copy c join fetch c.book "
+            + "where c.barcode = :barcode and i.returnedAt is null")
+    Optional<LoanItem> findOpenByBarcode(@Param("barcode") String barcode);
+
+    /** Đọc các lượt mượn theo id kèm khóa ghi để hai quầy không cùng trả một cuốn. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select i from LoanItem i where i.id in :ids")
+    List<LoanItem> findAllByIdForUpdate(@Param("ids") Collection<Long> ids);
 }

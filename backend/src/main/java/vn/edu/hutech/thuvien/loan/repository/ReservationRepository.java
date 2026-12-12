@@ -21,4 +21,7 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
 
     /** Đặt trước đang ở trạng thái {@code status} của một độc giả cho một đầu sách (nếu có). */
     Optional<Reservation> findFirstByBookIdAndReaderIdAndStatus(Long bookId, Long readerId, ReservationStatus status);
+
+    /** Người đặt trước đang chờ lâu nhất của một đầu sách (theo created_at, rồi id). */
+    Optional<Reservation> findFirstByBookIdAndStatusOrderByCreatedAtAscIdAsc(Long bookId, ReservationStatus status);
 }
