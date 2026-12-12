@@ -1,0 +1,125 @@
+{
+  "realm": "thu-vien",
+  "displayName": "Thư viện RBAC",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": true,
+  "registrationEmailAsUsername": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": true,
+  "rememberMe": true,
+  "verifyEmail": false,
+  "bruteForceProtected": true,
+  "permanentLockout": false,
+  "failureFactor": 5,
+  "waitIncrementSeconds": 60,
+  "maxFailureWaitSeconds": 900,
+  "minimumQuickLoginWaitSeconds": 60,
+  "quickLoginCheckMilliSeconds": 1000,
+  "maxDeltaTimeSeconds": 43200,
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 1800,
+  "internationalizationEnabled": true,
+  "supportedLocales": ["vi", "en"],
+  "defaultLocale": "vi",
+  "eventsEnabled": true,
+  "eventsExpiration": 2592000,
+  "enabledEventTypes": ["LOGIN", "LOGIN_ERROR", "LOGOUT", "REGISTER", "RESET_PASSWORD"],
+  "adminEventsEnabled": true,
+  "roles": {
+    "realm": [
+      { "name": "ADMIN", "description": "Quản trị hệ thống" },
+      { "name": "LIBRARIAN", "description": "Thủ thư" },
+      { "name": "READER", "description": "Độc giả" },
+      { "name": "offline_access", "description": "${role_offline-access}" },
+      { "name": "uma_authorization", "description": "${role_uma_authorization}" },
+      {
+        "name": "default-roles-thu-vien",
+        "description": "Vai trò mặc định cho tài khoản mới",
+        "composite": true,
+        "composites": { "realm": ["offline_access", "uma_authorization", "READER"] }
+      }
+    ]
+  },
+  "defaultRole": {
+    "name": "default-roles-thu-vien",
+    "description": "Vai trò mặc định cho tài khoản mới",
+    "composite": true,
+    "clientRole": false
+  },
+  "clients": [
+    {
+      "clientId": "thuvien-frontend",
+      "name": "Thư viện - Frontend ReactJS",
+      "enabled": true,
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "rootUrl": "http://localhost:5173",
+      "baseUrl": "/",
+      "redirectUris": ["http://localhost:5173/*"],
+      "webOrigins": ["http://localhost:5173"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:5173/*"
+      }
+    },
+    {
+      "clientId": "thuvien-backend-admin",
+      "name": "Thư viện - Backend gọi Keycloak Admin API",
+      "enabled": true,
+      "publicClient": false,
+      "protocol": "openid-connect",
+      "clientAuthenticatorType": "client-secret",
+      "secret": "dev-only-change-me",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true
+    }
+  ],
+  "users": [
+    {
+      "username": "service-account-thuvien-backend-admin",
+      "enabled": true,
+      "serviceAccountClientId": "thuvien-backend-admin",
+      "clientRoles": {
+        "realm-management": ["manage-users", "view-users", "query-users", "view-realm", "manage-realm"]
+      }
+    },
+    {
+      "username": "admin1",
+      "email": "admin1@thuvien.local",
+      "firstName": "Quản trị",
+      "lastName": "Viên",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [{ "type": "password", "value": "Admin@123", "temporary": false }],
+      "realmRoles": ["default-roles-thu-vien", "ADMIN"]
+    },
+    {
+      "username": "thuthu1",
+      "email": "thuthu1@thuvien.local",
+      "firstName": "Thủ",
+      "lastName": "Thư",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [{ "type": "password", "value": "Thuthu@123", "temporary": false }],
+      "realmRoles": ["default-roles-thu-vien", "LIBRARIAN"]
+    },
+    {
+      "username": "docgia1",
+      "email": "docgia1@thuvien.local",
+      "firstName": "Độc",
+      "lastName": "Giả",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [{ "type": "password", "value": "Docgia@123", "temporary": false }],
+      "realmRoles": ["default-roles-thu-vien"]
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+# Môi trường phát triển: PostgreSQL + Keycloak
+# Chạy: docker compose -f infra/docker-compose.yml up -d
+#  - PostgreSQL : localhost:5432  (db thuvien / user thuvien / pass thuvien)
+#  - Keycloak   : http://localhost:8080  (admin / admin), realm "thu-vien" được import tự động
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: thuvien-postgres
+    environment:
+      POSTGRES_DB: thuvien
+      POSTGRES_USER: thuvien
+      POSTGRES_PASSWORD: thuvien
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/init-keycloak-db.sql:/docker-entrypoint-initdb.d/init-keycloak-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U thuvien -d thuvien"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    container_name: thuvien-keycloak
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: thuvien
+      KC_DB_PASSWORD: thuvien
+      KC_HTTP_PORT: 8080
+      KC_HOSTNAME_STRICT: "false"
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./keycloak/realm-thu-vien.json:/opt/keycloak/data/import/realm-thu-vien.json:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pgdata:
