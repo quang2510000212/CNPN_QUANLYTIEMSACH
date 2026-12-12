@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import vn.edu.hutech.thuvien.admin.keycloak.KeycloakAdminClient;
 import vn.edu.hutech.thuvien.admin.keycloak.KeycloakRole;
 import vn.edu.hutech.thuvien.admin.permission.RolePermissionRepository;
+import vn.edu.hutech.thuvien.audit.Audited;
 import vn.edu.hutech.thuvien.common.exception.BusinessException;
 import vn.edu.hutech.thuvien.common.exception.NotFoundException;
 import vn.edu.hutech.thuvien.security.PermissionService;
@@ -62,6 +63,7 @@ public class RoleService {
         return keycloak.getRole(name);
     }
 
+    @Audited(action = "CREATE", entityType = "ROLE")
     public RoleResponse create(String name, String description) {
         if (name == null || !NAME_PATTERN.matcher(name).matches()) {
             throw new BusinessException("Tên vai trò chỉ gồm chữ in hoa, số, dấu gạch dưới; bắt đầu bằng chữ, dài 3-31 ký tự");
@@ -71,6 +73,7 @@ public class RoleService {
         return new RoleResponse(name, desc, SYSTEM_ROLES.contains(name));
     }
 
+    @Audited(action = "UPDATE", entityType = "ROLE")
     public RoleResponse update(String name, String description) {
         requireRole(name);
         String desc = normalize(description);
@@ -78,6 +81,7 @@ public class RoleService {
         return new RoleResponse(name, desc, SYSTEM_ROLES.contains(name));
     }
 
+    @Audited(action = "DELETE", entityType = "ROLE")
     @Transactional
     public void delete(String name) {
         if (SYSTEM_ROLES.contains(name)) {

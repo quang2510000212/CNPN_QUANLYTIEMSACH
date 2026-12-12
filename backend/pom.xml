@@ -40,6 +40,11 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-cache</artifactId>
         </dependency>
+        <!-- Spring AOP: ghi nhật ký hoạt động qua @Audited (AuditAspect) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-aop</artifactId>
+        </dependency>
 
         <!-- Bảo mật: Keycloak cấp JWT, backend là OAuth2 Resource Server -->
         <dependency>

@@ -15,6 +15,7 @@ import vn.edu.hutech.thuvien.admin.keycloak.KeycloakAdminClient;
 import vn.edu.hutech.thuvien.admin.keycloak.KeycloakRole;
 import vn.edu.hutech.thuvien.admin.keycloak.KeycloakUser;
 import vn.edu.hutech.thuvien.admin.role.RoleService;
+import vn.edu.hutech.thuvien.audit.Audited;
 import vn.edu.hutech.thuvien.common.exception.BusinessException;
 import vn.edu.hutech.thuvien.common.web.PageResponse;
 
@@ -59,6 +60,7 @@ public class UserAdminService {
         return toResponse(keycloak.getUser(id), businessRoles(id));
     }
 
+    @Audited(action = "CREATE", entityType = "USER")
     public UserResponse create(String username, String email, String firstName, String lastName,
                                String password, List<String> roles) {
         List<KeycloakRole> toAssign = resolveRoles(roles);
@@ -69,12 +71,14 @@ public class UserAdminService {
         return get(id);
     }
 
+    @Audited(action = "UPDATE", entityType = "USER")
     public UserResponse update(String id, String email, String firstName, String lastName) {
         keycloak.updateUser(id, email.trim(), firstName, lastName);
         return get(id);
     }
 
     /** Khóa/mở khóa tài khoản; không cho người dùng tự khóa chính mình (currentUserId = sub của JWT). */
+    @Audited(action = "UPDATE", entityType = "USER")
     public UserResponse setEnabled(String id, boolean enabled, String currentUserId) {
         if (!enabled && id.equals(currentUserId)) {
             throw new BusinessException("Không thể tự khóa tài khoản của chính mình");
@@ -84,6 +88,7 @@ public class UserAdminService {
     }
 
     /** Thay toàn bộ vai trò nghiệp vụ; các vai trò mặc định của Keycloak được giữ nguyên. */
+    @Audited(action = "UPDATE", entityType = "USER")
     public UserResponse setRoles(String id, List<String> roles) {
         List<KeycloakRole> wanted = resolveRoles(roles);
         List<KeycloakRole> current = keycloak.getUserRealmRoles(id).stream()
@@ -103,6 +108,7 @@ public class UserAdminService {
     }
 
     /** Gửi email yêu cầu đặt lại mật khẩu. */
+    @Audited(action = "RESET_PASSWORD", entityType = "USER")
     public void resetPassword(String id) {
         keycloak.executeActionsEmail(id, List.of("UPDATE_PASSWORD"));
     }

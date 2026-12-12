@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import vn.edu.hutech.thuvien.admin.role.RoleResponse;
 import vn.edu.hutech.thuvien.admin.role.RoleService;
+import vn.edu.hutech.thuvien.audit.Audited;
 import vn.edu.hutech.thuvien.common.exception.BusinessException;
 import vn.edu.hutech.thuvien.security.PermissionService;
 
@@ -63,6 +64,7 @@ public class PermissionMatrixService {
     }
 
     /** Thay toàn bộ quyền của vai trò rồi xóa cache để có hiệu lực ở lần gọi API kế tiếp. */
+    @Audited(action = "PERMISSION_CHANGE", entityType = "ROLE_PERMISSION")
     @Transactional
     public RolePermissionResult replace(String roleName, List<String> codes) {
         roleService.get(roleName); // 404 nếu vai trò không tồn tại
