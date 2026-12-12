@@ -93,7 +93,7 @@ Quy ước: quyền ghi `công khai` là không cần đăng nhập; `đăng nh�
 | FR-12 | Thủ thư thêm, sửa, xóa đầu sách (ISBN, tên, tác giả, thể loại, NXB, năm xuất bản, mô tả, giá); ISBN trùng trả 409; không xóa được sách còn bản sao đang mượn hoặc có lịch sử mượn/đặt trước (409) | US-04.1 | `BOOK_MANAGE` |
 | FR-13 | Tải ảnh bìa (jpg/png, tối đa 2 MB) và phục vụ ảnh công khai qua `/api/files/covers/{filename}` | US-04.1 | `BOOK_MANAGE` (tải lên) |
 | FR-14 | Quản lý bản sao: xem danh sách theo sách, thêm (mã vạch duy nhất, 409 nếu trùng), sửa kệ và trạng thái, xóa (409 nếu đang mượn hoặc có lịch sử); không đổi tay sang hoặc khỏi trạng thái BORROWED | US-04.3 | `BOOK_VIEW` (xem); `BOOK_MANAGE` (ghi) |
-| FR-15 | Tra cứu sách theo từ khóa (tên, tác giả, ISBN; không phân biệt hoa thường, hỗ trợ không dấu), lọc theo thể loại, tác giả, NXB, năm, còn sẵn; phân trang và sắp xếp theo `title`, `publishYear`, `createdAt` | US-07.1 | công khai |
+| FR-15 | Tra cứu sách theo từ khóa (tên, tác giả, ISBN; không phân biệt hoa thường, hỗ trợ không dấu), lọc theo thể loại, tác giả, NXB, năm, còn sẵn; phân trang và sắp xếp theo `title`, `publishYear`, `createdAt` (trường sắp xếp khác trả 400; `size` tối đa 100, lớn hơn thì cắt về 100) | US-07.1 | công khai |
 | FR-16 | Xem chi tiết sách (số bản sao, số bản sẵn sàng) và danh sách sách tương tự (cùng thể loại, tác giả) | US-07.1, US-09.1 | công khai |
 | FR-17 | Gợi ý sách cho độc giả đã đăng nhập theo nội dung (thể loại, tác giả) kết hợp độ phổ biến, không gợi ý sách đã mượn; độc giả mới thấy sách mượn nhiều | US-09.1 | đăng nhập |
 | FR-18 | Import sách từ file Excel (.xlsx, tối đa 5 MB): tải file mẫu, kiểm tra từng dòng, báo lỗi theo dòng; chế độ mặc định không ghi gì nếu có lỗi, chế độ `skipErrors=true` bỏ qua dòng lỗi | US-07.2 | `BOOK_IMPORT` |
@@ -131,7 +131,7 @@ Quy ước: quyền ghi `công khai` là không cần đăng nhập; `đăng nh�
 | Mã | Yêu cầu | US | Quyền |
 |---|---|---|---|
 | FR-37 | Dashboard: thẻ số liệu (tổng đầu sách, bản sao, đang mượn, quá hạn, độc giả hoạt động, tổng tiền phạt chưa thu), biểu đồ lượt mượn theo tháng, top sách mượn nhiều, tỷ trọng thể loại | US-08.1 | `REPORT_VIEW` |
-| FR-38 | Xuất báo cáo PDF hoặc Excel: thống kê mượn trả theo kỳ, danh sách quá hạn hiện tại, tổng tiền phạt theo kỳ | US-08.2 | `REPORT_VIEW` |
+| FR-38 | Xuất báo cáo PDF hoặc Excel: thống kê mượn trả theo kỳ, danh sách quá hạn hiện tại, tổng tiền phạt theo kỳ; kỳ báo cáo phải có `from`, `to`, `from` không sau `to`, tối đa 366 ngày; `format` chỉ nhận `pdf` hoặc `xlsx`; vi phạm trả 400 | US-08.2 | `REPORT_VIEW` |
 | FR-39 | Export danh sách phiếu mượn ra Excel theo bộ lọc | US-07.3 | `REPORT_VIEW` |
 | FR-40 | Thông báo trong ứng dụng (biểu tượng chuông): danh sách, đếm chưa đọc, đánh dấu đã đọc từng thông báo hoặc tất cả; loại DUE_SOON, OVERDUE, RESERVATION_READY, SYSTEM | US-08.3 | đăng nhập |
 | FR-41 | Job 07:00 hằng ngày nhắc trả sách trước hạn 2 ngày (DUE_SOON) và ngày đầu quá hạn (OVERDUE): lưu thông báo và gửi email cho độc giả | US-08.3 | — (hệ thống) |
@@ -243,5 +243,5 @@ Quy ước: quyền ghi `công khai` là không cần đăng nhập; `đăng nh�
 
 ### 5.2 Lưu ý về sai khác giữa hợp đồng và cài đặt
 
-- Hợp đồng ghi job hằng ngày 07:00 cho cả nhắc hạn và hủy đặt trước hết hạn; trong cài đặt, nhắc hạn chạy 07:00 (`DueReminderJob`) còn hết hạn đặt trước chạy 00:05 (`ReservationExpiryService`). Tài liệu này theo cài đặt.
+- Hợp đồng (`docs/api-contract.md`, mục 8) đã tách lịch job theo cài đặt từ KAN-134: nhắc hạn chạy 07:00 (`DueReminderJob`), hết hạn đặt trước chạy 00:05 (`ReservationExpiryService`). Không còn sai khác về lịch job.
 - `unpaidFines` của độc giả là **số khoản** phạt chưa đóng, không phải số tiền; tổng tiền chưa thu nằm ở `unpaidFinesTotal` của dashboard.
