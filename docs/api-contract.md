@@ -151,17 +151,17 @@ Fine      = { id, reader: {id, fullName, cardNumber}, loanItemId, bookTitle, amo
 |---|---|---|
 | GET | `/api/loan-rules` | LoanRules |
 | PUT | `/api/loan-rules` [ROLE_MANAGE] | LoanRules |
-| GET | `/api/loans/check?cardNumber=` [LOAN_CREATE] | `{ reader, eligible, reasons[], activeLoans, maxBooks, unpaidFines }` — lý do: thẻ hết hạn, thẻ khóa, vượt số sách, còn nợ phạt |
+| GET | `/api/loans/check?cardNumber=` [LOAN_CREATE] | `{ reader: Reader, eligible, reasons[], activeLoans, maxBooks, unpaidFines (số khoản) }` — lý do: thẻ hết hạn, thẻ khóa, vượt số sách, còn nợ phạt |
 | POST | `/api/loans` [LOAN_CREATE] | `{ readerId, barcodes[] }` → Loan. 400 kèm lý do nếu không đủ điều kiện hoặc bản sao không AVAILABLE (READY chỉ cho đúng người đặt) |
 | GET | `/api/loans?readerId=&status=ACTIVE\|RETURNED&overdue=true&page=` [LOAN_CREATE] | Page Loan |
 | GET | `/api/loans/{id}` [LOAN_CREATE] | Loan |
-| GET | `/api/loan-items/by-barcode/{barcode}` [LOAN_RETURN] | `{ loanItem, loan, reader, overdueDays, estimatedFine }` của lượt mượn đang mở |
+| GET | `/api/loan-items/by-barcode/{barcode}` [LOAN_RETURN] | `{ loanItem, loan, reader: {id, fullName, cardNumber}, overdueDays, estimatedFine (chỉ phạt trễ hạn) }` của lượt mượn đang mở |
 | POST | `/api/loans/return` [LOAN_RETURN] | `{ items: [{ loanItemId, condition: GOOD\|DAMAGED\|LOST }] }` → `{ returned: LoanItem[], fines: Fine[] }`. Phạt trễ = ngày trễ × finePerDay; hư hỏng/mất = giá sách × rate. Bản sao chuyển AVAILABLE hoặc READY cho người đặt đầu hàng đợi |
 | GET | `/api/loans/export?<bộ lọc>` [REPORT_VIEW] | xlsx |
 | GET | `/api/reservations?status=&page=` [LOAN_CREATE] | Page Reservation |
 | GET | `/api/fines?status=&readerId=&page=` [FINE_MANAGE] | Page Fine |
 | POST | `/api/fines/{id}/pay` [FINE_MANAGE] | → Fine (PAID) |
-| GET | `/api/fines/{id}/receipt` [FINE_MANAGE] | PDF biên nhận |
+| GET | `/api/fines/{id}/receipt` [FINE_MANAGE] | PDF biên nhận (400 nếu khoản phạt chưa PAID) |
 
 ## 8. Thông báo
 
