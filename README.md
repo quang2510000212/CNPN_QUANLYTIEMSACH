@@ -48,6 +48,7 @@ Website quản lý thư viện với nghiệp vụ trọng tâm là **phân quy�
 - GitHub ↔ Jira: ứng dụng GitHub for Jira, commit/nhánh/PR ghi mã `KAN-xx`
 - Hướng dẫn chi tiết: [docs/huong-dan-github-jira.md](docs/huong-dan-github-jira.md)
 - Lý do chọn đề tài: [docs/00-phan-tich-chon-de-tai.md](docs/00-phan-tich-chon-de-tai.md)
+- Tài liệu phân tích – thiết kế (khảo sát, SRS, use case, kiến trúc, ma trận quyền): [docs/analysis/README.md](docs/analysis/README.md)
 
 ## Kế hoạch 8 tuần
 
@@ -78,7 +79,7 @@ Website quản lý thư viện với nghiệp vụ trọng tâm là **phân quy�
 backend/    Spring Boot 3 (Java 21, Maven) – REST API, Spring Security Resource Server, Flyway
 frontend/   ReactJS (Vite, Ant Design, React Router, Axios, keycloak-js)
 infra/      docker-compose.yml: PostgreSQL 16 + Keycloak 26 (import realm thu-vien)
-docs/       Phân tích chọn đề tài, hướng dẫn GitHub + Jira
+docs/       Phân tích chọn đề tài, hướng dẫn GitHub + Jira, docs/analysis (SRS, use case, kiến trúc, ma trận quyền)
 jira/       Backlog dự phòng (đã có trên Jira, không import lại)
 tools/      Script tạo issue GitHub từ backlog
 .claude/    Skill quy trình làm việc cho Claude (kan-jira-github-workflow)
