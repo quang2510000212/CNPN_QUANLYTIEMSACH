@@ -38,6 +38,12 @@ public class NotificationService {
      */
     @Transactional
     public Notification notify(Reader reader, NotificationType type, String title, String message) {
+        return notify(reader, type, title, message, null);
+    }
+
+    /** Như {@link #notify(Reader, NotificationType, String, String)} kèm {@code refId} của đối tượng liên quan. */
+    @Transactional
+    public Notification notify(Reader reader, NotificationType type, String title, String message, Long refId) {
         if (reader == null || reader.getKeycloakUserId() == null) {
             return null;
         }
@@ -47,6 +53,7 @@ public class NotificationService {
         n.setType(type);
         n.setTitle(title);
         n.setMessage(message);
+        n.setRefId(refId);
         n.setCreatedAt(clock.instant());
         return notifications.save(n);
     }

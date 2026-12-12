@@ -122,4 +122,9 @@ public interface LoanItemRepository extends JpaRepository<LoanItem, Long> {
     @Query("select i from LoanItem i join fetch i.loan l join fetch l.reader join fetch i.copy c join fetch c.book "
             + "where i.returnedAt is null and i.dueDate < :today order by i.dueDate asc, i.id asc")
     List<LoanItem> findOverdueOpen(@Param("today") LocalDate today, Pageable pageable);
+
+    /** Các cuốn đang mượn có hạn trả đúng ngày {@code dueDate}; nạp sẵn phiếu, độc giả, sách (dùng cho job nhắc hạn). */
+    @Query("select i from LoanItem i join fetch i.loan l join fetch l.reader join fetch i.copy c join fetch c.book "
+            + "where i.returnedAt is null and i.dueDate = :dueDate order by i.id")
+    List<LoanItem> findOpenByDueDate(@Param("dueDate") LocalDate dueDate);
 }

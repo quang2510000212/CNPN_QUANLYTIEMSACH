@@ -40,6 +40,10 @@ public class Notification {
     @Column(name = "read")
     private boolean read;
 
+    /** Đối tượng liên quan (ví dụ id dòng mượn với DUE_SOON/OVERDUE), dùng để tránh gửi trùng; có thể null. */
+    @Column(name = "ref_id")
+    private Long refId;
+
     @Column(name = "created_at")
     private Instant createdAt;
 
@@ -104,6 +108,14 @@ public class Notification {
 
     public void setRead(boolean read) {
         this.read = read;
+    }
+
+    public Long getRefId() {
+        return refId;
+    }
+
+    public void setRefId(Long refId) {
+        this.refId = refId;
     }
 
     public Instant getCreatedAt() {
