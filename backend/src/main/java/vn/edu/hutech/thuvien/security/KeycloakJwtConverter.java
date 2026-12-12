@@ -45,7 +45,7 @@ public class KeycloakJwtConverter implements Converter<Jwt, AbstractAuthenticati
         return new JwtAuthenticationToken(jwt, authorities, username != null ? username : jwt.getSubject());
     }
 
-    static Set<String> extractRealmRoles(Jwt jwt) {
+    public static Set<String> extractRealmRoles(Jwt jwt) {
         Set<String> roles = new TreeSet<>();
         Map<String, Object> realmAccess = jwt.getClaimAsMap("realm_access");
         if (realmAccess != null && realmAccess.get("roles") instanceof Collection<?> list) {

@@ -6,6 +6,7 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import vn.edu.hutech.thuvien.audit.Audited;
 import vn.edu.hutech.thuvien.common.exception.ConflictException;
 import vn.edu.hutech.thuvien.common.exception.NotFoundException;
 import vn.edu.hutech.thuvien.loan.entity.FineStatus;
@@ -81,6 +82,7 @@ public class ReaderService {
         return ReaderResponse.from(reader, activeLoans, unpaidFines);
     }
 
+    @Audited(action = "UPDATE", entityType = "READER")
     @Transactional
     public ReaderResponse updateProfile(Long readerId, String fullName, String phone) {
         Reader reader = readers.findById(readerId)
