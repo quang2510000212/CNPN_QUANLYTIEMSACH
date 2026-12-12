@@ -2,14 +2,23 @@ package vn.edu.hutech.thuvien.loan.repository;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
+import jakarta.persistence.LockModeType;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import vn.edu.hutech.thuvien.loan.entity.Fine;
 import vn.edu.hutech.thuvien.loan.entity.FineStatus;
 
-public interface FineRepository extends JpaRepository<Fine, Long> {
+public interface FineRepository extends JpaRepository<Fine, Long>, JpaSpecificationExecutor<Fine> {
 
     long countByReaderIdAndStatus(Long readerId, FineStatus status);
 
@@ -23,4 +32,19 @@ public interface FineRepository extends JpaRepository<Fine, Long> {
             + "from Fine f where f.reader.id in :readerIds and f.status = :status group by f.reader.id")
     List<ReaderCount> countByReaderIdsAndStatus(@Param("readerIds") Collection<Long> readerIds,
                                                 @Param("status") FineStatus status);
+
+    /** Tra cứu phân trang theo điều kiện; nạp sẵn độc giả, lượt mượn, bản sao, sách (không N+1). */
+    @Override
+    @EntityGraph(attributePaths = {"reader", "loanItem", "loanItem.copy", "loanItem.copy.book"})
+    Page<Fine> findAll(Specification<Fine> spec, Pageable pageable);
+
+    /** Khoản phạt kèm chi tiết, dùng để in biên nhận. */
+    @Query("select f from Fine f join fetch f.reader left join fetch f.loanItem li left join fetch li.copy c "
+            + "left join fetch c.book where f.id = :id")
+    Optional<Fine> findByIdWithDetails(@Param("id") Long id);
+
+    /** Đọc khoản phạt kèm khóa ghi để hai quầy không cùng thu một khoản. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select f from Fine f where f.id = :id")
+    Optional<Fine> findByIdForUpdate(@Param("id") Long id);
 }

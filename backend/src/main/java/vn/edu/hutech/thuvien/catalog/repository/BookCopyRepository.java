@@ -3,7 +3,10 @@ package vn.edu.hutech.thuvien.catalog.repository;
 import java.util.Collection;
 import java.util.List;
 
+import jakarta.persistence.LockModeType;
+
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import vn.edu.hutech.thuvien.catalog.entity.BookCopy;
@@ -26,4 +29,13 @@ public interface BookCopyRepository extends JpaRepository<BookCopy, Long> {
             + "sum(case when c.status = vn.edu.hutech.thuvien.catalog.entity.CopyStatus.AVAILABLE then 1 else 0 end)) "
             + "from BookCopy c where c.book.id in :bookIds group by c.book.id")
     List<BookCopyCount> countByBookIds(@Param("bookIds") Collection<Long> bookIds);
+
+    /** Đọc bản sao theo mã vạch kèm khóa ghi (PESSIMISTIC_WRITE) để hai quầy không cùng mượn một bản sao. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select c from BookCopy c where c.barcode in :barcodes")
+    List<BookCopy> findAllByBarcodeForUpdate(@Param("barcodes") Collection<String> barcodes);
+
+    /** Bản sao của đầu sách theo trạng thái, kèm khóa ghi (dùng khi nhả bản sao RESERVED). */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    List<BookCopy> findByBookIdAndStatusOrderById(Long bookId, CopyStatus status);
 }

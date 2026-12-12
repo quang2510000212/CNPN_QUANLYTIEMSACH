@@ -1,6 +1,7 @@
 package vn.edu.hutech.thuvien.loan.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
@@ -19,6 +20,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import vn.edu.hutech.thuvien.catalog.entity.Book;
 import vn.edu.hutech.thuvien.catalog.entity.BookCopy;
+import vn.edu.hutech.thuvien.common.exception.BusinessException;
+import vn.edu.hutech.thuvien.common.exception.NotFoundException;
 import vn.edu.hutech.thuvien.loan.entity.Fine;
 import vn.edu.hutech.thuvien.loan.entity.FineReason;
 import vn.edu.hutech.thuvien.loan.entity.FineStatus;
@@ -235,5 +238,77 @@ class MyLoanServiceTest {
         assertThat(result.get(1).loanItemId()).isNull();
         assertThat(result.get(1).bookTitle()).isNull();
         assertThat(result.get(1).status()).isEqualTo(FineStatus.PAID);
+    }
+
+    private void stubRenew(LoanItem item, int maxRenewals, List<Long> waitingBookIds) {
+        when(loanItems.findOwnedById(item.getId(), 7L)).thenReturn(Optional.of(item));
+        LoanRules r = rules(maxRenewals);
+        r.setLoanDays(14);
+        when(loanRules.findById(1)).thenReturn(Optional.of(r));
+        when(reservations.findBookIdsWithStatus(List.of(item.getCopy().getBook().getId()), ReservationStatus.WAITING))
+                .thenReturn(waitingBookIds);
+    }
+
+    @Test
+    void renewExtendsDueDateByLoanDays() {
+        LoanItem item = item(1, 5, TODAY.plusDays(2), 0, null);
+        stubRenew(item, 1, List.of());
+
+        MyLoanResponse r = service.renew(1L, 7L);
+
+        assertThat(item.getDueDate()).isEqualTo(TODAY.plusDays(16));
+        assertThat(item.getRenewCount()).isEqualTo(1);
+        assertThat(r.dueDate()).isEqualTo(TODAY.plusDays(16));
+        assertThat(r.renewCount()).isEqualTo(1);
+        assertThat(r.canRenew()).isFalse();
+    }
+
+    @Test
+    void renewOnDueDateIsAllowed() {
+        LoanItem item = item(1, 5, TODAY, 0, null);
+        stubRenew(item, 2, List.of());
+
+        MyLoanResponse r = service.renew(1L, 7L);
+
+        assertThat(r.dueDate()).isEqualTo(TODAY.plusDays(14));
+        assertThat(r.canRenew()).isTrue();
+    }
+
+    @Test
+    void renewNotMineIsNotFound() {
+        when(loanItems.findOwnedById(1L, 7L)).thenReturn(Optional.empty());
+        assertThatThrownBy(() -> service.renew(1L, 7L)).isInstanceOf(NotFoundException.class);
+    }
+
+    @Test
+    void renewOverdueIsRejected() {
+        LoanItem item = item(1, 5, TODAY.minusDays(1), 0, null);
+        stubRenew(item, 1, List.of());
+        assertThatThrownBy(() -> service.renew(1L, 7L)).isInstanceOf(BusinessException.class)
+                .hasMessageContaining("quá hạn");
+        assertThat(item.getRenewCount()).isZero();
+    }
+
+    @Test
+    void renewBeyondLimitIsRejected() {
+        LoanItem item = item(1, 5, TODAY.plusDays(2), 1, null);
+        stubRenew(item, 1, List.of());
+        assertThatThrownBy(() -> service.renew(1L, 7L)).isInstanceOf(BusinessException.class)
+                .hasMessageContaining("tối đa");
+    }
+
+    @Test
+    void renewWithWaitingReservationIsRejected() {
+        LoanItem item = item(1, 5, TODAY.plusDays(2), 0, null);
+        stubRenew(item, 1, List.of(5L));
+        assertThatThrownBy(() -> service.renew(1L, 7L)).isInstanceOf(BusinessException.class)
+                .hasMessageContaining("đặt trước");
+    }
+
+    @Test
+    void renewAlreadyReturnedIsRejected() {
+        LoanItem item = item(1, 5, TODAY.plusDays(2), 0, Instant.parse("2026-12-10T03:00:00Z"));
+        when(loanItems.findOwnedById(1L, 7L)).thenReturn(Optional.of(item));
+        assertThatThrownBy(() -> service.renew(1L, 7L)).isInstanceOf(BusinessException.class);
     }
 }

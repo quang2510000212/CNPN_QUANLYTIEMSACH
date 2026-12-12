@@ -4,6 +4,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -20,6 +21,7 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import vn.edu.hutech.thuvien.common.exception.BusinessException;
 import vn.edu.hutech.thuvien.common.exception.NotFoundException;
 import vn.edu.hutech.thuvien.config.SecurityConfig;
 import vn.edu.hutech.thuvien.loan.entity.FineReason;
@@ -158,6 +160,49 @@ class MyLoanControllerTest {
         mockMvc.perform(get("/api/me/fines")
                         .with(jwt().jwt(j -> j.subject("u-9"))
                                 .authorities(new SimpleGrantedAuthority("LOAN_VIEW_OWN"))))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void renewReturnsUpdatedLoan() throws Exception {
+        when(readerService.requireByKeycloakId("u-1")).thenReturn(reader(7L));
+        when(myLoanService.renew(1L, 7L)).thenReturn(loan());
+
+        mockMvc.perform(post("/api/me/loans/1/renew")
+                        .with(jwt().jwt(j -> j.subject("u-1"))
+                                .authorities(new SimpleGrantedAuthority("LOAN_RENEW_OWN"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.loanItemId").value(1))
+                .andExpect(jsonPath("$.dueDate").value("2026-12-15"));
+    }
+
+    @Test
+    void renewWithoutPermissionReturns403() throws Exception {
+        mockMvc.perform(post("/api/me/loans/1/renew")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("LOAN_VIEW_OWN"))))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void renewRuleViolationReturns400WithReason() throws Exception {
+        when(readerService.requireByKeycloakId("u-1")).thenReturn(reader(7L));
+        when(myLoanService.renew(1L, 7L)).thenThrow(new BusinessException("Sách đã quá hạn, không thể gia hạn"));
+
+        mockMvc.perform(post("/api/me/loans/1/renew")
+                        .with(jwt().jwt(j -> j.subject("u-1"))
+                                .authorities(new SimpleGrantedAuthority("LOAN_RENEW_OWN"))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Sách đã quá hạn, không thể gia hạn"));
+    }
+
+    @Test
+    void renewNotMineReturns404() throws Exception {
+        when(readerService.requireByKeycloakId("u-1")).thenReturn(reader(7L));
+        when(myLoanService.renew(9L, 7L)).thenThrow(new NotFoundException("Không tìm thấy lượt mượn"));
+
+        mockMvc.perform(post("/api/me/loans/9/renew")
+                        .with(jwt().jwt(j -> j.subject("u-1"))
+                                .authorities(new SimpleGrantedAuthority("LOAN_RENEW_OWN"))))
                 .andExpect(status().isNotFound());
     }
 }
