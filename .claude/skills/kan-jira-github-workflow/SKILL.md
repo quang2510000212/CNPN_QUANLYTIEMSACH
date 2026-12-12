@@ -28,7 +28,7 @@ Lọc ticket theo mảng: `project = KAN AND labels = role-backend` / `role-fron
 ## Quy tắc bắt buộc
 
 1. **Trước khi bắt đầu ticket:** chuyển ticket (sub-task, và story cha nếu đang To Do) sang **In Progress** bằng `transitionJiraIssue` với `targetStatus: {"name": "In Progress"}`.
-2. **Mỗi ticket một nhánh:** `feature/KAN-xx-mo-ta-ngan` tạo từ `develop`. Subagent làm trong worktree riêng: `git worktree add ../wt-<fe|be>-KAN-xx -b feature/KAN-xx-... develop`.
+2. **Mỗi ticket một nhánh:** `feature/KAN-xx-mo-ta-ngan` tạo từ `develop`. Các ticket nối tiếp nhau giao cho cùng một subagent có thể làm trên một nhánh (`feature/KAN-74-KAN-79-...`), nhưng **mỗi commit chỉ thuộc một ticket** và bắt đầu bằng đúng mã đó. Subagent làm trong worktree riêng: `git worktree add ../wt-<fe|be> -b feature/KAN-xx-... develop`.
 3. **Commit phải bắt đầu bằng mã ticket:** `KAN-xx <mô tả ngắn, tiếng Việt không dấu hoặc có dấu>`. Nhiều ticket thì ghi đủ: `KAN-75 KAN-78 ...`. Không commit không có mã KAN.
 4. **Review trước khi merge** (điều phối làm): đọc `git diff develop...feature/KAN-xx`, kiểm theo checklist dưới; chưa đạt thì trả lại subagent kèm nhận xét cụ thể.
 5. **Merge:** `git checkout develop && git merge --no-ff feature/KAN-xx -m "KAN-xx Merge <mô tả>"`, rồi `git push origin develop` (dùng `-c push.negotiate=true`).
