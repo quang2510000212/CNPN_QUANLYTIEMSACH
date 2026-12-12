@@ -277,6 +277,21 @@ class ReturnServiceTest {
         assertThatThrownBy(() -> service.lookup("BC1")).isInstanceOf(NotFoundException.class);
     }
 
+    @Test
+    void returnDamagedOrLostWithZeroPriceCreatesNoFine() {
+        assertThat(giveBack(item(1, TODAY, 0), ItemCondition.DAMAGED).fines()).isEmpty();
+        assertThat(giveBack(item(2, TODAY, 0), ItemCondition.LOST).fines()).isEmpty();
+    }
+
+    @Test
+    void returnLostFinesFullPrice() {
+        ReturnResponse res = giveBack(item(1, TODAY, 80000), ItemCondition.LOST);
+
+        assertThat(res.fines()).hasSize(1);
+        assertThat(res.fines().get(0).reason()).isEqualTo(FineReason.LOST);
+        assertThat(res.fines().get(0).amount()).isEqualTo(80000);
+    }
+
     private static Reservation waiting() {
         Book book = new Book();
         book.setId(10L);

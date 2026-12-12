@@ -53,3 +53,7 @@ management:
     web:
       exposure:
         include: health,info
+  health:
+    # SMTP không chạy (Mailpit tắt) không được làm /actuator/health trả 503 (health check của Docker/Render/CI)
+    mail:
+      enabled: false

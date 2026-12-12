@@ -113,4 +113,26 @@ class PermissionMatrixServiceTest {
         assertThat(result.permissions()).containsExactly("BOOK_MANAGE", "BOOK_VIEW");
         assertThat(result.role()).isEqualTo("LIBRARIAN");
     }
+
+    @Test
+    void replaceAdminKeepingRoleManageSucceeds() {
+        when(permissions.findByCodeIn(any()))
+                .thenReturn(List.of(permission(1, "BOOK_VIEW"), permission(2, "ROLE_MANAGE")));
+
+        RolePermissionResult result = service.replace("ADMIN", List.of("BOOK_VIEW", "ROLE_MANAGE"));
+
+        verify(rolePermissions).deleteByRoleName("ADMIN");
+        verify(permissionService).evictCache();
+        assertThat(result.permissions()).containsExactly("BOOK_VIEW", "ROLE_MANAGE");
+    }
+
+    @Test
+    void replaceNonAdminRoleMayOmitRoleManage() {
+        when(permissions.findByCodeIn(any())).thenReturn(List.of(permission(1, "BOOK_VIEW")));
+
+        RolePermissionResult result = service.replace("READER", List.of("BOOK_VIEW"));
+
+        assertThat(result.permissions()).containsExactly("BOOK_VIEW");
+        verify(permissionService).evictCache();
+    }
 }
