@@ -1,0 +1,573 @@
+[
+  {
+    "title": "KAN-4 [EP-01] Khởi động dự án & phân tích yêu cầu",
+    "labels": [
+      "epic",
+      "EP-01"
+    ],
+    "milestone": "Tuần 1",
+    "body": "**Epic** – Thiết lập công cụ làm việc nhóm (GitHub, Jira), khảo sát nghiệp vụ thư viện, viết SRS và use case.\n\n**Tuần:** 1\n\n**User stories:**\n- [ ] US-01.1 Thiết lập GitHub, Jira và quy ước làm việc\n- [ ] US-01.2 Khảo sát nghiệp vụ thư viện\n- [ ] US-01.3 Viết SRS và đặc tả use case\n\nJira: https://hutech-team-zrrxvogn.atlassian.net/browse/KAN-4"
+  },
+  {
+    "title": "KAN-15 [US-01.1] Thiết lập GitHub, Jira và quy ước làm việc",
+    "labels": [
+      "user-story",
+      "EP-01",
+      "sp-3",
+      "role-ba-po",
+      "role-db-devops"
+    ],
+    "milestone": "Tuần 1",
+    "body": "## User story\nLà thành viên nhóm, tôi muốn có repo GitHub, Jira board và quy ước làm việc chung để cả nhóm và giảng viên theo dõi được tiến độ.\n\n## Tiêu chí chấp nhận\n- [ ] Repo GitHub có nhánh main và develop, main được bảo vệ (bắt buộc PR + 1 review)\n- [ ] Jira Scrum board có đủ 8 sprint tương ứng 8 tuần, giảng viên được mời vào project\n- [ ] GitHub for Jira đã liên kết repo: commit có mã issue hiện trong Jira\n- [ ] File CONTRIBUTING.md mô tả quy ước đặt tên nhánh, commit, PR\n\n## Công việc\n- [ ] **[DEVOPS]** Tạo repo GitHub, nhánh develop, branch protection cho main\n- [ ] **[BA]** Tạo Jira project Scrum, import backlog, tạo 8 sprint, mời giảng viên\n- [ ] **[DEVOPS]** Cài app GitHub for Jira và kiểm tra smart commit\n- [ ] **[BA]** Viết CONTRIBUTING.md (quy ước branch/commit/PR)\n\n---\nEpic: EP-01 Khởi động dự án & phân tích yêu cầu · Tuần 1 · Story points: 3 · Ưu tiên: High\nKhi commit/PR, ghi kèm mã Jira (ví dụ KAN-21) để Jira tự liên kết.\n\nJira: https://hutech-team-zrrxvogn.atlassian.net/browse/KAN-15"
+  },
+  {
+    "title": "KAN-16 [US-01.2] Khảo sát nghiệp vụ thư viện",
+    "labels": [
+      "user-story",
+      "EP-01",
+      "sp-3",
+      "role-ba-po"
+    ],
+    "milestone": "Tuần 1",
+    "body": "## User story\nLà PO, tôi muốn khảo sát nghiệp vụ thư viện để xác định đúng các actor và quy trình cần tin học hóa.\n\n## Tiêu chí chấp nhận\n- [ ] Có biên bản khảo sát (phỏng vấn hoặc tham khảo quy định thư viện trường)\n- [ ] Xác định đủ actor: Khách, Độc giả, Thủ thư, Admin\n- [ ] Có sơ đồ quy trình mượn - trả - phạt trễ hạn\n\n## Công việc\n- [ ] **[BA]** Khảo sát quy trình mượn trả thực tế, lập biên bản\n- [ ] **[BA]** Xác định actor và phạm vi hệ thống\n- [ ] **[BA]** Vẽ sơ đồ quy trình (BPMN/Activity) mượn - trả - phạt\n\n---\nEpic: EP-01 Khởi động dự án & phân tích yêu cầu · Tuần 1 · Story points: 3 · Ưu tiên: High\nKhi commit/PR, ghi kèm mã Jira (ví dụ KAN-21) để Jira tự liên kết.\n\nJira: https://hutech-team-zrrxvogn.atlassian.net/browse/KAN-16"
+  },
+  {
+    "title": "KAN-17 [US-01.3] Viết SRS và đặc tả use case",
+    "labels": [
+      "user-story",
+      "EP-01",
+      "sp-5",
+      "role-ba-po",
+      "role-tester-qa"
+    ],
+    "milestone": "Tuần 1",
+    "body": "## User story\nLà PO, tôi muốn có tài liệu SRS và đặc tả use case để làm căn cứ phát triển và nghiệm thu.\n\n## Tiêu chí chấp nhận\n- [ ] SRS theo cấu trúc IEEE 830, có yêu cầu chức năng và phi chức năng\n- [ ] Có sơ đồ use case tổng quát và phân rã theo module\n- [ ] Mỗi use case chính có đặc tả: tiền điều kiện, luồng chính, luồng thay thế, hậu điều kiện\n- [ ] Cả nhóm đã review và thống nhất\n\n## Công việc\n- [ ] **[BA]** Viết SRS: yêu cầu chức năng\n- [ ] **[BA]** Viết SRS: yêu cầu phi chức năng (bảo mật, hiệu năng, khả dụng)\n- [ ] **[BA]** Vẽ sơ đồ use case tổng quát và phân rã\n- [ ] **[BA]** Đặc tả các use case chính\n- [ ] **[QA]** Review SRS, ghi nhận góp ý\n\n---\nEpic: EP-01 Khởi động dự án & phân tích yêu cầu · Tuần 1 · Story points: 5 · Ưu tiên: High\nKhi commit/PR, ghi kèm mã Jira (ví dụ KAN-21) để Jira tự liên kết.\n\nJira: https://hutech-team-zrrxvogn.atlassian.net/browse/KAN-17"
+  },
+  {
+    "title": "KAN-5 [EP-02] Thiết kế hệ thống",
+    "labels": [
+      "epic",
+      "EP-02"
+    ],
+    "milestone": "Tuần 2",
+    "body": "**Epic** – Thiết kế CSDL (ERD), kiến trúc, API contract, ma trận phân quyền, UI/UX và khung dự án.\n\n**Tuần:** 2\n\n**User stories:**\n- [ ] US-02.1 Thiết kế CSDL PostgreSQL và ERD\n- [ ] US-02.2 Kiến trúc hệ thống, luồng xác thực Keycloak, API contract và ma trận quyền\n- [ ] US-02.3 Thiết kế UI/UX và khởi tạo khung dự án\n\nJira: https://hutech-team-zrrxvogn.atlassian.net/browse/KAN-5"
+  },
+  {
+    "title": "KAN-18 [US-02.1] Thiết kế CSDL PostgreSQL và ERD",
+    "labels": [
+      "user-story",
+      "EP-02",
+      "sp-5",
+      "role-db-devops"
+    ],
+    "milestone": "Tuần 2",
+    "body": "## User story\nLà lập trình viên, tôi muốn có ERD và lược đồ CSDL chuẩn hóa để cài đặt dữ liệu thống nhất.\n\n## Tiêu chí chấp nhận\n- [ ] ERD đạt chuẩn 3NF trên PostgreSQL, gồm: user_profiles (liên kết Keycloak user id), permissions, role_permissions (theo tên realm role Keycloak), books, book_copies, categories, authors, publishers, readers, loans, loan_items, reservations, fines, notifications, audit_logs\n- [ ] Tài khoản, mật khẩu và vai trò do Keycloak quản lý, không lưu mật khẩu trong CSDL ứng dụng\n- [ ] Có data dictionary (kiểu dữ liệu, ràng buộc, khóa)\n- [ ] Có migration Flyway và dữ liệu mẫu (seed) chạy được\n\n## Công việc\n- [ ] **[DEVOPS]** Vẽ ERD PostgreSQL\n- [ ] **[DEVOPS]** Viết data dictionary\n- [ ] **[DEVOPS]** Viết migration Flyway + seed dữ liệu mẫu\n\n---\nEpic: EP-02 Thiết kế hệ thống · Tuần 2 · Story points: 5 · Ưu tiên: High\nKhi commit/PR, ghi kèm mã Jira (ví dụ KAN-21) để Jira tự liên kết.\n\nJira: https://hutech-team-zrrxvogn.atlassian.net/browse/KAN-18"
+  },
+  {
+    "title": "KAN-19 [US-02.2] Kiến trúc hệ thống, luồng xác thực Keycloak, API contract và ma trận quyền",
+    "labels": [
+      "user-story",
+      "EP-02",
+      "sp-3",
+      "role-ba-po",
+      "role-backend"
+    ],
+    "milestone": "Tuần 2",
+    "body": "## User story\nLà lập trình viên, tôi muốn có kiến trúc, luồng xác thực, API contract và ma trận phân quyền để frontend và backend làm song song.\n\n## Tiêu chí chấp nhận\n- [ ] Sơ đồ kiến trúc: ReactJS - Spring Boot REST API - PostgreSQL, Keycloak làm Identity Provider; có sơ đồ triển khai\n- [ ] Sơ đồ luồng OIDC Authorization Code + PKCE (FE lấy token từ Keycloak, BE kiểm tra JWT)\n- [ ] API contract OpenAPI (springdoc) cho các module chính\n- [ ] Ma trận vai trò x quyền (ADMIN, LIBRARIAN, READER) được duyệt\n\n## Công việc\n- [ ] **[BE]** Vẽ sơ đồ kiến trúc, sơ đồ triển khai và luồng OIDC\n- [ ] **[BE]** Viết OpenAPI contract\n- [ ] **[BA]** Lập ma trận vai trò x quyền\n\n---\nEpic: EP-02 Thiết kế hệ thống · Tuần 2 · Story points: 3 · Ưu tiên: High\nKhi commit/PR, ghi kèm mã Jira (ví dụ KAN-21) để Jira tự liên kết.\n\nJira: https://hutech-team-zrrxvogn.atlassian.net/browse/KAN-19"
+  },
+  {
+    "title": "KAN-20 [US-02.3] Thiết kế UI/UX và khởi tạo khung dự án",
+    "labels": [
+      "user-story",
+      "EP-02",
+      "sp-5",
+      "role-backend",
+      "role-db-devops",
+      "role-frontend"
+    ],
+    "milestone": "Tuần 2",
+    "body": "## User story\nLà người dùng, tôi muốn giao diện nhất quán, dễ dùng; là nhóm, tôi muốn có khung dự án chạy được ngay.\n\n## Tiêu chí chấp nhận\n- [ ] Có wireframe và mockup (Figma) cho các màn hình chính\n- [ ] Khung frontend ReactJS (Vite, Ant Design, React Router, Axios) có layout và trang chủ\n- [ ] Khung backend Spring Boot 3 (Web, Data JPA, Validation, Security OAuth2 Resource Server, Flyway, springdoc) kết nối PostgreSQL\n- [ ] Docker Compose chạy PostgreSQL + Keycloak, realm thu-vien được export ra file JSON trong repo\n- [ ] GitHub Actions build Maven (BE) và npm (FE) khi tạo PR\n\n## Công việc\n- [ ] **[FE]** Wireframe các màn hình chính\n- [ ] **[FE]** Mockup Figma + style guide\n- [ ] **[FE]** Khởi tạo khung ReactJS (layout, router, axios client)\n- [ ] **[BE]** Khởi tạo khung Spring Boot (package, profile, cấu hình PostgreSQL, Flyway)\n- [ ] **[DEVOPS]** Docker Compose PostgreSQL + Keycloak, tạo realm thu-vien và export JSON\n- [ ] **[DEVOPS]** GitHub Actions CI cho Maven và npm\n\n---\nEpic: EP-02 Thiết kế hệ thống · Tuần 2 · Story points: 5 · Ưu tiên: High\nKhi commit/PR, ghi kèm mã Jira (ví dụ KAN-21) để Jira tự liên kết.\n\nJira: https://hutech-team-zrrxvogn.atlassian.net/browse/KAN-20"
+  },
+  {
+    "title": "KAN-6 [EP-03] Xác thực Keycloak & phân quyền vai trò (trọng tâm)",
+    "labels": [
+      "epic",
+      "EP-03"
+    ],
+    "milestone": "Tuần 3",
+    "body": "**Epic** – Nghiệp vụ trọng tâm của đề tài: đăng nhập qua Keycloak (OIDC), quản lý vai trò - quyền động (RBAC), kiểm tra quyền ở API (Spring Security) và giao diện (ReactJS), nhật ký hoạt động.\n\n**Tuần:** 3\n\n**User stories:**\n- [ ] US-03.1 Đăng nhập / đăng xuất qua Keycloak\n- [ ] US-03.2 Đăng ký tài khoản độc giả, quên mật khẩu (Keycloak)\n- [ ] US-03.3 Quản lý vai trò và ma trận quyền\n- [ ] US-03.4 Quản lý tài khoản người dùng (Keycloak Admin API)\n- [ ] US-03.5 Kiểm tra quyền ở API và giao diện\n- [ ] US-03.6 Nhật ký hoạt động (audit log)\n\nJira: https://hutech-team-zrrxvogn.atlassian.net/browse/KAN-6"
+  },
+  {
+    "title": "KAN-21 [US-03.1] Đăng nhập / đăng xuất qua Keycloak",
+    "labels": [
+      "user-story",
+      "EP-03",
+      "sp-5",
+      "role-backend",
+      "role-db-devops",
+      "role-frontend",
+      "role-tester-qa"
+    ],
+    "milestone": "Tuần 3",
+    "body": "## User story\nLà người dùng, tôi muốn đăng nhập một lần qua Keycloak để sử dụng các chức năng theo vai trò của mình.\n\n## Tiêu chí chấp nhận\n- [ ] Realm thu-vien có client frontend (public, PKCE) và realm roles ADMIN, LIBRARIAN, READER\n- [ ] FE chuyển sang trang đăng nhập Keycloak, nhận token, tự refresh và đăng xuất cả phiên Keycloak\n- [ ] BE là OAuth2 Resource Server: kiểm tra chữ ký JWT qua JWKS và issuer, đọc realm roles từ token\n- [ ] Bật brute-force detection: khóa tạm sau 5 lần nhập sai\n- [ ] Sau đăng nhập chuyển đến trang phù hợp vai trò\n\n## Công việc\n- [ ] **[DEVOPS]** Cấu hình realm, client, realm roles, brute-force detection\n- [ ] **[BE]** Cấu hình Spring Security Resource Server + JwtAuthenticationConverter đọc realm roles\n- [ ] **[FE]** Tích hợp Keycloak vào ReactJS (keycloak-js): login, logout, refresh, gắn Bearer token vào Axios\n- [ ] **[QA]** Test case đăng nhập (đúng, sai, bị khóa, hết hạn token)\n\n---\nEpic: EP-03 Xác thực Keycloak & phân quyền vai trò (trọng tâm) · Tuần 3 · Story points: 5 · Ưu tiên: Highest\nKhi commit/PR, ghi kèm mã Jira (ví dụ KAN-21) để Jira tự liên kết.\n\nJira: https://hutech-team-zrrxvogn.atlassian.net/browse/KAN-21"
+  },
+  {
+    "title": "KAN-22 [US-03.2] Đăng ký tài khoản độc giả, quên mật khẩu (Keycloak)",
+    "labels": [
+      "user-story",
+      "EP-03",
+      "sp-3",
+      "role-backend",
+      "role-db-devops",
+      "role-frontend"
+    ],
+    "milestone": "Tuần 3",
+    "body": "## User story\nLà độc giả, tôi muốn tự đăng ký tài khoản và lấy lại mật khẩu qua email để không phụ thuộc thủ thư.\n\n## Tiêu chí chấp nhận\n- [ ] Bật User registration, Forgot password, Verify email trong realm; cấu hình SMTP\n- [ ] Tài khoản mới mặc định có role READER (Default roles)\n- [ ] Lần đăng nhập đầu, BE tự tạo hồ sơ độc giả từ thông tin trong token\n\n## Công việc\n- [ ] **[DEVOPS]** Cấu hình registration, forgot password, SMTP, default role READER\n- [ ] **[BE]** API /api/me đồng bộ hồ sơ độc giả lần đăng nhập đầu\n- [ ] **[FE]** Nút đăng ký và trang hoàn thiện hồ sơ sau đăng ký\n\n---\nEpic: EP-03 Xác thực Keycloak & phân quyền vai trò (trọng tâm) · Tuần 3 · Story points: 3 · Ưu tiên: High\nKhi commit/PR, ghi kèm mã Jira (ví dụ KAN-21) để Jira tự liên kết.\n\nJira: https://hutech-team-zrrxvogn.atlassian.net/browse/KAN-22"
+  },
+  {
+    "title": "KAN-23 [US-03.3] Quản lý vai trò và ma trận quyền",
+    "labels": [
+      "user-story",
+      "EP-03",
+      "sp-8",
+      "role-backend",
+      "role-db-devops",
+      "role-frontend",
+      "role-tester-qa"
+    ],
+    "milestone": "Tuần 3",
+    "body": "## User story\nLà Admin, tôi muốn tạo vai trò và tích chọn quyền cho từng vai trò để phân quyền linh hoạt mà không cần sửa code.\n\n## Tiêu chí chấp nhận\n- [ ] Vai trò là realm role Keycloak; Admin tạo/sửa/xóa vai trò từ giao diện ứng dụng qua Keycloak Admin API; không xóa được ADMIN\n- [ ] Ma trận quyền lưu ở bảng role_permissions (PostgreSQL); màn hình: hàng là quyền nhóm theo module, cột là vai trò\n- [ ] BE ánh xạ vai trò trong token thành quyền (có cache, xóa cache khi ma trận thay đổi); thay đổi có hiệu lực ở lần gọi API tiếp theo\n\n## Công việc\n- [ ] **[DEVOPS]** Bảng permissions, role_permissions + seed quyền (Flyway)\n- [ ] **[BE]** Service gọi Keycloak Admin Client: CRUD realm role\n- [ ] **[BE]** API ma trận quyền + ánh xạ role -> authorities có cache\n- [ ] **[FE]** Màn hình quản lý vai trò và ma trận phân quyền\n- [ ] **[QA]** Test case ma trận phân quyền\n\n---\nEpic: EP-03 Xác thực Keycloak & phân quyền vai trò (trọng tâm) · Tuần 3 · Story points: 8 · Ưu tiên: Highest\nKhi commit/PR, ghi kèm mã Jira (ví dụ KAN-21) để Jira tự liên kết.\n\nJira: https://hutech-team-zrrxvogn.atlassian.net/browse/KAN-23"
+  },
+  {
+    "title": "KAN-24 [US-03.4] Quản lý tài khoản người dùng (Keycloak Admin API)",
+    "labels": [
+      "user-story",
+      "EP-03",
+      "sp-5",
+      "role-backend",
+      "role-frontend",
+      "role-tester-qa"
+    ],
+    "milestone": "Tuần 3",
+    "body": "## User story\nLà Admin, tôi muốn tạo, khóa/mở khóa tài khoản và gán vai trò cho người dùng ngay trong ứng dụng.\n\n## Tiêu chí chấp nhận\n- [ ] BE gọi Keycloak Admin API: tạo user, bật/tắt (enabled), gán/thu hồi realm role, gửi email đặt lại mật khẩu\n- [ ] Danh sách người dùng có tìm kiếm, lọc theo vai trò và trạng thái, phân trang\n- [ ] Một người dùng có thể có nhiều vai trò; không tự khóa được tài khoản của chính mình\n\n## Công việc\n- [ ] **[BE]** API quản lý người dùng qua Keycloak Admin Client\n- [ ] **[FE]** Màn hình quản lý người dùng\n- [ ] **[QA]** Test case quản lý người dùng\n\n---\nEpic: EP-03 Xác thực Keycloak & phân quyền vai trò (trọng tâm) · Tuần 3 · Story points: 5 · Ưu tiên: High\nKhi commit/PR, ghi kèm mã Jira (ví dụ KAN-21) để Jira tự liên kết.\n\nJira: https://hutech-team-zrrxvogn.atlassian.net/browse/KAN-24"
+  },
+  {
+    "title": "KAN-25 [US-03.5] Kiểm tra quyền ở API và giao diện",
+    "labels": [
+      "user-story",
+      "EP-03",
+      "sp-5",
+      "role-backend",
+      "role-frontend",
+      "role-tester-qa"
+    ],
+    "milestone": "Tuần 3",
+    "body": "## User story\nLà hệ thống, tôi muốn kiểm tra quyền ở cả API và giao diện để người dùng không truy cập trái phép.\n\n## Tiêu chí chấp nhận\n- [ ] Mọi endpoint có @PreAuthorize(\"hasAuthority('...')\"); trả JSON 401 khi chưa đăng nhập, 403 khi thiếu quyền\n- [ ] FE lấy danh sách quyền từ /api/me/permissions; route guard và ẩn menu/nút theo quyền\n- [ ] Có test tự động (MockMvc với jwt()) cho các trường hợp truy cập trái phép\n\n## Công việc\n- [ ] **[BE]** @PreAuthorize cho endpoint + xử lý lỗi 401/403 thống nhất\n- [ ] **[FE]** Hook usePermission, route guard, ẩn menu/nút theo quyền\n- [ ] **[QA]** Test truy cập trái phép (401/403)\n\n---\nEpic: EP-03 Xác thực Keycloak & phân quyền vai trò (trọng tâm) · Tuần 3 · Story points: 5 · Ưu tiên: Highest\nKhi commit/PR, ghi kèm mã Jira (ví dụ KAN-21) để Jira tự liên kết.\n\nJira: https://hutech-team-zrrxvogn.atlassian.net/browse/KAN-25"
+  },
+  {
+    "title": "KAN-26 [US-03.6] Nhật ký hoạt động (audit log)",
+    "labels": [
+      "user-story",
+      "EP-03",
+      "sp-3",
+      "role-backend",
+      "role-frontend"
+    ],
+    "milestone": "Tuần 5",
+    "body": "## User story\nLà Admin, tôi muốn xem nhật ký thao tác quan trọng để truy vết khi có sự cố.\n\n## Tiêu chí chấp nhận\n- [ ] Ghi log thay đổi quyền, thêm/sửa/xóa dữ liệu, mượn/trả bằng Spring AOP; lấy sự kiện đăng nhập từ Keycloak Events\n- [ ] Lọc log theo người dùng, hành động, khoảng thời gian\n\n## Công việc\n- [ ] **[BE]** Ghi audit log bằng Spring AOP + đọc Keycloak login events\n- [ ] **[FE]** Màn hình xem nhật ký\n\n---\nEpic: EP-03 Xác thực Keycloak & phân quyền vai trò (trọng tâm) · Tuần 5 · Story points: 3 · Ưu tiên: Medium\nKhi commit/PR, ghi kèm mã Jira (ví dụ KAN-21) để Jira tự liên kết.\n\nJira: https://hutech-team-zrrxvogn.atlassian.net/browse/KAN-26"
+  },
+  {
+    "title": "KAN-7 [EP-04] Quản lý sách",
+    "labels": [
+      "epic",
+      "EP-04"
+    ],
+    "milestone": "Tuần 3",
+    "body": "**Epic** – CRUD đầu sách, danh mục (thể loại, tác giả, NXB) và bản sao sách.\n\n**Tuần:** 3\n\n**User stories:**\n- [ ] US-04.1 Quản lý đầu sách\n- [ ] US-04.2 Quản lý thể loại, tác giả, NXB\n- [ ] US-04.3 Quản lý bản sao sách\n\nJira: https://hutech-team-zrrxvogn.atlassian.net/browse/KAN-7"
+  },
+  {
+    "title": "KAN-27 [US-04.1] Quản lý đầu sách",
+    "labels": [
+      "user-story",
+      "EP-04",
+      "sp-5",
+      "role-backend",
+      "role-frontend",
+      "role-tester-qa"
+    ],
+    "milestone": "Tuần 3",
+    "body": "## User story\nLà thủ thư, tôi muốn thêm, sửa, xóa đầu sách để danh mục luôn đúng thực tế.\n\n## Tiêu chí chấp nhận\n- [ ] Thông tin: ISBN, tên, tác giả, thể loại, NXB, năm xuất bản, mô tả, ảnh bìa\n- [ ] ISBN không trùng; không xóa được sách đang có người mượn\n- [ ] Upload ảnh bìa tối đa 2MB\n\n## Công việc\n- [ ] **[BE]** API CRUD đầu sách + upload ảnh\n- [ ] **[FE]** Màn hình danh sách và form đầu sách\n- [ ] **[QA]** Test case quản lý đầu sách\n\n---\nEpic: EP-04 Quản lý sách · Tuần 3 · Story points: 5 · Ưu tiên: High\nKhi commit/PR, ghi kèm mã Jira (ví dụ KAN-21) để Jira tự liên kết.\n\nJira: https://hutech-team-zrrxvogn.atlassian.net/browse/KAN-27"
+  },
+  {
+    "title": "KAN-28 [US-04.2] Quản lý thể loại, tác giả, NXB",
+    "labels": [
+      "user-story",
+      "EP-04",
+      "sp-3",
+      "role-backend",
+      "role-frontend"
+    ],
+    "milestone": "Tuần 3",
+    "body": "## User story\nLà thủ thư, tôi muốn quản lý danh mục thể loại, tác giả, nhà xuất bản để nhập sách nhanh và thống nhất.\n\n## Tiêu chí chấp nhận\n- [ ] CRUD ba danh mục; không xóa được mục đang được sách sử dụng\n\n## Công việc\n- [ ] **[BE]** API CRUD danh mục\n- [ ] **[FE]** Màn hình quản lý danh mục\n\n---\nEpic: EP-04 Quản lý sách · Tuần 3 · Story points: 3 · Ưu tiên: Medium\nKhi commit/PR, ghi kèm mã Jira (ví dụ KAN-21) để Jira tự liên kết.\n\nJira: https://hutech-team-zrrxvogn.atlassian.net/browse/KAN-28"
+  },
+  {
+    "title": "KAN-29 [US-04.3] Quản lý bản sao sách",
+    "labels": [
+      "user-story",
+      "EP-04",
+      "sp-3",
+      "role-backend",
+      "role-frontend"
+    ],
+    "milestone": "Tuần 3",
+    "body": "## User story\nLà thủ thư, tôi muốn quản lý từng bản sao (mã vạch, vị trí kệ, tình trạng) để biết chính xác sách nào đang ở đâu.\n\n## Tiêu chí chấp nhận\n- [ ] Mỗi bản sao có mã riêng, trạng thái: sẵn sàng, đang mượn, đặt trước, hư hỏng, mất\n- [ ] Số lượng sẵn có của đầu sách tự cập nhật theo bản sao\n\n## Công việc\n- [ ] **[BE]** API quản lý bản sao\n- [ ] **[FE]** Màn hình bản sao trong chi tiết đầu sách\n\n---\nEpic: EP-04 Quản lý sách · Tuần 3 · Story points: 3 · Ưu tiên: High\nKhi commit/PR, ghi kèm mã Jira (ví dụ KAN-21) để Jira tự liên kết.\n\nJira: https://hutech-team-zrrxvogn.atlassian.net/browse/KAN-29"
+  },
+  {
+    "title": "KAN-8 [EP-05] Quản lý độc giả",
+    "labels": [
+      "epic",
+      "EP-05"
+    ],
+    "milestone": "Tuần 3",
+    "body": "**Epic** – Hồ sơ độc giả, thẻ thư viện, trang cá nhân của độc giả.\n\n**Tuần:** 3\n\n**User stories:**\n- [ ] US-05.1 Quản lý độc giả và thẻ thư viện\n- [ ] US-05.2 Trang cá nhân độc giả\n\nJira: https://hutech-team-zrrxvogn.atlassian.net/browse/KAN-8"
+  },
+  {
+    "title": "KAN-30 [US-05.1] Quản lý độc giả và thẻ thư viện",
+    "labels": [
+      "user-story",
+      "EP-05",
+      "sp-5",
+      "role-backend",
+      "role-frontend",
+      "role-tester-qa"
+    ],
+    "milestone": "Tuần 3",
+    "body": "## User story\nLà thủ thư, tôi muốn quản lý hồ sơ độc giả và thẻ thư viện để kiểm soát quyền mượn sách.\n\n## Tiêu chí chấp nhận\n- [ ] Thông tin: mã thẻ, họ tên, loại độc giả (sinh viên, giảng viên), ngày hết hạn thẻ\n- [ ] Gia hạn và khóa thẻ; tìm kiếm theo mã thẻ, tên, email\n\n## Công việc\n- [ ] **[BE]** API CRUD độc giả và thẻ\n- [ ] **[FE]** Màn hình quản lý độc giả\n- [ ] **[QA]** Test case quản lý độc giả\n\n---\nEpic: EP-05 Quản lý độc giả · Tuần 3 · Story points: 5 · Ưu tiên: High\nKhi commit/PR, ghi kèm mã Jira (ví dụ KAN-21) để Jira tự liên kết.\n\nJira: https://hutech-team-zrrxvogn.atlassian.net/browse/KAN-30"
+  },
+  {
+    "title": "KAN-31 [US-05.2] Trang cá nhân độc giả",
+    "labels": [
+      "user-story",
+      "EP-05",
+      "sp-3",
+      "role-backend",
+      "role-frontend"
+    ],
+    "milestone": "Tuần 4",
+    "body": "## User story\nLà độc giả, tôi muốn xem và cập nhật hồ sơ, xem sách đang mượn và lịch sử mượn.\n\n## Tiêu chí chấp nhận\n- [ ] Chỉ xem được dữ liệu của chính mình\n- [ ] Hiển thị hạn trả, số ngày còn lại, tiền phạt chưa đóng\n\n## Công việc\n- [ ] **[BE]** API hồ sơ và lịch sử của tôi\n- [ ] **[FE]** Màn hình trang cá nhân\n\n---\nEpic: EP-05 Quản lý độc giả · Tuần 4 · Story points: 3 · Ưu tiên: Medium\nKhi commit/PR, ghi kèm mã Jira (ví dụ KAN-21) để Jira tự liên kết.\n\nJira: https://hutech-team-zrrxvogn.atlassian.net/browse/KAN-31"
+  },
+  {
+    "title": "KAN-9 [EP-06] Mượn - trả & phạt trễ hạn",
+    "labels": [
+      "epic",
+      "EP-06"
+    ],
+    "milestone": "Tuần 4",
+    "body": "**Epic** – Nghiệp vụ chính của thư viện: lập phiếu mượn, trả sách, đặt trước, gia hạn, tính và thu tiền phạt.\n\n**Tuần:** 4\n\n**User stories:**\n- [ ] US-06.1 Lập phiếu mượn\n- [ ] US-06.2 Trả sách và tính phạt\n- [ ] US-06.3 Đặt trước sách\n- [ ] US-06.4 Gia hạn mượn online\n- [ ] US-06.5 Quản lý và thu tiền phạt\n\nJira: https://hutech-team-zrrxvogn.atlassian.net/browse/KAN-9"
+  },
+  {
+    "title": "KAN-32 [US-06.1] Lập phiếu mượn",
+    "labels": [
+      "user-story",
+      "EP-06",
+      "sp-8",
+      "role-backend",
+      "role-db-devops",
+      "role-frontend",
+      "role-tester-qa"
+    ],
+    "milestone": "Tuần 4",
+    "body": "## User story\nLà thủ thư, tôi muốn lập phiếu mượn cho độc giả để ghi nhận sách được mượn.\n\n## Tiêu chí chấp nhận\n- [ ] Kiểm tra: thẻ còn hạn, chưa vượt số sách tối đa theo loại độc giả, không còn nợ phạt\n- [ ] Quét/nhập mã bản sao, hạn trả tự tính theo quy định (ví dụ 14 ngày)\n- [ ] Trạng thái bản sao chuyển sang đang mượn\n\n## Công việc\n- [ ] **[BE]** API lập phiếu mượn + kiểm tra quy tắc nghiệp vụ\n- [ ] **[FE]** Màn hình lập phiếu mượn\n- [ ] **[DEVOPS]** Bảng cấu hình quy định mượn (số ngày, số sách, mức phạt)\n- [ ] **[QA]** Test case quy tắc mượn sách\n\n---\nEpic: EP-06 Mượn - trả & phạt trễ hạn · Tuần 4 · Story points: 8 · Ưu tiên: Highest\nKhi commit/PR, ghi kèm mã Jira (ví dụ KAN-21) để Jira tự liên kết.\n\nJira: https://hutech-team-zrrxvogn.atlassian.net/browse/KAN-32"
+  },
+  {
+    "title": "KAN-33 [US-06.2] Trả sách và tính phạt",
+    "labels": [
+      "user-story",
+      "EP-06",
+      "sp-5",
+      "role-backend",
+      "role-frontend",
+      "role-tester-qa"
+    ],
+    "milestone": "Tuần 4",
+    "body": "## User story\nLà thủ thư, tôi muốn ghi nhận trả sách và hệ thống tự tính tiền phạt trễ hạn hoặc hư hỏng.\n\n## Tiêu chí chấp nhận\n- [ ] Phạt = số ngày trễ x mức phạt/ngày; hư hỏng/mất theo tỷ lệ giá sách\n- [ ] Trả từng cuốn hoặc cả phiếu; bản sao trở lại sẵn sàng hoặc chuyển cho người đặt trước\n\n## Công việc\n- [ ] **[BE]** API trả sách + tính phạt\n- [ ] **[FE]** Màn hình trả sách\n- [ ] **[QA]** Test case tính phạt (biên: đúng hạn, trễ 1 ngày, hư hỏng)\n\n---\nEpic: EP-06 Mượn - trả & phạt trễ hạn · Tuần 4 · Story points: 5 · Ưu tiên: Highest\nKhi commit/PR, ghi kèm mã Jira (ví dụ KAN-21) để Jira tự liên kết.\n\nJira: https://hutech-team-zrrxvogn.atlassian.net/browse/KAN-33"
+  },
+  {
+    "title": "KAN-34 [US-06.3] Đặt trước sách",
+    "labels": [
+      "user-story",
+      "EP-06",
+      "sp-5",
+      "role-backend",
+      "role-frontend"
+    ],
+    "milestone": "Tuần 4",
+    "body": "## User story\nLà độc giả, tôi muốn đặt trước sách đang được mượn để được ưu tiên khi sách được trả.\n\n## Tiêu chí chấp nhận\n- [ ] Hàng đợi theo thứ tự đặt; giữ sách 3 ngày khi có sẵn rồi tự hủy\n- [ ] Độc giả có thể hủy đặt trước\n\n## Công việc\n- [ ] **[BE]** API đặt trước + hàng đợi\n- [ ] **[FE]** Nút đặt trước và danh sách đặt trước của tôi\n\n---\nEpic: EP-06 Mượn - trả & phạt trễ hạn · Tuần 4 · Story points: 5 · Ưu tiên: Medium\nKhi commit/PR, ghi kèm mã Jira (ví dụ KAN-21) để Jira tự liên kết.\n\nJira: https://hutech-team-zrrxvogn.atlassian.net/browse/KAN-34"
+  },
+  {
+    "title": "KAN-35 [US-06.4] Gia hạn mượn online",
+    "labels": [
+      "user-story",
+      "EP-06",
+      "sp-3",
+      "role-backend",
+      "role-frontend"
+    ],
+    "milestone": "Tuần 4",
+    "body": "## User story\nLà độc giả, tôi muốn gia hạn sách online để không phải đến thư viện.\n\n## Tiêu chí chấp nhận\n- [ ] Gia hạn tối đa 1 lần, không được nếu đã quá hạn hoặc có người đặt trước\n\n## Công việc\n- [ ] **[BE]** API gia hạn\n- [ ] **[FE]** Nút gia hạn ở trang cá nhân\n\n---\nEpic: EP-06 Mượn - trả & phạt trễ hạn · Tuần 4 · Story points: 3 · Ưu tiên: Medium\nKhi commit/PR, ghi kèm mã Jira (ví dụ KAN-21) để Jira tự liên kết.\n\nJira: https://hutech-team-zrrxvogn.atlassian.net/browse/KAN-35"
+  },
+  {
+    "title": "KAN-36 [US-06.5] Quản lý và thu tiền phạt",
+    "labels": [
+      "user-story",
+      "EP-06",
+      "sp-3",
+      "role-backend",
+      "role-frontend"
+    ],
+    "milestone": "Tuần 4",
+    "body": "## User story\nLà thủ thư, tôi muốn xem danh sách khoản phạt và ghi nhận đã thu tiền.\n\n## Tiêu chí chấp nhận\n- [ ] Lọc theo trạng thái đã đóng / chưa đóng; in biên nhận PDF\n\n## Công việc\n- [ ] **[BE]** API quản lý khoản phạt\n- [ ] **[FE]** Màn hình khoản phạt + in biên nhận\n\n---\nEpic: EP-06 Mượn - trả & phạt trễ hạn · Tuần 4 · Story points: 3 · Ưu tiên: Medium\nKhi commit/PR, ghi kèm mã Jira (ví dụ KAN-21) để Jira tự liên kết.\n\nJira: https://hutech-team-zrrxvogn.atlassian.net/browse/KAN-36"
+  },
+  {
+    "title": "KAN-10 [EP-07] Tìm kiếm, lọc & import/export",
+    "labels": [
+      "epic",
+      "EP-07"
+    ],
+    "milestone": "Tuần 4",
+    "body": "**Epic** – Tra cứu sách nâng cao, import sách từ Excel, export dữ liệu.\n\n**Tuần:** 4\n\n**User stories:**\n- [ ] US-07.1 Tra cứu sách\n- [ ] US-07.2 Import sách từ Excel\n- [ ] US-07.3 Export dữ liệu ra Excel\n\nJira: https://hutech-team-zrrxvogn.atlassian.net/browse/KAN-10"
+  },
+  {
+    "title": "KAN-37 [US-07.1] Tra cứu sách",
+    "labels": [
+      "user-story",
+      "EP-07",
+      "sp-5",
+      "role-backend",
+      "role-frontend",
+      "role-tester-qa"
+    ],
+    "milestone": "Tuần 4",
+    "body": "## User story\nLà độc giả hoặc khách, tôi muốn tìm sách theo từ khóa và bộ lọc để nhanh chóng biết sách có sẵn không.\n\n## Tiêu chí chấp nhận\n- [ ] Tìm theo tên, tác giả, ISBN; lọc theo thể loại, năm, còn sẵn\n- [ ] Phân trang, sắp xếp; thời gian phản hồi dưới 1 giây với 10.000 sách\n\n## Công việc\n- [ ] **[BE]** API tìm kiếm có phân trang, lọc, sắp xếp + index CSDL\n- [ ] **[FE]** Trang tra cứu và chi tiết sách\n- [ ] **[QA]** Test case tìm kiếm và lọc\n\n---\nEpic: EP-07 Tìm kiếm, lọc & import/export · Tuần 4 · Story points: 5 · Ưu tiên: High\nKhi commit/PR, ghi kèm mã Jira (ví dụ KAN-21) để Jira tự liên kết.\n\nJira: https://hutech-team-zrrxvogn.atlassian.net/browse/KAN-37"
+  },
+  {
+    "title": "KAN-38 [US-07.2] Import sách từ Excel",
+    "labels": [
+      "user-story",
+      "EP-07",
+      "sp-5",
+      "role-backend",
+      "role-frontend"
+    ],
+    "milestone": "Tuần 4",
+    "body": "## User story\nLà thủ thư, tôi muốn import danh sách sách từ file Excel để nhập liệu hàng loạt.\n\n## Tiêu chí chấp nhận\n- [ ] Có file mẫu để tải về; kiểm tra dữ liệu từng dòng và báo lỗi cụ thể\n- [ ] Chỉ ghi khi không có lỗi, hoặc cho phép bỏ qua dòng lỗi\n\n## Công việc\n- [ ] **[BE]** API import Excel (Apache POI) + validate\n- [ ] **[FE]** Màn hình import + hiển thị lỗi theo dòng\n\n---\nEpic: EP-07 Tìm kiếm, lọc & import/export · Tuần 4 · Story points: 5 · Ưu tiên: Medium\nKhi commit/PR, ghi kèm mã Jira (ví dụ KAN-21) để Jira tự liên kết.\n\nJira: https://hutech-team-zrrxvogn.atlassian.net/browse/KAN-38"
+  },
+  {
+    "title": "KAN-39 [US-07.3] Export dữ liệu ra Excel",
+    "labels": [
+      "user-story",
+      "EP-07",
+      "sp-3",
+      "role-backend",
+      "role-frontend"
+    ],
+    "milestone": "Tuần 4",
+    "body": "## User story\nLà thủ thư, tôi muốn xuất danh sách sách, độc giả, phiếu mượn ra Excel theo bộ lọc hiện tại.\n\n## Tiêu chí chấp nhận\n- [ ] File Excel có tiêu đề cột tiếng Việt, đúng định dạng ngày và số\n\n## Công việc\n- [ ] **[BE]** API export Excel\n- [ ] **[FE]** Nút export trên các màn hình danh sách\n\n---\nEpic: EP-07 Tìm kiếm, lọc & import/export · Tuần 4 · Story points: 3 · Ưu tiên: Medium\nKhi commit/PR, ghi kèm mã Jira (ví dụ KAN-21) để Jira tự liên kết.\n\nJira: https://hutech-team-zrrxvogn.atlassian.net/browse/KAN-39"
+  },
+  {
+    "title": "KAN-11 [EP-08] Dashboard, báo cáo & thông báo",
+    "labels": [
+      "epic",
+      "EP-08"
+    ],
+    "milestone": "Tuần 5",
+    "body": "**Epic** – Dashboard thống kê, báo cáo PDF/Excel, nhắc hạn trả sách.\n\n**Tuần:** 5\n\n**User stories:**\n- [ ] US-08.1 Dashboard thống kê\n- [ ] US-08.2 Báo cáo PDF/Excel\n- [ ] US-08.3 Nhắc hạn trả sách\n\nJira: https://hutech-team-zrrxvogn.atlassian.net/browse/KAN-11"
+  },
+  {
+    "title": "KAN-40 [US-08.1] Dashboard thống kê",
+    "labels": [
+      "user-story",
+      "EP-08",
+      "sp-5",
+      "role-backend",
+      "role-frontend"
+    ],
+    "milestone": "Tuần 5",
+    "body": "## User story\nLà Admin hoặc thủ thư, tôi muốn xem dashboard tổng quan để nắm tình hình thư viện.\n\n## Tiêu chí chấp nhận\n- [ ] Thẻ số liệu: tổng đầu sách, bản sao, đang mượn, quá hạn, độc giả hoạt động\n- [ ] Biểu đồ lượt mượn theo tháng, top 10 sách mượn nhiều, tỷ lệ theo thể loại\n- [ ] Dữ liệu hiển thị theo quyền của người xem\n\n## Công việc\n- [ ] **[BE]** API thống kê tổng hợp\n- [ ] **[FE]** Trang dashboard với biểu đồ\n\n---\nEpic: EP-08 Dashboard, báo cáo & thông báo · Tuần 5 · Story points: 5 · Ưu tiên: High\nKhi commit/PR, ghi kèm mã Jira (ví dụ KAN-21) để Jira tự liên kết.\n\nJira: https://hutech-team-zrrxvogn.atlassian.net/browse/KAN-40"
+  },
+  {
+    "title": "KAN-41 [US-08.2] Báo cáo PDF/Excel",
+    "labels": [
+      "user-story",
+      "EP-08",
+      "sp-5",
+      "role-backend",
+      "role-frontend",
+      "role-tester-qa"
+    ],
+    "milestone": "Tuần 5",
+    "body": "## User story\nLà Admin, tôi muốn xuất báo cáo theo kỳ để nộp cho lãnh đạo.\n\n## Tiêu chí chấp nhận\n- [ ] Báo cáo: thống kê mượn trả, danh sách quá hạn, tổng tiền phạt theo kỳ\n- [ ] Chọn khoảng thời gian; xuất PDF và Excel\n\n## Công việc\n- [ ] **[BE]** API báo cáo + xuất PDF (JasperReports/OpenPDF) và Excel (Apache POI)\n- [ ] **[FE]** Màn hình chọn kỳ và xuất báo cáo\n- [ ] **[QA]** Test case báo cáo (đối chiếu số liệu)\n\n---\nEpic: EP-08 Dashboard, báo cáo & thông báo · Tuần 5 · Story points: 5 · Ưu tiên: High\nKhi commit/PR, ghi kèm mã Jira (ví dụ KAN-21) để Jira tự liên kết.\n\nJira: https://hutech-team-zrrxvogn.atlassian.net/browse/KAN-41"
+  },
+  {
+    "title": "KAN-42 [US-08.3] Nhắc hạn trả sách",
+    "labels": [
+      "user-story",
+      "EP-08",
+      "sp-5",
+      "role-backend",
+      "role-frontend"
+    ],
+    "milestone": "Tuần 5",
+    "body": "## User story\nLà độc giả, tôi muốn được nhắc trước hạn trả và khi quá hạn để tránh bị phạt.\n\n## Tiêu chí chấp nhận\n- [ ] Job chạy hằng ngày: nhắc trước 2 ngày và ngày đầu quá hạn\n- [ ] Gửi email và thông báo trong ứng dụng (biểu tượng chuông)\n\n## Công việc\n- [ ] **[BE]** Job @Scheduled + gửi email nhắc hạn (Spring Mail)\n- [ ] **[BE]** Thông báo trong ứng dụng (bảng notifications, API)\n- [ ] **[FE]** Biểu tượng chuông và danh sách thông báo\n\n---\nEpic: EP-08 Dashboard, báo cáo & thông báo · Tuần 5 · Story points: 5 · Ưu tiên: Medium\nKhi commit/PR, ghi kèm mã Jira (ví dụ KAN-21) để Jira tự liên kết.\n\nJira: https://hutech-team-zrrxvogn.atlassian.net/browse/KAN-42"
+  },
+  {
+    "title": "KAN-12 [EP-09] Gợi ý sách (mở rộng AI)",
+    "labels": [
+      "epic",
+      "EP-09"
+    ],
+    "milestone": "Tuần 5",
+    "body": "**Epic** – Phần mở rộng AI/ML theo gợi ý của đề tài: gợi ý sách cho độc giả.\n\n**Tuần:** 5\n\n**User stories:**\n- [ ] US-09.1 Gợi ý sách cho độc giả\n\nJira: https://hutech-team-zrrxvogn.atlassian.net/browse/KAN-12"
+  },
+  {
+    "title": "KAN-43 [US-09.1] Gợi ý sách cho độc giả",
+    "labels": [
+      "user-story",
+      "EP-09",
+      "sp-5",
+      "role-backend",
+      "role-frontend"
+    ],
+    "milestone": "Tuần 5",
+    "body": "## User story\nLà độc giả, tôi muốn thấy danh sách sách gợi ý dựa trên lịch sử mượn để khám phá sách phù hợp.\n\n## Tiêu chí chấp nhận\n- [ ] Gợi ý theo nội dung (cùng thể loại, tác giả) kết hợp độ phổ biến; độc giả mới thấy sách mượn nhiều\n- [ ] Không gợi ý sách đã mượn; có mục Sách tương tự ở trang chi tiết sách\n\n## Công việc\n- [ ] **[BE]** Thuật toán gợi ý content-based + API\n- [ ] **[FE]** Khối Gợi ý cho bạn và Sách tương tự\n\n---\nEpic: EP-09 Gợi ý sách (mở rộng AI) · Tuần 5 · Story points: 5 · Ưu tiên: Low\nKhi commit/PR, ghi kèm mã Jira (ví dụ KAN-21) để Jira tự liên kết.\n\nJira: https://hutech-team-zrrxvogn.atlassian.net/browse/KAN-43"
+  },
+  {
+    "title": "KAN-13 [EP-10] Kiểm thử & chất lượng",
+    "labels": [
+      "epic",
+      "EP-10"
+    ],
+    "milestone": "Tuần 6",
+    "body": "**Epic** – Kế hoạch kiểm thử, test case, unit test, integration test, manual test và sửa lỗi.\n\n**Tuần:** 6\n\n**User stories:**\n- [ ] US-10.1 Kế hoạch kiểm thử và bộ test case\n- [ ] US-10.2 Unit test backend và frontend\n- [ ] US-10.3 Integration / API test\n- [ ] US-10.4 Manual test và sửa lỗi\n\nJira: https://hutech-team-zrrxvogn.atlassian.net/browse/KAN-13"
+  },
+  {
+    "title": "KAN-44 [US-10.1] Kế hoạch kiểm thử và bộ test case",
+    "labels": [
+      "user-story",
+      "EP-10",
+      "sp-5",
+      "role-tester-qa"
+    ],
+    "milestone": "Tuần 6",
+    "body": "## User story\nLà QA, tôi muốn có kế hoạch kiểm thử và bộ test case đầy đủ để đảm bảo chất lượng trước khi demo.\n\n## Tiêu chí chấp nhận\n- [ ] Test plan: phạm vi, chiến lược, môi trường, tiêu chí đạt\n- [ ] Tối thiểu 80 test case gắn với use case, có kết quả Pass/Fail\n\n## Công việc\n- [ ] **[QA]** Viết test plan\n- [ ] **[QA]** Viết test case theo use case\n\n---\nEpic: EP-10 Kiểm thử & chất lượng · Tuần 6 · Story points: 5 · Ưu tiên: High\nKhi commit/PR, ghi kèm mã Jira (ví dụ KAN-21) để Jira tự liên kết.\n\nJira: https://hutech-team-zrrxvogn.atlassian.net/browse/KAN-44"
+  },
+  {
+    "title": "KAN-45 [US-10.2] Unit test backend và frontend",
+    "labels": [
+      "user-story",
+      "EP-10",
+      "sp-5",
+      "role-backend",
+      "role-db-devops",
+      "role-frontend"
+    ],
+    "milestone": "Tuần 6",
+    "body": "## User story\nLà lập trình viên, tôi muốn có unit test cho backend và frontend để phát hiện lỗi sớm.\n\n## Tiêu chí chấp nhận\n- [ ] Backend: JUnit 5 + Mockito, độ phủ JaCoCo tối thiểu 70% cho service\n- [ ] Frontend: Vitest + React Testing Library cho component và hook chính\n- [ ] Chạy tự động trong CI\n\n## Công việc\n- [ ] **[BE]** Unit test module auth và phân quyền\n- [ ] **[BE]** Unit test module mượn trả và tính phạt\n- [ ] **[FE]** Unit test component và hook chính (Vitest + RTL)\n- [ ] **[DEVOPS]** Báo cáo coverage JaCoCo trong CI\n\n---\nEpic: EP-10 Kiểm thử & chất lượng · Tuần 6 · Story points: 5 · Ưu tiên: High\nKhi commit/PR, ghi kèm mã Jira (ví dụ KAN-21) để Jira tự liên kết.\n\nJira: https://hutech-team-zrrxvogn.atlassian.net/browse/KAN-45"
+  },
+  {
+    "title": "KAN-46 [US-10.3] Integration / API test",
+    "labels": [
+      "user-story",
+      "EP-10",
+      "sp-5",
+      "role-backend",
+      "role-db-devops",
+      "role-tester-qa"
+    ],
+    "milestone": "Tuần 6",
+    "body": "## User story\nLà QA, tôi muốn kiểm thử API tự động để đảm bảo các module tích hợp đúng.\n\n## Tiêu chí chấp nhận\n- [ ] Integration test Spring Boot với Testcontainers (PostgreSQL) cho các luồng chính\n- [ ] Bộ Postman collection chạy bằng Newman trong GitHub Actions\n\n## Công việc\n- [ ] **[BE]** Integration test Spring Boot + Testcontainers cho luồng chính\n- [ ] **[QA]** Viết bộ Postman collection cho luồng chính\n- [ ] **[DEVOPS]** Tích hợp chạy test API trong CI\n\n---\nEpic: EP-10 Kiểm thử & chất lượng · Tuần 6 · Story points: 5 · Ưu tiên: High\nKhi commit/PR, ghi kèm mã Jira (ví dụ KAN-21) để Jira tự liên kết.\n\nJira: https://hutech-team-zrrxvogn.atlassian.net/browse/KAN-46"
+  },
+  {
+    "title": "KAN-47 [US-10.4] Manual test và sửa lỗi",
+    "labels": [
+      "user-story",
+      "EP-10",
+      "sp-5",
+      "role-backend",
+      "role-frontend",
+      "role-tester-qa"
+    ],
+    "milestone": "Tuần 6",
+    "body": "## User story\nLà nhóm, tôi muốn kiểm thử thủ công toàn bộ giao diện và sửa hết lỗi nghiêm trọng trước tuần 7.\n\n## Tiêu chí chấp nhận\n- [ ] Mọi lỗi ghi thành issue loại Bug trên Jira, có bước tái hiện\n- [ ] Không còn lỗi mức Highest/High mở\n\n## Công việc\n- [ ] **[QA]** Chạy manual test và ghi bug lên Jira\n- [ ] **[FE]** Sửa lỗi frontend\n- [ ] **[BE]** Sửa lỗi backend\n\n---\nEpic: EP-10 Kiểm thử & chất lượng · Tuần 6 · Story points: 5 · Ưu tiên: High\nKhi commit/PR, ghi kèm mã Jira (ví dụ KAN-21) để Jira tự liên kết.\n\nJira: https://hutech-team-zrrxvogn.atlassian.net/browse/KAN-47"
+  },
+  {
+    "title": "KAN-14 [EP-11] Triển khai, tài liệu & bảo vệ",
+    "labels": [
+      "epic",
+      "EP-11"
+    ],
+    "milestone": "Tuần 7",
+    "body": "**Epic** – Triển khai demo online, hoàn thiện giao diện và tài liệu, slide, video demo, bảo vệ đồ án.\n\n**Tuần:** 7-8\n\n**User stories:**\n- [ ] US-11.1 Triển khai demo online\n- [ ] US-11.2 Tối ưu giao diện\n- [ ] US-11.3 Hoàn thiện tài liệu\n- [ ] US-11.4 Slide và video demo\n- [ ] US-11.5 Bảo vệ và nộp đồ án\n\nJira: https://hutech-team-zrrxvogn.atlassian.net/browse/KAN-14"
+  },
+  {
+    "title": "KAN-48 [US-11.1] Triển khai demo online",
+    "labels": [
+      "user-story",
+      "EP-11",
+      "sp-5",
+      "role-db-devops",
+      "role-frontend",
+      "role-tester-qa"
+    ],
+    "milestone": "Tuần 7",
+    "body": "## User story\nLà giảng viên, tôi muốn truy cập bản demo online để chấm mà không phải cài đặt.\n\n## Tiêu chí chấp nhận\n- [ ] Frontend ReactJS trên Vercel/Netlify; Spring Boot + PostgreSQL + Keycloak bằng Docker trên Render/Railway hoặc VPS\n- [ ] Có dữ liệu mẫu và tài khoản demo cho 3 vai trò\n\n## Công việc\n- [ ] **[DEVOPS]** Triển khai Spring Boot, PostgreSQL và Keycloak (import realm)\n- [ ] **[FE]** Triển khai frontend, cấu hình biến môi trường\n- [ ] **[QA]** Smoke test trên môi trường demo\n\n---\nEpic: EP-11 Triển khai, tài liệu & bảo vệ · Tuần 7 · Story points: 5 · Ưu tiên: High\nKhi commit/PR, ghi kèm mã Jira (ví dụ KAN-21) để Jira tự liên kết.\n\nJira: https://hutech-team-zrrxvogn.atlassian.net/browse/KAN-48"
+  },
+  {
+    "title": "KAN-49 [US-11.2] Tối ưu giao diện",
+    "labels": [
+      "user-story",
+      "EP-11",
+      "sp-3",
+      "role-frontend"
+    ],
+    "milestone": "Tuần 7",
+    "body": "## User story\nLà người dùng, tôi muốn giao diện responsive và thống nhất để dùng tốt trên cả điện thoại.\n\n## Tiêu chí chấp nhận\n- [ ] Các màn hình chính hiển thị tốt ở 375px và 1440px; có trạng thái loading, rỗng, lỗi\n\n## Công việc\n- [ ] **[FE]** Rà soát responsive và trạng thái loading/rỗng/lỗi\n\n---\nEpic: EP-11 Triển khai, tài liệu & bảo vệ · Tuần 7 · Story points: 3 · Ưu tiên: Medium\nKhi commit/PR, ghi kèm mã Jira (ví dụ KAN-21) để Jira tự liên kết.\n\nJira: https://hutech-team-zrrxvogn.atlassian.net/browse/KAN-49"
+  },
+  {
+    "title": "KAN-50 [US-11.3] Hoàn thiện tài liệu",
+    "labels": [
+      "user-story",
+      "EP-11",
+      "sp-5",
+      "role-ba-po",
+      "role-db-devops",
+      "role-tester-qa"
+    ],
+    "milestone": "Tuần 7",
+    "body": "## User story\nLà nhóm, tôi muốn hoàn thiện bộ tài liệu theo yêu cầu nộp đồ án.\n\n## Tiêu chí chấp nhận\n- [ ] Đủ: SRS, thiết kế CSDL/ERD, test case, báo cáo triển khai, hướng dẫn sử dụng\n- [ ] README có hướng dẫn cài đặt và link demo\n\n## Công việc\n- [ ] **[BA]** Cập nhật SRS và thiết kế theo bản cuối\n- [ ] **[DEVOPS]** Viết báo cáo triển khai và hướng dẫn cài đặt\n- [ ] **[QA]** Tổng hợp test case và kết quả\n\n---\nEpic: EP-11 Triển khai, tài liệu & bảo vệ · Tuần 7 · Story points: 5 · Ưu tiên: High\nKhi commit/PR, ghi kèm mã Jira (ví dụ KAN-21) để Jira tự liên kết.\n\nJira: https://hutech-team-zrrxvogn.atlassian.net/browse/KAN-50"
+  },
+  {
+    "title": "KAN-51 [US-11.4] Slide và video demo",
+    "labels": [
+      "user-story",
+      "EP-11",
+      "sp-3",
+      "role-ba-po",
+      "role-frontend"
+    ],
+    "milestone": "Tuần 8",
+    "body": "## User story\nLà nhóm, tôi muốn có slide và video demo ngắn để trình bày rõ ràng.\n\n## Tiêu chí chấp nhận\n- [ ] Slide 15-20 trang; video tối đa 5 phút demo luồng chính của 3 vai trò\n\n## Công việc\n- [ ] **[BA]** Làm slide bảo vệ\n- [ ] **[FE]** Quay và dựng video demo\n\n---\nEpic: EP-11 Triển khai, tài liệu & bảo vệ · Tuần 8 · Story points: 3 · Ưu tiên: High\nKhi commit/PR, ghi kèm mã Jira (ví dụ KAN-21) để Jira tự liên kết.\n\nJira: https://hutech-team-zrrxvogn.atlassian.net/browse/KAN-51"
+  },
+  {
+    "title": "KAN-52 [US-11.5] Bảo vệ và nộp đồ án",
+    "labels": [
+      "user-story",
+      "EP-11",
+      "sp-2",
+      "role-ba-po",
+      "role-db-devops"
+    ],
+    "milestone": "Tuần 8",
+    "body": "## User story\nLà nhóm, tôi muốn diễn tập bảo vệ và nộp đầy đủ sản phẩm đúng hạn.\n\n## Tiêu chí chấp nhận\n- [ ] Diễn tập ít nhất 1 lần, chuẩn bị câu trả lời phản biện\n- [ ] Nộp source GitHub (tag v1.0.0) và toàn bộ tài liệu\n\n## Công việc\n- [ ] **[BA]** Diễn tập bảo vệ, chuẩn bị câu hỏi phản biện\n- [ ] **[DEVOPS]** Tạo release v1.0.0 và nộp sản phẩm\n\n---\nEpic: EP-11 Triển khai, tài liệu & bảo vệ · Tuần 8 · Story points: 2 · Ưu tiên: High\nKhi commit/PR, ghi kèm mã Jira (ví dụ KAN-21) để Jira tự liên kết.\n\nJira: https://hutech-team-zrrxvogn.atlassian.net/browse/KAN-52"
+  }
+]

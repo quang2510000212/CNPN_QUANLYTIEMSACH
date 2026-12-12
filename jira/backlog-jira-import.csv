@@ -1,0 +1,551 @@
+"Issue ID","Parent","Issue Type","Summary","Epic Name","Description","Priority","Story Points","Sprint","Labels","Labels","Labels","Labels","Labels","Labels"
+"1","","Epic","[EP-01] Khởi động dự án & phân tích yêu cầu","EP-01 Khởi động dự án & phân tích yêu cầu","Thiết lập công cụ làm việc nhóm (GitHub, Jira), khảo sát nghiệp vụ thư viện, viết SRS và use case.
+
+Tuần thực hiện: 1
+User stories: US-01.1, US-01.2, US-01.3","High","","","EP-01","tuan-1","","","",""
+"2","1","Story","[US-01.1] Thiết lập GitHub, Jira và quy ước làm việc","","h3. User story
+Là thành viên nhóm, tôi muốn có repo GitHub, Jira board và quy ước làm việc chung để cả nhóm và giảng viên theo dõi được tiến độ.
+
+h3. Tiêu chí chấp nhận
+* Repo GitHub có nhánh main và develop, main được bảo vệ (bắt buộc PR + 1 review)
+* Jira Scrum board có đủ 8 sprint tương ứng 8 tuần, giảng viên được mời vào project
+* GitHub for Jira đã liên kết repo: commit có mã issue hiện trong Jira
+* File CONTRIBUTING.md mô tả quy ước đặt tên nhánh, commit, PR
+
+h3. Thông tin
+* Epic: EP-01 Khởi động dự án & phân tích yêu cầu
+* Tuần: 1","High","3","KAN Sprint 1 (Tuan 1)","EP-01","tuan-1","role-ba-po","role-db-devops","",""
+"3","2","Sub-task","[DEVOPS] Tạo repo GitHub, nhánh develop, branch protection cho main","","Thuộc US-01.1 Thiết lập GitHub, Jira và quy ước làm việc. Phụ trách: Database/DevOps.","High","","KAN Sprint 1 (Tuan 1)","EP-01","tuan-1","role-db-devops","","",""
+"4","2","Sub-task","[BA] Tạo Jira project Scrum, import backlog, tạo 8 sprint, mời giảng viên","","Thuộc US-01.1 Thiết lập GitHub, Jira và quy ước làm việc. Phụ trách: BA/PO.","High","","KAN Sprint 1 (Tuan 1)","EP-01","tuan-1","role-ba-po","","",""
+"5","2","Sub-task","[DEVOPS] Cài app GitHub for Jira và kiểm tra smart commit","","Thuộc US-01.1 Thiết lập GitHub, Jira và quy ước làm việc. Phụ trách: Database/DevOps.","High","","KAN Sprint 1 (Tuan 1)","EP-01","tuan-1","role-db-devops","","",""
+"6","2","Sub-task","[BA] Viết CONTRIBUTING.md (quy ước branch/commit/PR)","","Thuộc US-01.1 Thiết lập GitHub, Jira và quy ước làm việc. Phụ trách: BA/PO.","High","","KAN Sprint 1 (Tuan 1)","EP-01","tuan-1","role-ba-po","","",""
+"7","1","Story","[US-01.2] Khảo sát nghiệp vụ thư viện","","h3. User story
+Là PO, tôi muốn khảo sát nghiệp vụ thư viện để xác định đúng các actor và quy trình cần tin học hóa.
+
+h3. Tiêu chí chấp nhận
+* Có biên bản khảo sát (phỏng vấn hoặc tham khảo quy định thư viện trường)
+* Xác định đủ actor: Khách, Độc giả, Thủ thư, Admin
+* Có sơ đồ quy trình mượn - trả - phạt trễ hạn
+
+h3. Thông tin
+* Epic: EP-01 Khởi động dự án & phân tích yêu cầu
+* Tuần: 1","High","3","KAN Sprint 1 (Tuan 1)","EP-01","tuan-1","role-ba-po","","",""
+"8","7","Sub-task","[BA] Khảo sát quy trình mượn trả thực tế, lập biên bản","","Thuộc US-01.2 Khảo sát nghiệp vụ thư viện. Phụ trách: BA/PO.","High","","KAN Sprint 1 (Tuan 1)","EP-01","tuan-1","role-ba-po","","",""
+"9","7","Sub-task","[BA] Xác định actor và phạm vi hệ thống","","Thuộc US-01.2 Khảo sát nghiệp vụ thư viện. Phụ trách: BA/PO.","High","","KAN Sprint 1 (Tuan 1)","EP-01","tuan-1","role-ba-po","","",""
+"10","7","Sub-task","[BA] Vẽ sơ đồ quy trình (BPMN/Activity) mượn - trả - phạt","","Thuộc US-01.2 Khảo sát nghiệp vụ thư viện. Phụ trách: BA/PO.","High","","KAN Sprint 1 (Tuan 1)","EP-01","tuan-1","role-ba-po","","",""
+"11","1","Story","[US-01.3] Viết SRS và đặc tả use case","","h3. User story
+Là PO, tôi muốn có tài liệu SRS và đặc tả use case để làm căn cứ phát triển và nghiệm thu.
+
+h3. Tiêu chí chấp nhận
+* SRS theo cấu trúc IEEE 830, có yêu cầu chức năng và phi chức năng
+* Có sơ đồ use case tổng quát và phân rã theo module
+* Mỗi use case chính có đặc tả: tiền điều kiện, luồng chính, luồng thay thế, hậu điều kiện
+* Cả nhóm đã review và thống nhất
+
+h3. Thông tin
+* Epic: EP-01 Khởi động dự án & phân tích yêu cầu
+* Tuần: 1","High","5","KAN Sprint 1 (Tuan 1)","EP-01","tuan-1","role-ba-po","role-tester-qa","",""
+"12","11","Sub-task","[BA] Viết SRS: yêu cầu chức năng","","Thuộc US-01.3 Viết SRS và đặc tả use case. Phụ trách: BA/PO.","High","","KAN Sprint 1 (Tuan 1)","EP-01","tuan-1","role-ba-po","","",""
+"13","11","Sub-task","[BA] Viết SRS: yêu cầu phi chức năng (bảo mật, hiệu năng, khả dụng)","","Thuộc US-01.3 Viết SRS và đặc tả use case. Phụ trách: BA/PO.","High","","KAN Sprint 1 (Tuan 1)","EP-01","tuan-1","role-ba-po","","",""
+"14","11","Sub-task","[BA] Vẽ sơ đồ use case tổng quát và phân rã","","Thuộc US-01.3 Viết SRS và đặc tả use case. Phụ trách: BA/PO.","High","","KAN Sprint 1 (Tuan 1)","EP-01","tuan-1","role-ba-po","","",""
+"15","11","Sub-task","[BA] Đặc tả các use case chính","","Thuộc US-01.3 Viết SRS và đặc tả use case. Phụ trách: BA/PO.","High","","KAN Sprint 1 (Tuan 1)","EP-01","tuan-1","role-ba-po","","",""
+"16","11","Sub-task","[QA] Review SRS, ghi nhận góp ý","","Thuộc US-01.3 Viết SRS và đặc tả use case. Phụ trách: Tester/QA.","High","","KAN Sprint 1 (Tuan 1)","EP-01","tuan-1","role-tester-qa","","",""
+"17","","Epic","[EP-02] Thiết kế hệ thống","EP-02 Thiết kế hệ thống","Thiết kế CSDL (ERD), kiến trúc, API contract, ma trận phân quyền, UI/UX và khung dự án.
+
+Tuần thực hiện: 2
+User stories: US-02.1, US-02.2, US-02.3","High","","","EP-02","tuan-2","","","",""
+"18","17","Story","[US-02.1] Thiết kế CSDL PostgreSQL và ERD","","h3. User story
+Là lập trình viên, tôi muốn có ERD và lược đồ CSDL chuẩn hóa để cài đặt dữ liệu thống nhất.
+
+h3. Tiêu chí chấp nhận
+* ERD đạt chuẩn 3NF trên PostgreSQL, gồm: user_profiles (liên kết Keycloak user id), permissions, role_permissions (theo tên realm role Keycloak), books, book_copies, categories, authors, publishers, readers, loans, loan_items, reservations, fines, notifications, audit_logs
+* Tài khoản, mật khẩu và vai trò do Keycloak quản lý, không lưu mật khẩu trong CSDL ứng dụng
+* Có data dictionary (kiểu dữ liệu, ràng buộc, khóa)
+* Có migration Flyway và dữ liệu mẫu (seed) chạy được
+
+h3. Thông tin
+* Epic: EP-02 Thiết kế hệ thống
+* Tuần: 2","High","5","KAN Sprint 2 (Tuan 2)","EP-02","tuan-2","role-db-devops","","",""
+"19","18","Sub-task","[DEVOPS] Vẽ ERD PostgreSQL","","Thuộc US-02.1 Thiết kế CSDL PostgreSQL và ERD. Phụ trách: Database/DevOps.","High","","KAN Sprint 2 (Tuan 2)","EP-02","tuan-2","role-db-devops","","",""
+"20","18","Sub-task","[DEVOPS] Viết data dictionary","","Thuộc US-02.1 Thiết kế CSDL PostgreSQL và ERD. Phụ trách: Database/DevOps.","High","","KAN Sprint 2 (Tuan 2)","EP-02","tuan-2","role-db-devops","","",""
+"21","18","Sub-task","[DEVOPS] Viết migration Flyway + seed dữ liệu mẫu","","Thuộc US-02.1 Thiết kế CSDL PostgreSQL và ERD. Phụ trách: Database/DevOps.","High","","KAN Sprint 2 (Tuan 2)","EP-02","tuan-2","role-db-devops","","",""
+"22","17","Story","[US-02.2] Kiến trúc hệ thống, luồng xác thực Keycloak, API contract và ma trận quyền","","h3. User story
+Là lập trình viên, tôi muốn có kiến trúc, luồng xác thực, API contract và ma trận phân quyền để frontend và backend làm song song.
+
+h3. Tiêu chí chấp nhận
+* Sơ đồ kiến trúc: ReactJS - Spring Boot REST API - PostgreSQL, Keycloak làm Identity Provider; có sơ đồ triển khai
+* Sơ đồ luồng OIDC Authorization Code + PKCE (FE lấy token từ Keycloak, BE kiểm tra JWT)
+* API contract OpenAPI (springdoc) cho các module chính
+* Ma trận vai trò x quyền (ADMIN, LIBRARIAN, READER) được duyệt
+
+h3. Thông tin
+* Epic: EP-02 Thiết kế hệ thống
+* Tuần: 2","High","3","KAN Sprint 2 (Tuan 2)","EP-02","tuan-2","role-ba-po","role-backend","",""
+"23","22","Sub-task","[BE] Vẽ sơ đồ kiến trúc, sơ đồ triển khai và luồng OIDC","","Thuộc US-02.2 Kiến trúc hệ thống, luồng xác thực Keycloak, API contract và ma trận quyền. Phụ trách: Backend.","High","","KAN Sprint 2 (Tuan 2)","EP-02","tuan-2","role-backend","","",""
+"24","22","Sub-task","[BE] Viết OpenAPI contract","","Thuộc US-02.2 Kiến trúc hệ thống, luồng xác thực Keycloak, API contract và ma trận quyền. Phụ trách: Backend.","High","","KAN Sprint 2 (Tuan 2)","EP-02","tuan-2","role-backend","","",""
+"25","22","Sub-task","[BA] Lập ma trận vai trò x quyền","","Thuộc US-02.2 Kiến trúc hệ thống, luồng xác thực Keycloak, API contract và ma trận quyền. Phụ trách: BA/PO.","High","","KAN Sprint 2 (Tuan 2)","EP-02","tuan-2","role-ba-po","","",""
+"26","17","Story","[US-02.3] Thiết kế UI/UX và khởi tạo khung dự án","","h3. User story
+Là người dùng, tôi muốn giao diện nhất quán, dễ dùng; là nhóm, tôi muốn có khung dự án chạy được ngay.
+
+h3. Tiêu chí chấp nhận
+* Có wireframe và mockup (Figma) cho các màn hình chính
+* Khung frontend ReactJS (Vite, Ant Design, React Router, Axios) có layout và trang chủ
+* Khung backend Spring Boot 3 (Web, Data JPA, Validation, Security OAuth2 Resource Server, Flyway, springdoc) kết nối PostgreSQL
+* Docker Compose chạy PostgreSQL + Keycloak, realm thu-vien được export ra file JSON trong repo
+* GitHub Actions build Maven (BE) và npm (FE) khi tạo PR
+
+h3. Thông tin
+* Epic: EP-02 Thiết kế hệ thống
+* Tuần: 2","High","5","KAN Sprint 2 (Tuan 2)","EP-02","tuan-2","role-backend","role-db-devops","role-frontend",""
+"27","26","Sub-task","[FE] Wireframe các màn hình chính","","Thuộc US-02.3 Thiết kế UI/UX và khởi tạo khung dự án. Phụ trách: Frontend.","High","","KAN Sprint 2 (Tuan 2)","EP-02","tuan-2","role-frontend","","",""
+"28","26","Sub-task","[FE] Mockup Figma + style guide","","Thuộc US-02.3 Thiết kế UI/UX và khởi tạo khung dự án. Phụ trách: Frontend.","High","","KAN Sprint 2 (Tuan 2)","EP-02","tuan-2","role-frontend","","",""
+"29","26","Sub-task","[FE] Khởi tạo khung ReactJS (layout, router, axios client)","","Thuộc US-02.3 Thiết kế UI/UX và khởi tạo khung dự án. Phụ trách: Frontend.","High","","KAN Sprint 2 (Tuan 2)","EP-02","tuan-2","role-frontend","","",""
+"30","26","Sub-task","[BE] Khởi tạo khung Spring Boot (package, profile, cấu hình PostgreSQL, Flyway)","","Thuộc US-02.3 Thiết kế UI/UX và khởi tạo khung dự án. Phụ trách: Backend.","High","","KAN Sprint 2 (Tuan 2)","EP-02","tuan-2","role-backend","","",""
+"31","26","Sub-task","[DEVOPS] Docker Compose PostgreSQL + Keycloak, tạo realm thu-vien và export JSON","","Thuộc US-02.3 Thiết kế UI/UX và khởi tạo khung dự án. Phụ trách: Database/DevOps.","High","","KAN Sprint 2 (Tuan 2)","EP-02","tuan-2","role-db-devops","","",""
+"32","26","Sub-task","[DEVOPS] GitHub Actions CI cho Maven và npm","","Thuộc US-02.3 Thiết kế UI/UX và khởi tạo khung dự án. Phụ trách: Database/DevOps.","High","","KAN Sprint 2 (Tuan 2)","EP-02","tuan-2","role-db-devops","","",""
+"33","","Epic","[EP-03] Xác thực Keycloak & phân quyền vai trò (trọng tâm)","EP-03 Xác thực Keycloak & phân quyền vai trò (trọng tâm)","Nghiệp vụ trọng tâm của đề tài: đăng nhập qua Keycloak (OIDC), quản lý vai trò - quyền động (RBAC), kiểm tra quyền ở API (Spring Security) và giao diện (ReactJS), nhật ký hoạt động.
+
+Tuần thực hiện: 3
+User stories: US-03.1, US-03.2, US-03.3, US-03.4, US-03.5, US-03.6","High","","","EP-03","tuan-3","","","",""
+"34","33","Story","[US-03.1] Đăng nhập / đăng xuất qua Keycloak","","h3. User story
+Là người dùng, tôi muốn đăng nhập một lần qua Keycloak để sử dụng các chức năng theo vai trò của mình.
+
+h3. Tiêu chí chấp nhận
+* Realm thu-vien có client frontend (public, PKCE) và realm roles ADMIN, LIBRARIAN, READER
+* FE chuyển sang trang đăng nhập Keycloak, nhận token, tự refresh và đăng xuất cả phiên Keycloak
+* BE là OAuth2 Resource Server: kiểm tra chữ ký JWT qua JWKS và issuer, đọc realm roles từ token
+* Bật brute-force detection: khóa tạm sau 5 lần nhập sai
+* Sau đăng nhập chuyển đến trang phù hợp vai trò
+
+h3. Thông tin
+* Epic: EP-03 Xác thực Keycloak & phân quyền vai trò (trọng tâm)
+* Tuần: 3","Highest","5","KAN Sprint 3 (Tuan 3)","EP-03","tuan-3","role-backend","role-db-devops","role-frontend","role-tester-qa"
+"35","34","Sub-task","[DEVOPS] Cấu hình realm, client, realm roles, brute-force detection","","Thuộc US-03.1 Đăng nhập / đăng xuất qua Keycloak. Phụ trách: Database/DevOps.","Highest","","KAN Sprint 3 (Tuan 3)","EP-03","tuan-3","role-db-devops","","",""
+"36","34","Sub-task","[BE] Cấu hình Spring Security Resource Server + JwtAuthenticationConverter đọc realm roles","","Thuộc US-03.1 Đăng nhập / đăng xuất qua Keycloak. Phụ trách: Backend.","Highest","","KAN Sprint 3 (Tuan 3)","EP-03","tuan-3","role-backend","","",""
+"37","34","Sub-task","[FE] Tích hợp Keycloak vào ReactJS (keycloak-js): login, logout, refresh, gắn Bearer token vào Axios","","Thuộc US-03.1 Đăng nhập / đăng xuất qua Keycloak. Phụ trách: Frontend.","Highest","","KAN Sprint 3 (Tuan 3)","EP-03","tuan-3","role-frontend","","",""
+"38","34","Sub-task","[QA] Test case đăng nhập (đúng, sai, bị khóa, hết hạn token)","","Thuộc US-03.1 Đăng nhập / đăng xuất qua Keycloak. Phụ trách: Tester/QA.","Highest","","KAN Sprint 3 (Tuan 3)","EP-03","tuan-3","role-tester-qa","","",""
+"39","33","Story","[US-03.2] Đăng ký tài khoản độc giả, quên mật khẩu (Keycloak)","","h3. User story
+Là độc giả, tôi muốn tự đăng ký tài khoản và lấy lại mật khẩu qua email để không phụ thuộc thủ thư.
+
+h3. Tiêu chí chấp nhận
+* Bật User registration, Forgot password, Verify email trong realm; cấu hình SMTP
+* Tài khoản mới mặc định có role READER (Default roles)
+* Lần đăng nhập đầu, BE tự tạo hồ sơ độc giả từ thông tin trong token
+
+h3. Thông tin
+* Epic: EP-03 Xác thực Keycloak & phân quyền vai trò (trọng tâm)
+* Tuần: 3","High","3","KAN Sprint 3 (Tuan 3)","EP-03","tuan-3","role-backend","role-db-devops","role-frontend",""
+"40","39","Sub-task","[DEVOPS] Cấu hình registration, forgot password, SMTP, default role READER","","Thuộc US-03.2 Đăng ký tài khoản độc giả, quên mật khẩu (Keycloak). Phụ trách: Database/DevOps.","High","","KAN Sprint 3 (Tuan 3)","EP-03","tuan-3","role-db-devops","","",""
+"41","39","Sub-task","[BE] API /api/me đồng bộ hồ sơ độc giả lần đăng nhập đầu","","Thuộc US-03.2 Đăng ký tài khoản độc giả, quên mật khẩu (Keycloak). Phụ trách: Backend.","High","","KAN Sprint 3 (Tuan 3)","EP-03","tuan-3","role-backend","","",""
+"42","39","Sub-task","[FE] Nút đăng ký và trang hoàn thiện hồ sơ sau đăng ký","","Thuộc US-03.2 Đăng ký tài khoản độc giả, quên mật khẩu (Keycloak). Phụ trách: Frontend.","High","","KAN Sprint 3 (Tuan 3)","EP-03","tuan-3","role-frontend","","",""
+"43","33","Story","[US-03.3] Quản lý vai trò và ma trận quyền","","h3. User story
+Là Admin, tôi muốn tạo vai trò và tích chọn quyền cho từng vai trò để phân quyền linh hoạt mà không cần sửa code.
+
+h3. Tiêu chí chấp nhận
+* Vai trò là realm role Keycloak; Admin tạo/sửa/xóa vai trò từ giao diện ứng dụng qua Keycloak Admin API; không xóa được ADMIN
+* Ma trận quyền lưu ở bảng role_permissions (PostgreSQL); màn hình: hàng là quyền nhóm theo module, cột là vai trò
+* BE ánh xạ vai trò trong token thành quyền (có cache, xóa cache khi ma trận thay đổi); thay đổi có hiệu lực ở lần gọi API tiếp theo
+
+h3. Thông tin
+* Epic: EP-03 Xác thực Keycloak & phân quyền vai trò (trọng tâm)
+* Tuần: 3","Highest","8","KAN Sprint 3 (Tuan 3)","EP-03","tuan-3","role-backend","role-db-devops","role-frontend","role-tester-qa"
+"44","43","Sub-task","[DEVOPS] Bảng permissions, role_permissions + seed quyền (Flyway)","","Thuộc US-03.3 Quản lý vai trò và ma trận quyền. Phụ trách: Database/DevOps.","Highest","","KAN Sprint 3 (Tuan 3)","EP-03","tuan-3","role-db-devops","","",""
+"45","43","Sub-task","[BE] Service gọi Keycloak Admin Client: CRUD realm role","","Thuộc US-03.3 Quản lý vai trò và ma trận quyền. Phụ trách: Backend.","Highest","","KAN Sprint 3 (Tuan 3)","EP-03","tuan-3","role-backend","","",""
+"46","43","Sub-task","[BE] API ma trận quyền + ánh xạ role -> authorities có cache","","Thuộc US-03.3 Quản lý vai trò và ma trận quyền. Phụ trách: Backend.","Highest","","KAN Sprint 3 (Tuan 3)","EP-03","tuan-3","role-backend","","",""
+"47","43","Sub-task","[FE] Màn hình quản lý vai trò và ma trận phân quyền","","Thuộc US-03.3 Quản lý vai trò và ma trận quyền. Phụ trách: Frontend.","Highest","","KAN Sprint 3 (Tuan 3)","EP-03","tuan-3","role-frontend","","",""
+"48","43","Sub-task","[QA] Test case ma trận phân quyền","","Thuộc US-03.3 Quản lý vai trò và ma trận quyền. Phụ trách: Tester/QA.","Highest","","KAN Sprint 3 (Tuan 3)","EP-03","tuan-3","role-tester-qa","","",""
+"49","33","Story","[US-03.4] Quản lý tài khoản người dùng (Keycloak Admin API)","","h3. User story
+Là Admin, tôi muốn tạo, khóa/mở khóa tài khoản và gán vai trò cho người dùng ngay trong ứng dụng.
+
+h3. Tiêu chí chấp nhận
+* BE gọi Keycloak Admin API: tạo user, bật/tắt (enabled), gán/thu hồi realm role, gửi email đặt lại mật khẩu
+* Danh sách người dùng có tìm kiếm, lọc theo vai trò và trạng thái, phân trang
+* Một người dùng có thể có nhiều vai trò; không tự khóa được tài khoản của chính mình
+
+h3. Thông tin
+* Epic: EP-03 Xác thực Keycloak & phân quyền vai trò (trọng tâm)
+* Tuần: 3","High","5","KAN Sprint 3 (Tuan 3)","EP-03","tuan-3","role-backend","role-frontend","role-tester-qa",""
+"50","49","Sub-task","[BE] API quản lý người dùng qua Keycloak Admin Client","","Thuộc US-03.4 Quản lý tài khoản người dùng (Keycloak Admin API). Phụ trách: Backend.","High","","KAN Sprint 3 (Tuan 3)","EP-03","tuan-3","role-backend","","",""
+"51","49","Sub-task","[FE] Màn hình quản lý người dùng","","Thuộc US-03.4 Quản lý tài khoản người dùng (Keycloak Admin API). Phụ trách: Frontend.","High","","KAN Sprint 3 (Tuan 3)","EP-03","tuan-3","role-frontend","","",""
+"52","49","Sub-task","[QA] Test case quản lý người dùng","","Thuộc US-03.4 Quản lý tài khoản người dùng (Keycloak Admin API). Phụ trách: Tester/QA.","High","","KAN Sprint 3 (Tuan 3)","EP-03","tuan-3","role-tester-qa","","",""
+"53","33","Story","[US-03.5] Kiểm tra quyền ở API và giao diện","","h3. User story
+Là hệ thống, tôi muốn kiểm tra quyền ở cả API và giao diện để người dùng không truy cập trái phép.
+
+h3. Tiêu chí chấp nhận
+* Mọi endpoint có @PreAuthorize(""hasAuthority('...')""); trả JSON 401 khi chưa đăng nhập, 403 khi thiếu quyền
+* FE lấy danh sách quyền từ /api/me/permissions; route guard và ẩn menu/nút theo quyền
+* Có test tự động (MockMvc với jwt()) cho các trường hợp truy cập trái phép
+
+h3. Thông tin
+* Epic: EP-03 Xác thực Keycloak & phân quyền vai trò (trọng tâm)
+* Tuần: 3","Highest","5","KAN Sprint 3 (Tuan 3)","EP-03","tuan-3","role-backend","role-frontend","role-tester-qa",""
+"54","53","Sub-task","[BE] @PreAuthorize cho endpoint + xử lý lỗi 401/403 thống nhất","","Thuộc US-03.5 Kiểm tra quyền ở API và giao diện. Phụ trách: Backend.","Highest","","KAN Sprint 3 (Tuan 3)","EP-03","tuan-3","role-backend","","",""
+"55","53","Sub-task","[FE] Hook usePermission, route guard, ẩn menu/nút theo quyền","","Thuộc US-03.5 Kiểm tra quyền ở API và giao diện. Phụ trách: Frontend.","Highest","","KAN Sprint 3 (Tuan 3)","EP-03","tuan-3","role-frontend","","",""
+"56","53","Sub-task","[QA] Test truy cập trái phép (401/403)","","Thuộc US-03.5 Kiểm tra quyền ở API và giao diện. Phụ trách: Tester/QA.","Highest","","KAN Sprint 3 (Tuan 3)","EP-03","tuan-3","role-tester-qa","","",""
+"57","33","Story","[US-03.6] Nhật ký hoạt động (audit log)","","h3. User story
+Là Admin, tôi muốn xem nhật ký thao tác quan trọng để truy vết khi có sự cố.
+
+h3. Tiêu chí chấp nhận
+* Ghi log thay đổi quyền, thêm/sửa/xóa dữ liệu, mượn/trả bằng Spring AOP; lấy sự kiện đăng nhập từ Keycloak Events
+* Lọc log theo người dùng, hành động, khoảng thời gian
+
+h3. Thông tin
+* Epic: EP-03 Xác thực Keycloak & phân quyền vai trò (trọng tâm)
+* Tuần: 5","Medium","3","KAN Sprint 5 (Tuan 5)","EP-03","tuan-5","role-backend","role-frontend","",""
+"58","57","Sub-task","[BE] Ghi audit log bằng Spring AOP + đọc Keycloak login events","","Thuộc US-03.6 Nhật ký hoạt động (audit log). Phụ trách: Backend.","Medium","","KAN Sprint 5 (Tuan 5)","EP-03","tuan-5","role-backend","","",""
+"59","57","Sub-task","[FE] Màn hình xem nhật ký","","Thuộc US-03.6 Nhật ký hoạt động (audit log). Phụ trách: Frontend.","Medium","","KAN Sprint 5 (Tuan 5)","EP-03","tuan-5","role-frontend","","",""
+"60","","Epic","[EP-04] Quản lý sách","EP-04 Quản lý sách","CRUD đầu sách, danh mục (thể loại, tác giả, NXB) và bản sao sách.
+
+Tuần thực hiện: 3
+User stories: US-04.1, US-04.2, US-04.3","High","","","EP-04","tuan-3","","","",""
+"61","60","Story","[US-04.1] Quản lý đầu sách","","h3. User story
+Là thủ thư, tôi muốn thêm, sửa, xóa đầu sách để danh mục luôn đúng thực tế.
+
+h3. Tiêu chí chấp nhận
+* Thông tin: ISBN, tên, tác giả, thể loại, NXB, năm xuất bản, mô tả, ảnh bìa
+* ISBN không trùng; không xóa được sách đang có người mượn
+* Upload ảnh bìa tối đa 2MB
+
+h3. Thông tin
+* Epic: EP-04 Quản lý sách
+* Tuần: 3","High","5","KAN Sprint 3 (Tuan 3)","EP-04","tuan-3","role-backend","role-frontend","role-tester-qa",""
+"62","61","Sub-task","[BE] API CRUD đầu sách + upload ảnh","","Thuộc US-04.1 Quản lý đầu sách. Phụ trách: Backend.","High","","KAN Sprint 3 (Tuan 3)","EP-04","tuan-3","role-backend","","",""
+"63","61","Sub-task","[FE] Màn hình danh sách và form đầu sách","","Thuộc US-04.1 Quản lý đầu sách. Phụ trách: Frontend.","High","","KAN Sprint 3 (Tuan 3)","EP-04","tuan-3","role-frontend","","",""
+"64","61","Sub-task","[QA] Test case quản lý đầu sách","","Thuộc US-04.1 Quản lý đầu sách. Phụ trách: Tester/QA.","High","","KAN Sprint 3 (Tuan 3)","EP-04","tuan-3","role-tester-qa","","",""
+"65","60","Story","[US-04.2] Quản lý thể loại, tác giả, NXB","","h3. User story
+Là thủ thư, tôi muốn quản lý danh mục thể loại, tác giả, nhà xuất bản để nhập sách nhanh và thống nhất.
+
+h3. Tiêu chí chấp nhận
+* CRUD ba danh mục; không xóa được mục đang được sách sử dụng
+
+h3. Thông tin
+* Epic: EP-04 Quản lý sách
+* Tuần: 3","Medium","3","KAN Sprint 3 (Tuan 3)","EP-04","tuan-3","role-backend","role-frontend","",""
+"66","65","Sub-task","[BE] API CRUD danh mục","","Thuộc US-04.2 Quản lý thể loại, tác giả, NXB. Phụ trách: Backend.","Medium","","KAN Sprint 3 (Tuan 3)","EP-04","tuan-3","role-backend","","",""
+"67","65","Sub-task","[FE] Màn hình quản lý danh mục","","Thuộc US-04.2 Quản lý thể loại, tác giả, NXB. Phụ trách: Frontend.","Medium","","KAN Sprint 3 (Tuan 3)","EP-04","tuan-3","role-frontend","","",""
+"68","60","Story","[US-04.3] Quản lý bản sao sách","","h3. User story
+Là thủ thư, tôi muốn quản lý từng bản sao (mã vạch, vị trí kệ, tình trạng) để biết chính xác sách nào đang ở đâu.
+
+h3. Tiêu chí chấp nhận
+* Mỗi bản sao có mã riêng, trạng thái: sẵn sàng, đang mượn, đặt trước, hư hỏng, mất
+* Số lượng sẵn có của đầu sách tự cập nhật theo bản sao
+
+h3. Thông tin
+* Epic: EP-04 Quản lý sách
+* Tuần: 3","High","3","KAN Sprint 3 (Tuan 3)","EP-04","tuan-3","role-backend","role-frontend","",""
+"69","68","Sub-task","[BE] API quản lý bản sao","","Thuộc US-04.3 Quản lý bản sao sách. Phụ trách: Backend.","High","","KAN Sprint 3 (Tuan 3)","EP-04","tuan-3","role-backend","","",""
+"70","68","Sub-task","[FE] Màn hình bản sao trong chi tiết đầu sách","","Thuộc US-04.3 Quản lý bản sao sách. Phụ trách: Frontend.","High","","KAN Sprint 3 (Tuan 3)","EP-04","tuan-3","role-frontend","","",""
+"71","","Epic","[EP-05] Quản lý độc giả","EP-05 Quản lý độc giả","Hồ sơ độc giả, thẻ thư viện, trang cá nhân của độc giả.
+
+Tuần thực hiện: 3
+User stories: US-05.1, US-05.2","High","","","EP-05","tuan-3","","","",""
+"72","71","Story","[US-05.1] Quản lý độc giả và thẻ thư viện","","h3. User story
+Là thủ thư, tôi muốn quản lý hồ sơ độc giả và thẻ thư viện để kiểm soát quyền mượn sách.
+
+h3. Tiêu chí chấp nhận
+* Thông tin: mã thẻ, họ tên, loại độc giả (sinh viên, giảng viên), ngày hết hạn thẻ
+* Gia hạn và khóa thẻ; tìm kiếm theo mã thẻ, tên, email
+
+h3. Thông tin
+* Epic: EP-05 Quản lý độc giả
+* Tuần: 3","High","5","KAN Sprint 3 (Tuan 3)","EP-05","tuan-3","role-backend","role-frontend","role-tester-qa",""
+"73","72","Sub-task","[BE] API CRUD độc giả và thẻ","","Thuộc US-05.1 Quản lý độc giả và thẻ thư viện. Phụ trách: Backend.","High","","KAN Sprint 3 (Tuan 3)","EP-05","tuan-3","role-backend","","",""
+"74","72","Sub-task","[FE] Màn hình quản lý độc giả","","Thuộc US-05.1 Quản lý độc giả và thẻ thư viện. Phụ trách: Frontend.","High","","KAN Sprint 3 (Tuan 3)","EP-05","tuan-3","role-frontend","","",""
+"75","72","Sub-task","[QA] Test case quản lý độc giả","","Thuộc US-05.1 Quản lý độc giả và thẻ thư viện. Phụ trách: Tester/QA.","High","","KAN Sprint 3 (Tuan 3)","EP-05","tuan-3","role-tester-qa","","",""
+"76","71","Story","[US-05.2] Trang cá nhân độc giả","","h3. User story
+Là độc giả, tôi muốn xem và cập nhật hồ sơ, xem sách đang mượn và lịch sử mượn.
+
+h3. Tiêu chí chấp nhận
+* Chỉ xem được dữ liệu của chính mình
+* Hiển thị hạn trả, số ngày còn lại, tiền phạt chưa đóng
+
+h3. Thông tin
+* Epic: EP-05 Quản lý độc giả
+* Tuần: 4","Medium","3","KAN Sprint 4 (Tuan 4)","EP-05","tuan-4","role-backend","role-frontend","",""
+"77","76","Sub-task","[BE] API hồ sơ và lịch sử của tôi","","Thuộc US-05.2 Trang cá nhân độc giả. Phụ trách: Backend.","Medium","","KAN Sprint 4 (Tuan 4)","EP-05","tuan-4","role-backend","","",""
+"78","76","Sub-task","[FE] Màn hình trang cá nhân","","Thuộc US-05.2 Trang cá nhân độc giả. Phụ trách: Frontend.","Medium","","KAN Sprint 4 (Tuan 4)","EP-05","tuan-4","role-frontend","","",""
+"79","","Epic","[EP-06] Mượn - trả & phạt trễ hạn","EP-06 Mượn - trả & phạt trễ hạn","Nghiệp vụ chính của thư viện: lập phiếu mượn, trả sách, đặt trước, gia hạn, tính và thu tiền phạt.
+
+Tuần thực hiện: 4
+User stories: US-06.1, US-06.2, US-06.3, US-06.4, US-06.5","High","","","EP-06","tuan-4","","","",""
+"80","79","Story","[US-06.1] Lập phiếu mượn","","h3. User story
+Là thủ thư, tôi muốn lập phiếu mượn cho độc giả để ghi nhận sách được mượn.
+
+h3. Tiêu chí chấp nhận
+* Kiểm tra: thẻ còn hạn, chưa vượt số sách tối đa theo loại độc giả, không còn nợ phạt
+* Quét/nhập mã bản sao, hạn trả tự tính theo quy định (ví dụ 14 ngày)
+* Trạng thái bản sao chuyển sang đang mượn
+
+h3. Thông tin
+* Epic: EP-06 Mượn - trả & phạt trễ hạn
+* Tuần: 4","Highest","8","KAN Sprint 4 (Tuan 4)","EP-06","tuan-4","role-backend","role-db-devops","role-frontend","role-tester-qa"
+"81","80","Sub-task","[BE] API lập phiếu mượn + kiểm tra quy tắc nghiệp vụ","","Thuộc US-06.1 Lập phiếu mượn. Phụ trách: Backend.","Highest","","KAN Sprint 4 (Tuan 4)","EP-06","tuan-4","role-backend","","",""
+"82","80","Sub-task","[FE] Màn hình lập phiếu mượn","","Thuộc US-06.1 Lập phiếu mượn. Phụ trách: Frontend.","Highest","","KAN Sprint 4 (Tuan 4)","EP-06","tuan-4","role-frontend","","",""
+"83","80","Sub-task","[DEVOPS] Bảng cấu hình quy định mượn (số ngày, số sách, mức phạt)","","Thuộc US-06.1 Lập phiếu mượn. Phụ trách: Database/DevOps.","Highest","","KAN Sprint 4 (Tuan 4)","EP-06","tuan-4","role-db-devops","","",""
+"84","80","Sub-task","[QA] Test case quy tắc mượn sách","","Thuộc US-06.1 Lập phiếu mượn. Phụ trách: Tester/QA.","Highest","","KAN Sprint 4 (Tuan 4)","EP-06","tuan-4","role-tester-qa","","",""
+"85","79","Story","[US-06.2] Trả sách và tính phạt","","h3. User story
+Là thủ thư, tôi muốn ghi nhận trả sách và hệ thống tự tính tiền phạt trễ hạn hoặc hư hỏng.
+
+h3. Tiêu chí chấp nhận
+* Phạt = số ngày trễ x mức phạt/ngày; hư hỏng/mất theo tỷ lệ giá sách
+* Trả từng cuốn hoặc cả phiếu; bản sao trở lại sẵn sàng hoặc chuyển cho người đặt trước
+
+h3. Thông tin
+* Epic: EP-06 Mượn - trả & phạt trễ hạn
+* Tuần: 4","Highest","5","KAN Sprint 4 (Tuan 4)","EP-06","tuan-4","role-backend","role-frontend","role-tester-qa",""
+"86","85","Sub-task","[BE] API trả sách + tính phạt","","Thuộc US-06.2 Trả sách và tính phạt. Phụ trách: Backend.","Highest","","KAN Sprint 4 (Tuan 4)","EP-06","tuan-4","role-backend","","",""
+"87","85","Sub-task","[FE] Màn hình trả sách","","Thuộc US-06.2 Trả sách và tính phạt. Phụ trách: Frontend.","Highest","","KAN Sprint 4 (Tuan 4)","EP-06","tuan-4","role-frontend","","",""
+"88","85","Sub-task","[QA] Test case tính phạt (biên: đúng hạn, trễ 1 ngày, hư hỏng)","","Thuộc US-06.2 Trả sách và tính phạt. Phụ trách: Tester/QA.","Highest","","KAN Sprint 4 (Tuan 4)","EP-06","tuan-4","role-tester-qa","","",""
+"89","79","Story","[US-06.3] Đặt trước sách","","h3. User story
+Là độc giả, tôi muốn đặt trước sách đang được mượn để được ưu tiên khi sách được trả.
+
+h3. Tiêu chí chấp nhận
+* Hàng đợi theo thứ tự đặt; giữ sách 3 ngày khi có sẵn rồi tự hủy
+* Độc giả có thể hủy đặt trước
+
+h3. Thông tin
+* Epic: EP-06 Mượn - trả & phạt trễ hạn
+* Tuần: 4","Medium","5","KAN Sprint 4 (Tuan 4)","EP-06","tuan-4","role-backend","role-frontend","",""
+"90","89","Sub-task","[BE] API đặt trước + hàng đợi","","Thuộc US-06.3 Đặt trước sách. Phụ trách: Backend.","Medium","","KAN Sprint 4 (Tuan 4)","EP-06","tuan-4","role-backend","","",""
+"91","89","Sub-task","[FE] Nút đặt trước và danh sách đặt trước của tôi","","Thuộc US-06.3 Đặt trước sách. Phụ trách: Frontend.","Medium","","KAN Sprint 4 (Tuan 4)","EP-06","tuan-4","role-frontend","","",""
+"92","79","Story","[US-06.4] Gia hạn mượn online","","h3. User story
+Là độc giả, tôi muốn gia hạn sách online để không phải đến thư viện.
+
+h3. Tiêu chí chấp nhận
+* Gia hạn tối đa 1 lần, không được nếu đã quá hạn hoặc có người đặt trước
+
+h3. Thông tin
+* Epic: EP-06 Mượn - trả & phạt trễ hạn
+* Tuần: 4","Medium","3","KAN Sprint 4 (Tuan 4)","EP-06","tuan-4","role-backend","role-frontend","",""
+"93","92","Sub-task","[BE] API gia hạn","","Thuộc US-06.4 Gia hạn mượn online. Phụ trách: Backend.","Medium","","KAN Sprint 4 (Tuan 4)","EP-06","tuan-4","role-backend","","",""
+"94","92","Sub-task","[FE] Nút gia hạn ở trang cá nhân","","Thuộc US-06.4 Gia hạn mượn online. Phụ trách: Frontend.","Medium","","KAN Sprint 4 (Tuan 4)","EP-06","tuan-4","role-frontend","","",""
+"95","79","Story","[US-06.5] Quản lý và thu tiền phạt","","h3. User story
+Là thủ thư, tôi muốn xem danh sách khoản phạt và ghi nhận đã thu tiền.
+
+h3. Tiêu chí chấp nhận
+* Lọc theo trạng thái đã đóng / chưa đóng; in biên nhận PDF
+
+h3. Thông tin
+* Epic: EP-06 Mượn - trả & phạt trễ hạn
+* Tuần: 4","Medium","3","KAN Sprint 4 (Tuan 4)","EP-06","tuan-4","role-backend","role-frontend","",""
+"96","95","Sub-task","[BE] API quản lý khoản phạt","","Thuộc US-06.5 Quản lý và thu tiền phạt. Phụ trách: Backend.","Medium","","KAN Sprint 4 (Tuan 4)","EP-06","tuan-4","role-backend","","",""
+"97","95","Sub-task","[FE] Màn hình khoản phạt + in biên nhận","","Thuộc US-06.5 Quản lý và thu tiền phạt. Phụ trách: Frontend.","Medium","","KAN Sprint 4 (Tuan 4)","EP-06","tuan-4","role-frontend","","",""
+"98","","Epic","[EP-07] Tìm kiếm, lọc & import/export","EP-07 Tìm kiếm, lọc & import/export","Tra cứu sách nâng cao, import sách từ Excel, export dữ liệu.
+
+Tuần thực hiện: 4
+User stories: US-07.1, US-07.2, US-07.3","High","","","EP-07","tuan-4","","","",""
+"99","98","Story","[US-07.1] Tra cứu sách","","h3. User story
+Là độc giả hoặc khách, tôi muốn tìm sách theo từ khóa và bộ lọc để nhanh chóng biết sách có sẵn không.
+
+h3. Tiêu chí chấp nhận
+* Tìm theo tên, tác giả, ISBN; lọc theo thể loại, năm, còn sẵn
+* Phân trang, sắp xếp; thời gian phản hồi dưới 1 giây với 10.000 sách
+
+h3. Thông tin
+* Epic: EP-07 Tìm kiếm, lọc & import/export
+* Tuần: 4","High","5","KAN Sprint 4 (Tuan 4)","EP-07","tuan-4","role-backend","role-frontend","role-tester-qa",""
+"100","99","Sub-task","[BE] API tìm kiếm có phân trang, lọc, sắp xếp + index CSDL","","Thuộc US-07.1 Tra cứu sách. Phụ trách: Backend.","High","","KAN Sprint 4 (Tuan 4)","EP-07","tuan-4","role-backend","","",""
+"101","99","Sub-task","[FE] Trang tra cứu và chi tiết sách","","Thuộc US-07.1 Tra cứu sách. Phụ trách: Frontend.","High","","KAN Sprint 4 (Tuan 4)","EP-07","tuan-4","role-frontend","","",""
+"102","99","Sub-task","[QA] Test case tìm kiếm và lọc","","Thuộc US-07.1 Tra cứu sách. Phụ trách: Tester/QA.","High","","KAN Sprint 4 (Tuan 4)","EP-07","tuan-4","role-tester-qa","","",""
+"103","98","Story","[US-07.2] Import sách từ Excel","","h3. User story
+Là thủ thư, tôi muốn import danh sách sách từ file Excel để nhập liệu hàng loạt.
+
+h3. Tiêu chí chấp nhận
+* Có file mẫu để tải về; kiểm tra dữ liệu từng dòng và báo lỗi cụ thể
+* Chỉ ghi khi không có lỗi, hoặc cho phép bỏ qua dòng lỗi
+
+h3. Thông tin
+* Epic: EP-07 Tìm kiếm, lọc & import/export
+* Tuần: 4","Medium","5","KAN Sprint 4 (Tuan 4)","EP-07","tuan-4","role-backend","role-frontend","",""
+"104","103","Sub-task","[BE] API import Excel (Apache POI) + validate","","Thuộc US-07.2 Import sách từ Excel. Phụ trách: Backend.","Medium","","KAN Sprint 4 (Tuan 4)","EP-07","tuan-4","role-backend","","",""
+"105","103","Sub-task","[FE] Màn hình import + hiển thị lỗi theo dòng","","Thuộc US-07.2 Import sách từ Excel. Phụ trách: Frontend.","Medium","","KAN Sprint 4 (Tuan 4)","EP-07","tuan-4","role-frontend","","",""
+"106","98","Story","[US-07.3] Export dữ liệu ra Excel","","h3. User story
+Là thủ thư, tôi muốn xuất danh sách sách, độc giả, phiếu mượn ra Excel theo bộ lọc hiện tại.
+
+h3. Tiêu chí chấp nhận
+* File Excel có tiêu đề cột tiếng Việt, đúng định dạng ngày và số
+
+h3. Thông tin
+* Epic: EP-07 Tìm kiếm, lọc & import/export
+* Tuần: 4","Medium","3","KAN Sprint 4 (Tuan 4)","EP-07","tuan-4","role-backend","role-frontend","",""
+"107","106","Sub-task","[BE] API export Excel","","Thuộc US-07.3 Export dữ liệu ra Excel. Phụ trách: Backend.","Medium","","KAN Sprint 4 (Tuan 4)","EP-07","tuan-4","role-backend","","",""
+"108","106","Sub-task","[FE] Nút export trên các màn hình danh sách","","Thuộc US-07.3 Export dữ liệu ra Excel. Phụ trách: Frontend.","Medium","","KAN Sprint 4 (Tuan 4)","EP-07","tuan-4","role-frontend","","",""
+"109","","Epic","[EP-08] Dashboard, báo cáo & thông báo","EP-08 Dashboard, báo cáo & thông báo","Dashboard thống kê, báo cáo PDF/Excel, nhắc hạn trả sách.
+
+Tuần thực hiện: 5
+User stories: US-08.1, US-08.2, US-08.3","High","","","EP-08","tuan-5","","","",""
+"110","109","Story","[US-08.1] Dashboard thống kê","","h3. User story
+Là Admin hoặc thủ thư, tôi muốn xem dashboard tổng quan để nắm tình hình thư viện.
+
+h3. Tiêu chí chấp nhận
+* Thẻ số liệu: tổng đầu sách, bản sao, đang mượn, quá hạn, độc giả hoạt động
+* Biểu đồ lượt mượn theo tháng, top 10 sách mượn nhiều, tỷ lệ theo thể loại
+* Dữ liệu hiển thị theo quyền của người xem
+
+h3. Thông tin
+* Epic: EP-08 Dashboard, báo cáo & thông báo
+* Tuần: 5","High","5","KAN Sprint 5 (Tuan 5)","EP-08","tuan-5","role-backend","role-frontend","",""
+"111","110","Sub-task","[BE] API thống kê tổng hợp","","Thuộc US-08.1 Dashboard thống kê. Phụ trách: Backend.","High","","KAN Sprint 5 (Tuan 5)","EP-08","tuan-5","role-backend","","",""
+"112","110","Sub-task","[FE] Trang dashboard với biểu đồ","","Thuộc US-08.1 Dashboard thống kê. Phụ trách: Frontend.","High","","KAN Sprint 5 (Tuan 5)","EP-08","tuan-5","role-frontend","","",""
+"113","109","Story","[US-08.2] Báo cáo PDF/Excel","","h3. User story
+Là Admin, tôi muốn xuất báo cáo theo kỳ để nộp cho lãnh đạo.
+
+h3. Tiêu chí chấp nhận
+* Báo cáo: thống kê mượn trả, danh sách quá hạn, tổng tiền phạt theo kỳ
+* Chọn khoảng thời gian; xuất PDF và Excel
+
+h3. Thông tin
+* Epic: EP-08 Dashboard, báo cáo & thông báo
+* Tuần: 5","High","5","KAN Sprint 5 (Tuan 5)","EP-08","tuan-5","role-backend","role-frontend","role-tester-qa",""
+"114","113","Sub-task","[BE] API báo cáo + xuất PDF (JasperReports/OpenPDF) và Excel (Apache POI)","","Thuộc US-08.2 Báo cáo PDF/Excel. Phụ trách: Backend.","High","","KAN Sprint 5 (Tuan 5)","EP-08","tuan-5","role-backend","","",""
+"115","113","Sub-task","[FE] Màn hình chọn kỳ và xuất báo cáo","","Thuộc US-08.2 Báo cáo PDF/Excel. Phụ trách: Frontend.","High","","KAN Sprint 5 (Tuan 5)","EP-08","tuan-5","role-frontend","","",""
+"116","113","Sub-task","[QA] Test case báo cáo (đối chiếu số liệu)","","Thuộc US-08.2 Báo cáo PDF/Excel. Phụ trách: Tester/QA.","High","","KAN Sprint 5 (Tuan 5)","EP-08","tuan-5","role-tester-qa","","",""
+"117","109","Story","[US-08.3] Nhắc hạn trả sách","","h3. User story
+Là độc giả, tôi muốn được nhắc trước hạn trả và khi quá hạn để tránh bị phạt.
+
+h3. Tiêu chí chấp nhận
+* Job chạy hằng ngày: nhắc trước 2 ngày và ngày đầu quá hạn
+* Gửi email và thông báo trong ứng dụng (biểu tượng chuông)
+
+h3. Thông tin
+* Epic: EP-08 Dashboard, báo cáo & thông báo
+* Tuần: 5","Medium","5","KAN Sprint 5 (Tuan 5)","EP-08","tuan-5","role-backend","role-frontend","",""
+"118","117","Sub-task","[BE] Job @Scheduled + gửi email nhắc hạn (Spring Mail)","","Thuộc US-08.3 Nhắc hạn trả sách. Phụ trách: Backend.","Medium","","KAN Sprint 5 (Tuan 5)","EP-08","tuan-5","role-backend","","",""
+"119","117","Sub-task","[BE] Thông báo trong ứng dụng (bảng notifications, API)","","Thuộc US-08.3 Nhắc hạn trả sách. Phụ trách: Backend.","Medium","","KAN Sprint 5 (Tuan 5)","EP-08","tuan-5","role-backend","","",""
+"120","117","Sub-task","[FE] Biểu tượng chuông và danh sách thông báo","","Thuộc US-08.3 Nhắc hạn trả sách. Phụ trách: Frontend.","Medium","","KAN Sprint 5 (Tuan 5)","EP-08","tuan-5","role-frontend","","",""
+"121","","Epic","[EP-09] Gợi ý sách (mở rộng AI)","EP-09 Gợi ý sách (mở rộng AI)","Phần mở rộng AI/ML theo gợi ý của đề tài: gợi ý sách cho độc giả.
+
+Tuần thực hiện: 5
+User stories: US-09.1","High","","","EP-09","tuan-5","","","",""
+"122","121","Story","[US-09.1] Gợi ý sách cho độc giả","","h3. User story
+Là độc giả, tôi muốn thấy danh sách sách gợi ý dựa trên lịch sử mượn để khám phá sách phù hợp.
+
+h3. Tiêu chí chấp nhận
+* Gợi ý theo nội dung (cùng thể loại, tác giả) kết hợp độ phổ biến; độc giả mới thấy sách mượn nhiều
+* Không gợi ý sách đã mượn; có mục Sách tương tự ở trang chi tiết sách
+
+h3. Thông tin
+* Epic: EP-09 Gợi ý sách (mở rộng AI)
+* Tuần: 5","Low","5","KAN Sprint 5 (Tuan 5)","EP-09","tuan-5","role-backend","role-frontend","",""
+"123","122","Sub-task","[BE] Thuật toán gợi ý content-based + API","","Thuộc US-09.1 Gợi ý sách cho độc giả. Phụ trách: Backend.","Low","","KAN Sprint 5 (Tuan 5)","EP-09","tuan-5","role-backend","","",""
+"124","122","Sub-task","[FE] Khối Gợi ý cho bạn và Sách tương tự","","Thuộc US-09.1 Gợi ý sách cho độc giả. Phụ trách: Frontend.","Low","","KAN Sprint 5 (Tuan 5)","EP-09","tuan-5","role-frontend","","",""
+"125","","Epic","[EP-10] Kiểm thử & chất lượng","EP-10 Kiểm thử & chất lượng","Kế hoạch kiểm thử, test case, unit test, integration test, manual test và sửa lỗi.
+
+Tuần thực hiện: 6
+User stories: US-10.1, US-10.2, US-10.3, US-10.4","High","","","EP-10","tuan-6","","","",""
+"126","125","Story","[US-10.1] Kế hoạch kiểm thử và bộ test case","","h3. User story
+Là QA, tôi muốn có kế hoạch kiểm thử và bộ test case đầy đủ để đảm bảo chất lượng trước khi demo.
+
+h3. Tiêu chí chấp nhận
+* Test plan: phạm vi, chiến lược, môi trường, tiêu chí đạt
+* Tối thiểu 80 test case gắn với use case, có kết quả Pass/Fail
+
+h3. Thông tin
+* Epic: EP-10 Kiểm thử & chất lượng
+* Tuần: 6","High","5","KAN Sprint 6 (Tuan 6)","EP-10","tuan-6","role-tester-qa","","",""
+"127","126","Sub-task","[QA] Viết test plan","","Thuộc US-10.1 Kế hoạch kiểm thử và bộ test case. Phụ trách: Tester/QA.","High","","KAN Sprint 6 (Tuan 6)","EP-10","tuan-6","role-tester-qa","","",""
+"128","126","Sub-task","[QA] Viết test case theo use case","","Thuộc US-10.1 Kế hoạch kiểm thử và bộ test case. Phụ trách: Tester/QA.","High","","KAN Sprint 6 (Tuan 6)","EP-10","tuan-6","role-tester-qa","","",""
+"129","125","Story","[US-10.2] Unit test backend và frontend","","h3. User story
+Là lập trình viên, tôi muốn có unit test cho backend và frontend để phát hiện lỗi sớm.
+
+h3. Tiêu chí chấp nhận
+* Backend: JUnit 5 + Mockito, độ phủ JaCoCo tối thiểu 70% cho service
+* Frontend: Vitest + React Testing Library cho component và hook chính
+* Chạy tự động trong CI
+
+h3. Thông tin
+* Epic: EP-10 Kiểm thử & chất lượng
+* Tuần: 6","High","5","KAN Sprint 6 (Tuan 6)","EP-10","tuan-6","role-backend","role-db-devops","role-frontend",""
+"130","129","Sub-task","[BE] Unit test module auth và phân quyền","","Thuộc US-10.2 Unit test backend và frontend. Phụ trách: Backend.","High","","KAN Sprint 6 (Tuan 6)","EP-10","tuan-6","role-backend","","",""
+"131","129","Sub-task","[BE] Unit test module mượn trả và tính phạt","","Thuộc US-10.2 Unit test backend và frontend. Phụ trách: Backend.","High","","KAN Sprint 6 (Tuan 6)","EP-10","tuan-6","role-backend","","",""
+"132","129","Sub-task","[FE] Unit test component và hook chính (Vitest + RTL)","","Thuộc US-10.2 Unit test backend và frontend. Phụ trách: Frontend.","High","","KAN Sprint 6 (Tuan 6)","EP-10","tuan-6","role-frontend","","",""
+"133","129","Sub-task","[DEVOPS] Báo cáo coverage JaCoCo trong CI","","Thuộc US-10.2 Unit test backend và frontend. Phụ trách: Database/DevOps.","High","","KAN Sprint 6 (Tuan 6)","EP-10","tuan-6","role-db-devops","","",""
+"134","125","Story","[US-10.3] Integration / API test","","h3. User story
+Là QA, tôi muốn kiểm thử API tự động để đảm bảo các module tích hợp đúng.
+
+h3. Tiêu chí chấp nhận
+* Integration test Spring Boot với Testcontainers (PostgreSQL) cho các luồng chính
+* Bộ Postman collection chạy bằng Newman trong GitHub Actions
+
+h3. Thông tin
+* Epic: EP-10 Kiểm thử & chất lượng
+* Tuần: 6","High","5","KAN Sprint 6 (Tuan 6)","EP-10","tuan-6","role-backend","role-db-devops","role-tester-qa",""
+"135","134","Sub-task","[BE] Integration test Spring Boot + Testcontainers cho luồng chính","","Thuộc US-10.3 Integration / API test. Phụ trách: Backend.","High","","KAN Sprint 6 (Tuan 6)","EP-10","tuan-6","role-backend","","",""
+"136","134","Sub-task","[QA] Viết bộ Postman collection cho luồng chính","","Thuộc US-10.3 Integration / API test. Phụ trách: Tester/QA.","High","","KAN Sprint 6 (Tuan 6)","EP-10","tuan-6","role-tester-qa","","",""
+"137","134","Sub-task","[DEVOPS] Tích hợp chạy test API trong CI","","Thuộc US-10.3 Integration / API test. Phụ trách: Database/DevOps.","High","","KAN Sprint 6 (Tuan 6)","EP-10","tuan-6","role-db-devops","","",""
+"138","125","Story","[US-10.4] Manual test và sửa lỗi","","h3. User story
+Là nhóm, tôi muốn kiểm thử thủ công toàn bộ giao diện và sửa hết lỗi nghiêm trọng trước tuần 7.
+
+h3. Tiêu chí chấp nhận
+* Mọi lỗi ghi thành issue loại Bug trên Jira, có bước tái hiện
+* Không còn lỗi mức Highest/High mở
+
+h3. Thông tin
+* Epic: EP-10 Kiểm thử & chất lượng
+* Tuần: 6","High","5","KAN Sprint 6 (Tuan 6)","EP-10","tuan-6","role-backend","role-frontend","role-tester-qa",""
+"139","138","Sub-task","[QA] Chạy manual test và ghi bug lên Jira","","Thuộc US-10.4 Manual test và sửa lỗi. Phụ trách: Tester/QA.","High","","KAN Sprint 6 (Tuan 6)","EP-10","tuan-6","role-tester-qa","","",""
+"140","138","Sub-task","[FE] Sửa lỗi frontend","","Thuộc US-10.4 Manual test và sửa lỗi. Phụ trách: Frontend.","High","","KAN Sprint 6 (Tuan 6)","EP-10","tuan-6","role-frontend","","",""
+"141","138","Sub-task","[BE] Sửa lỗi backend","","Thuộc US-10.4 Manual test và sửa lỗi. Phụ trách: Backend.","High","","KAN Sprint 6 (Tuan 6)","EP-10","tuan-6","role-backend","","",""
+"142","","Epic","[EP-11] Triển khai, tài liệu & bảo vệ","EP-11 Triển khai, tài liệu & bảo vệ","Triển khai demo online, hoàn thiện giao diện và tài liệu, slide, video demo, bảo vệ đồ án.
+
+Tuần thực hiện: 7-8
+User stories: US-11.1, US-11.2, US-11.3, US-11.4, US-11.5","High","","","EP-11","tuan-7","","","",""
+"143","142","Story","[US-11.1] Triển khai demo online","","h3. User story
+Là giảng viên, tôi muốn truy cập bản demo online để chấm mà không phải cài đặt.
+
+h3. Tiêu chí chấp nhận
+* Frontend ReactJS trên Vercel/Netlify; Spring Boot + PostgreSQL + Keycloak bằng Docker trên Render/Railway hoặc VPS
+* Có dữ liệu mẫu và tài khoản demo cho 3 vai trò
+
+h3. Thông tin
+* Epic: EP-11 Triển khai, tài liệu & bảo vệ
+* Tuần: 7","High","5","KAN Sprint 7 (Tuan 7)","EP-11","tuan-7","role-db-devops","role-frontend","role-tester-qa",""
+"144","143","Sub-task","[DEVOPS] Triển khai Spring Boot, PostgreSQL và Keycloak (import realm)","","Thuộc US-11.1 Triển khai demo online. Phụ trách: Database/DevOps.","High","","KAN Sprint 7 (Tuan 7)","EP-11","tuan-7","role-db-devops","","",""
+"145","143","Sub-task","[FE] Triển khai frontend, cấu hình biến môi trường","","Thuộc US-11.1 Triển khai demo online. Phụ trách: Frontend.","High","","KAN Sprint 7 (Tuan 7)","EP-11","tuan-7","role-frontend","","",""
+"146","143","Sub-task","[QA] Smoke test trên môi trường demo","","Thuộc US-11.1 Triển khai demo online. Phụ trách: Tester/QA.","High","","KAN Sprint 7 (Tuan 7)","EP-11","tuan-7","role-tester-qa","","",""
+"147","142","Story","[US-11.2] Tối ưu giao diện","","h3. User story
+Là người dùng, tôi muốn giao diện responsive và thống nhất để dùng tốt trên cả điện thoại.
+
+h3. Tiêu chí chấp nhận
+* Các màn hình chính hiển thị tốt ở 375px và 1440px; có trạng thái loading, rỗng, lỗi
+
+h3. Thông tin
+* Epic: EP-11 Triển khai, tài liệu & bảo vệ
+* Tuần: 7","Medium","3","KAN Sprint 7 (Tuan 7)","EP-11","tuan-7","role-frontend","","",""
+"148","147","Sub-task","[FE] Rà soát responsive và trạng thái loading/rỗng/lỗi","","Thuộc US-11.2 Tối ưu giao diện. Phụ trách: Frontend.","Medium","","KAN Sprint 7 (Tuan 7)","EP-11","tuan-7","role-frontend","","",""
+"149","142","Story","[US-11.3] Hoàn thiện tài liệu","","h3. User story
+Là nhóm, tôi muốn hoàn thiện bộ tài liệu theo yêu cầu nộp đồ án.
+
+h3. Tiêu chí chấp nhận
+* Đủ: SRS, thiết kế CSDL/ERD, test case, báo cáo triển khai, hướng dẫn sử dụng
+* README có hướng dẫn cài đặt và link demo
+
+h3. Thông tin
+* Epic: EP-11 Triển khai, tài liệu & bảo vệ
+* Tuần: 7","High","5","KAN Sprint 7 (Tuan 7)","EP-11","tuan-7","role-ba-po","role-db-devops","role-tester-qa",""
+"150","149","Sub-task","[BA] Cập nhật SRS và thiết kế theo bản cuối","","Thuộc US-11.3 Hoàn thiện tài liệu. Phụ trách: BA/PO.","High","","KAN Sprint 7 (Tuan 7)","EP-11","tuan-7","role-ba-po","","",""
+"151","149","Sub-task","[DEVOPS] Viết báo cáo triển khai và hướng dẫn cài đặt","","Thuộc US-11.3 Hoàn thiện tài liệu. Phụ trách: Database/DevOps.","High","","KAN Sprint 7 (Tuan 7)","EP-11","tuan-7","role-db-devops","","",""
+"152","149","Sub-task","[QA] Tổng hợp test case và kết quả","","Thuộc US-11.3 Hoàn thiện tài liệu. Phụ trách: Tester/QA.","High","","KAN Sprint 7 (Tuan 7)","EP-11","tuan-7","role-tester-qa","","",""
+"153","142","Story","[US-11.4] Slide và video demo","","h3. User story
+Là nhóm, tôi muốn có slide và video demo ngắn để trình bày rõ ràng.
+
+h3. Tiêu chí chấp nhận
+* Slide 15-20 trang; video tối đa 5 phút demo luồng chính của 3 vai trò
+
+h3. Thông tin
+* Epic: EP-11 Triển khai, tài liệu & bảo vệ
+* Tuần: 8","High","3","KAN Sprint 8 (Tuan 8)","EP-11","tuan-8","role-ba-po","role-frontend","",""
+"154","153","Sub-task","[BA] Làm slide bảo vệ","","Thuộc US-11.4 Slide và video demo. Phụ trách: BA/PO.","High","","KAN Sprint 8 (Tuan 8)","EP-11","tuan-8","role-ba-po","","",""
+"155","153","Sub-task","[FE] Quay và dựng video demo","","Thuộc US-11.4 Slide và video demo. Phụ trách: Frontend.","High","","KAN Sprint 8 (Tuan 8)","EP-11","tuan-8","role-frontend","","",""
+"156","142","Story","[US-11.5] Bảo vệ và nộp đồ án","","h3. User story
+Là nhóm, tôi muốn diễn tập bảo vệ và nộp đầy đủ sản phẩm đúng hạn.
+
+h3. Tiêu chí chấp nhận
+* Diễn tập ít nhất 1 lần, chuẩn bị câu trả lời phản biện
+* Nộp source GitHub (tag v1.0.0) và toàn bộ tài liệu
+
+h3. Thông tin
+* Epic: EP-11 Triển khai, tài liệu & bảo vệ
+* Tuần: 8","High","2","KAN Sprint 8 (Tuan 8)","EP-11","tuan-8","role-ba-po","role-db-devops","",""
+"157","156","Sub-task","[BA] Diễn tập bảo vệ, chuẩn bị câu hỏi phản biện","","Thuộc US-11.5 Bảo vệ và nộp đồ án. Phụ trách: BA/PO.","High","","KAN Sprint 8 (Tuan 8)","EP-11","tuan-8","role-ba-po","","",""
+"158","156","Sub-task","[DEVOPS] Tạo release v1.0.0 và nộp sản phẩm","","Thuộc US-11.5 Bảo vệ và nộp đồ án. Phụ trách: Database/DevOps.","High","","KAN Sprint 8 (Tuan 8)","EP-11","tuan-8","role-db-devops","","",""
