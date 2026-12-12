@@ -34,4 +34,8 @@ public interface LoanItemRepository extends JpaRepository<LoanItem, Long> {
 
     /** Bản sao đã từng được mượn. */
     boolean existsByCopyId(Long copyId);
+
+    /** Các dòng mượn của nhiều phiếu bằng một query; nạp sẵn bản sao và sách (không N+1). */
+    @Query("select i from LoanItem i join fetch i.copy c join fetch c.book where i.loan.id in :loanIds order by i.id")
+    List<LoanItem> findByLoanIds(@Param("loanIds") Collection<Long> loanIds);
 }
