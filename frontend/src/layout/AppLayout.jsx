@@ -9,6 +9,7 @@ import {
 } from '@ant-design/icons'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { MENU_ITEMS } from './menuItems.js'
+import HeaderAuth from './HeaderAuth.jsx'
 
 const { Header, Sider, Content } = Layout
 
@@ -31,7 +32,7 @@ function toAntdItems(items) {
   }))
 }
 
-export default function AppLayout({ menuItems = MENU_ITEMS, headerExtra = null }) {
+export default function AppLayout({ menuItems = MENU_ITEMS }) {
   const [collapsed, setCollapsed] = useState(false)
   const navigate = useNavigate()
   const { pathname } = useLocation()
@@ -64,7 +65,7 @@ export default function AppLayout({ menuItems = MENU_ITEMS, headerExtra = null }
           <Typography.Title level={4} style={{ margin: 0 }}>
             {APP_NAME}
           </Typography.Title>
-          <div>{headerExtra}</div>
+          <HeaderAuth />
         </Header>
         <Content style={{ margin: 24, padding: 24, background: '#fff' }}>
           <Outlet />

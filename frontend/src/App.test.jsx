@@ -23,3 +23,10 @@ describe('Layout', () => {
     expect(screen.getByText('Trang bạn tìm không tồn tại.')).toBeInTheDocument()
   })
 })
+
+describe('Header (Khách)', () => {
+  it('có nút Đăng nhập khi chưa đăng nhập', () => {
+    renderAt('/')
+    expect(screen.getByRole('button', { name: /Đăng nhập/ })).toBeInTheDocument()
+  })
+})
