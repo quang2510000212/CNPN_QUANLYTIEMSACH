@@ -68,7 +68,8 @@ class ReservationServiceTest {
         LoanRules rules = new LoanRules();
         rules.setHoldDays(3);
         when(loanRules.current()).thenReturn(rules);
-        ReservationQueueService queue = new ReservationQueueService(reservations, notifications, loanRules, CLOCK);
+        ReservationQueueService queue = new ReservationQueueService(reservations,
+                new vn.edu.hutech.thuvien.notification.service.NotificationService(notifications, CLOCK), loanRules, CLOCK);
         service = new ReservationService(reservations, books, readers, copies, loanItems, queue, CLOCK);
         when(readers.findById(7L)).thenReturn(Optional.of(reader(7L, "kc-7")));
         when(books.findById(10L)).thenReturn(Optional.of(book(10L)));
