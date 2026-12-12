@@ -121,6 +121,7 @@ Copy        = { id, bookId, barcode, shelfLocation, status }   status: AVAILABLE
 ```
 Reader = { id, cardNumber, fullName, email, phone, type, cardExpiry, status, keycloakUserId, activeLoans, unpaidFines, createdAt }
 type: STUDENT | LECTURER     status: ACTIVE | LOCKED
+activeLoans: số sách đang mượn · unpaidFines: SỐ KHOẢN phạt chưa đóng (không phải tiền)
 ```
 
 | Method | Path | Mô tả |
