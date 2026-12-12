@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import {
-  Alert,
   Button,
   Form,
   Input,
@@ -29,11 +28,14 @@ import {
 } from '../../../api/users.js'
 import { getErrorMessage, toFormFieldErrors } from '../../../api/errors.js'
 import { useAsync } from '../../../hooks/useAsync.js'
+import { ErrorAlert } from '../../../components/PageState.jsx'
+import { useOverlayWidth } from '../../../hooks/useResponsive.js'
 
 const PAGE_SIZE = 10
 const fullName = (u) => [u.lastName, u.firstName].filter(Boolean).join(' ')
 
 export default function UsersPage() {
+  const overlayWidth = useOverlayWidth(520)
   const { user: me } = useAuth()
   const [filters, setFilters] = useState({ search: '', role: undefined, enabled: undefined })
   const [paging, setPaging] = useState({ page: 0, size: PAGE_SIZE })
@@ -198,13 +200,13 @@ export default function UsersPage() {
         <Input.Search
           allowClear
           placeholder="Tìm theo tên đăng nhập, email, họ tên"
-          style={{ width: 320 }}
+          style={{ width: 320, maxWidth: '100%' }}
           onSearch={(value) => changeFilter({ search: value.trim() })}
         />
         <Select
           allowClear
           placeholder="Lọc theo vai trò"
-          style={{ width: 180 }}
+          style={{ width: 180, maxWidth: '100%' }}
           options={roleOptions}
           value={filters.role}
           onChange={(role) => changeFilter({ role })}
@@ -213,7 +215,7 @@ export default function UsersPage() {
         <Select
           allowClear
           placeholder="Lọc theo trạng thái"
-          style={{ width: 180 }}
+          style={{ width: 180, maxWidth: '100%' }}
           options={[
             { value: true, label: 'Đang hoạt động' },
             { value: false, label: 'Đã khóa' },
@@ -227,17 +229,7 @@ export default function UsersPage() {
         </Button>
       </Space>
       {error && (
-        <Alert
-          type="error"
-          showIcon
-          message={error}
-          style={{ marginBottom: 16 }}
-          action={
-            <Button size="small" onClick={load}>
-              Thử lại
-            </Button>
-          }
-        />
+        <ErrorAlert message={error} onRetry={load} />
       )}
       <Table
         rowKey="id"
@@ -256,6 +248,7 @@ export default function UsersPage() {
         onChange={(p) => setPaging({ page: p.current - 1, size: p.pageSize })}
       />
       <Modal
+        width={overlayWidth}
         title={dialog ? titles[dialog.type] : ''}
         open={dialog !== null}
         onCancel={() => setDialog(null)}

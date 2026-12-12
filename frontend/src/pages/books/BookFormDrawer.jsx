@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { Button, Drawer, Form, Input, InputNumber, Select, Space, Upload, message } from 'antd'
+import { Button, Col, Drawer, Form, Input, InputNumber, Row, Select, Space, Upload, message } from 'antd'
 import { UploadOutlined } from '@ant-design/icons'
 import { createBook, updateBook, uploadCover } from '../../api/books.js'
 import { getErrorMessage, toFormFieldErrors } from '../../api/errors.js'
 import BookCover from './BookCover.jsx'
 import { validateCover } from './coverValidation.js'
+import { useOverlayWidth } from '../../hooks/useResponsive.js'
 
 const toOptions = (list) => (list ?? []).map((i) => ({ value: i.id, label: i.name }))
 
@@ -13,6 +14,7 @@ const toOptions = (list) => (list ?? []).map((i) => ({ value: i.id, label: i.nam
  * options: { categories, authors, publishers } nạp từ API danh mục.
  */
 export default function BookFormDrawer({ open, book, options, onClose, onSaved }) {
+  const overlayWidth = useOverlayWidth(560)
   const [form] = Form.useForm()
   const [saving, setSaving] = useState(false)
   const [coverFile, setCoverFile] = useState(null)
@@ -95,7 +97,7 @@ export default function BookFormDrawer({ open, book, options, onClose, onSaved }
       title={isEdit ? `Sửa đầu sách: ${book.title}` : 'Thêm đầu sách'}
       open={open}
       onClose={onClose}
-      size={560}
+      size={overlayWidth}
       destroyOnHidden
       extra={
         <Space>
@@ -151,26 +153,30 @@ export default function BookFormDrawer({ open, book, options, onClose, onSaved }
             placeholder="Chọn nhà xuất bản"
           />
         </Form.Item>
-        <Space size="large" align="start">
-          <Form.Item
-            name="publishYear"
-            label="Năm xuất bản"
-            rules={[{ required: true, message: 'Vui lòng nhập năm xuất bản' }]}
-          >
-            <InputNumber min={1000} max={9999} precision={0} style={{ width: 160 }} />
-          </Form.Item>
-          <Form.Item name="price" label="Giá (VND)">
-            <InputNumber
-              min={0}
-              precision={0}
-              step={1000}
-              style={{ width: 200 }}
-              suffix="₫"
-              formatter={(v) => `${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, '.')}
-              parser={(v) => (v ? Number(`${v}`.replace(/\./g, '')) : v)}
-            />
-          </Form.Item>
-        </Space>
+        <Row gutter={16}>
+          <Col xs={24} sm={10}>
+            <Form.Item
+              name="publishYear"
+              label="Năm xuất bản"
+              rules={[{ required: true, message: 'Vui lòng nhập năm xuất bản' }]}
+            >
+              <InputNumber min={1000} max={9999} precision={0} style={{ width: '100%' }} />
+            </Form.Item>
+          </Col>
+          <Col xs={24} sm={14}>
+            <Form.Item name="price" label="Giá (VND)">
+              <InputNumber
+                min={0}
+                precision={0}
+                step={1000}
+                style={{ width: '100%' }}
+                suffix="₫"
+                formatter={(v) => `${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, '.')}
+                parser={(v) => (v ? Number(`${v}`.replace(/\./g, '')) : v)}
+              />
+            </Form.Item>
+          </Col>
+        </Row>
         <Form.Item name="description" label="Mô tả">
           <Input.TextArea rows={4} />
         </Form.Item>

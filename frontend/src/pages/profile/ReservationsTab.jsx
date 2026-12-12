@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { Alert, Button, Popconfirm, Table, message } from 'antd'
+import { Button, Popconfirm, Table, message } from 'antd'
 import { cancelReservation, fetchMyReservations } from '../../api/reservations.js'
 import { getErrorMessage } from '../../api/errors.js'
 import { useAsync } from '../../hooks/useAsync.js'
 import { formatDate } from '../../utils/format.js'
 import { ReservationStatusTag } from '../../components/StatusTags.jsx'
+import { ErrorAlert } from '../../components/PageState.jsx'
 
 const CANCELLABLE = ['WAITING', 'READY']
 
@@ -30,16 +31,7 @@ export default function ReservationsTab() {
 
   if (error) {
     return (
-      <Alert
-        type="error"
-        showIcon
-        message={error}
-        action={
-          <Button size="small" onClick={load}>
-            Thử lại
-          </Button>
-        }
-      />
+      <ErrorAlert message={error} onRetry={load} />
     )
   }
 
@@ -74,6 +66,7 @@ export default function ReservationsTab() {
 
   return (
     <Table
+      scroll={{ x: 'max-content' }}
       rowKey="id"
       loading={loading}
       columns={columns}

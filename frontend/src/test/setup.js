@@ -2,20 +2,7 @@ import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
 import { message, notification } from 'antd'
 import { afterAll, afterEach, vi } from 'vitest'
-
-// antd (responsive Sider/Grid) cần matchMedia, jsdom không có sẵn.
-if (!window.matchMedia) {
-  window.matchMedia = (query) => ({
-    matches: false,
-    media: query,
-    onchange: null,
-    addListener: () => {},
-    removeListener: () => {},
-    addEventListener: () => {},
-    removeEventListener: () => {},
-    dispatchEvent: () => false,
-  })
-}
+import { setViewportWidth } from './viewport.js'
 
 // antd (Table, Tabs, Modal...) dùng ResizeObserver, jsdom không có sẵn.
 if (!window.ResizeObserver) {
@@ -30,6 +17,7 @@ if (!window.ResizeObserver) {
 // để tránh cập nhật React chạy sau khi jsdom đã bị gỡ (lỗi "window is not defined").
 afterEach(async () => {
   cleanup()
+  setViewportWidth(1280)
   vi.useRealTimers()
   message.destroy()
   notification.destroy()

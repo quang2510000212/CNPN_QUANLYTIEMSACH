@@ -1,42 +1,31 @@
-import { useEffect, useState } from 'react'
-import { Alert, Input, Spin, Typography } from 'antd'
+import { Input, Typography } from 'antd'
 import { useNavigate } from 'react-router-dom'
 import { fetchBooks } from '../../api/books.js'
-import { getErrorMessage } from '../../api/errors.js'
 import { fetchRecommendations } from '../../api/me.js'
 import { useAuth } from '../../auth/useAuth.js'
+import PageState from '../../components/PageState.jsx'
+import { useAsync } from '../../hooks/useAsync.js'
 import BookGrid from '../public/BookGrid.jsx'
 
 export default function HomePage() {
   const navigate = useNavigate()
   const { authenticated } = useAuth()
-  const [recommended, setRecommended] = useState([])
-  const [books, setBooks] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
-
-  useEffect(() => {
-    let cancelled = false
-    fetchBooks({ page: 0, size: 8, sort: 'createdAt,desc' })
-      .then((p) => !cancelled && setBooks(p.content ?? []))
-      .catch((e) => !cancelled && setError(getErrorMessage(e, 'Không tải được danh sách sách mới')))
-      .finally(() => !cancelled && setLoading(false))
-    return () => {
-      cancelled = true
-    }
-  }, [])
+  const {
+    data: books,
+    loading,
+    error,
+    reload,
+  } = useAsync(() => fetchBooks({ page: 0, size: 8, sort: 'createdAt,desc' }).then((p) => p.content ?? []), [], {
+    initialData: [],
+    errorMessage: 'Không tải được danh sách sách mới',
+  })
 
   // Gợi ý cho bạn: chỉ khi đăng nhập; lỗi hoặc rỗng thì ẩn khối.
-  useEffect(() => {
-    if (!authenticated) return undefined
-    let cancelled = false
-    fetchRecommendations(8)
-      .then((list) => !cancelled && setRecommended(Array.isArray(list) ? list : []))
-      .catch(() => !cancelled && setRecommended([]))
-    return () => {
-      cancelled = true
-    }
-  }, [authenticated])
+  const { data: recommended } = useAsync(
+    () => fetchRecommendations(8).then((list) => (Array.isArray(list) ? list : [])).catch(() => []),
+    [],
+    { initialData: [], enabled: authenticated },
+  )
 
   const search = (value) => {
     const keyword = value.trim()
@@ -63,10 +52,16 @@ export default function HomePage() {
         </section>
       )}
       <Typography.Title level={4}>Sách mới</Typography.Title>
-      {error && <Alert type="error" showIcon message={error} />}
-      <Spin spinning={loading}>
+      <PageState
+        loading={loading}
+        error={error}
+        empty={books.length === 0}
+        emptyText="Chưa có sách nào trong thư viện"
+        onRetry={reload}
+        variant="spin"
+      >
         <BookGrid books={books} />
-      </Spin>
+      </PageState>
     </div>
   )
 }

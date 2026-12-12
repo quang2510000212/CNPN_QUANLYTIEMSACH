@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { Alert, Button, Popconfirm, Table, Tag, Tooltip, message } from 'antd'
+import { Button, Popconfirm, Table, Tag, Tooltip, message } from 'antd'
 import { fetchMyLoans, renewMyLoan } from '../../api/me.js'
 import { getErrorMessage } from '../../api/errors.js'
 import { useAsync } from '../../hooks/useAsync.js'
 import { formatDate } from '../../utils/format.js'
 import BookCover from '../books/BookCover.jsx'
+import { ErrorAlert } from '../../components/PageState.jsx'
 
 /** Tag số ngày còn lại / quá hạn của khoản mượn đang mở. */
 export function DueTag({ loan }) {
@@ -42,16 +43,7 @@ export default function LoansTab({ status }) {
 
   if (error) {
     return (
-      <Alert
-        type="error"
-        showIcon
-        message={error}
-        action={
-          <Button size="small" onClick={load}>
-            Thử lại
-          </Button>
-        }
-      />
+      <ErrorAlert message={error} onRetry={load} />
     )
   }
 
@@ -97,6 +89,7 @@ export default function LoansTab({ status }) {
 
   return (
     <Table
+      scroll={{ x: 'max-content' }}
       rowKey="loanItemId"
       loading={loading}
       columns={columns}

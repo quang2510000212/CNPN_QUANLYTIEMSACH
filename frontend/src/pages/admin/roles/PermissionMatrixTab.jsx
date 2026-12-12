@@ -4,6 +4,7 @@ import { fetchRolePermissions, saveRolePermissions } from '../../../api/roles.js
 import { getErrorMessage } from '../../../api/errors.js'
 import { useAsync } from '../../../hooks/useAsync.js'
 import { buildRows } from './buildRows.js'
+import { ErrorAlert } from '../../../components/PageState.jsx'
 
 const sameSet = (a, b) => a.length === b.length && a.every((x) => b.includes(x))
 
@@ -112,17 +113,7 @@ export default function PermissionMatrixTab() {
   return (
     <>
       {error && (
-        <Alert
-          type="error"
-          showIcon
-          message={error}
-          style={{ marginBottom: 16 }}
-          action={
-            <Button size="small" onClick={reload}>
-              Thử lại
-            </Button>
-          }
-        />
+        <ErrorAlert message={error} onRetry={reload} />
       )}
       {adminLosesRoleManage() && (
         <Alert

@@ -1,4 +1,4 @@
-import { Alert, Button, Card, Col, Empty, Row, Skeleton, Statistic } from 'antd'
+import { Card, Col, Row, Statistic } from 'antd'
 import {
   Bar,
   BarChart,
@@ -20,6 +20,7 @@ import {
 } from '../../api/dashboard.js'
 import { useAsync } from '../../hooks/useAsync.js'
 import { formatMoney, formatMonth } from '../../utils/format.js'
+import PageState, { ErrorAlert } from '../../components/PageState.jsx'
 
 const COLORS = ['#1677ff', '#13a8a8', '#fa8c16', '#722ed1', '#52c41a', '#eb2f96', '#faad14', '#2f54eb', '#a0d911', '#8c8c8c']
 const PRIMARY = COLORS[0]
@@ -31,27 +32,12 @@ const useBlock = (fetcher) => useAsync(fetcher, [fetcher])
 /** Khung một khối biểu đồ với loading / lỗi / rỗng. */
 function ChartCard({ title, block, children }) {
   const { data, loading, error, reload } = block
-  let body
-  if (loading) body = <Skeleton active paragraph={{ rows: 5 }} />
-  else if (error)
-    body = (
-      <Alert
-        type="error"
-        showIcon
-        message={error}
-        action={
-          <Button size="small" onClick={reload}>
-            Thử lại
-          </Button>
-        }
-      />
-    )
-  else if (!Array.isArray(data) || data.length === 0 || data.every((d) => !d.count))
-    body = <Empty description="Chưa có dữ liệu" />
-  else body = children(data)
+  const empty = !Array.isArray(data) || data.length === 0 || data.every((d) => !d.count)
   return (
     <Card title={title} style={{ height: '100%' }}>
-      {body}
+      <PageState loading={loading} error={error} empty={empty} onRetry={reload} emptyText="Chưa có dữ liệu" rows={5}>
+        {!empty && children(data)}
+      </PageState>
     </Card>
   )
 }
@@ -77,19 +63,7 @@ export default function DashboardTab() {
 
   return (
     <div>
-      {summary.error && (
-        <Alert
-          type="error"
-          showIcon
-          message={summary.error}
-          style={{ marginBottom: 16 }}
-          action={
-            <Button size="small" onClick={summary.reload}>
-              Thử lại
-            </Button>
-          }
-        />
-      )}
+      <ErrorAlert message={summary.error} onRetry={summary.reload} />
       <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
         {cards.map((c) => (
           <Col key={c.key} xs={12} md={8} xl={4}>

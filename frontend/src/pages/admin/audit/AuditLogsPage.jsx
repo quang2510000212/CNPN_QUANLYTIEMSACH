@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { Alert, Button, DatePicker, Input, Select, Space, Table, Typography } from 'antd'
+import { DatePicker, Input, Select, Space, Table, Typography } from 'antd'
 import dayjs from 'dayjs'
 import { fetchAuditLogs } from '../../../api/auditLogs.js'
 import { useAsync } from '../../../hooks/useAsync.js'
 import { AUDIT_ACTIONS } from './auditActions.js'
+import { ErrorAlert } from '../../../components/PageState.jsx'
 
 const PAGE_SIZE = 20
 const EMPTY_PAGE = { content: [], totalElements: 0 }
@@ -55,13 +56,13 @@ export default function AuditLogsPage() {
         <Input.Search
           allowClear
           placeholder="Lọc theo tên đăng nhập"
-          style={{ width: 240 }}
+          style={{ width: 240, maxWidth: '100%' }}
           onSearch={(value) => changeFilter({ username: value.trim() })}
         />
         <Select
           allowClear
           placeholder="Lọc theo hành động"
-          style={{ width: 220 }}
+          style={{ width: 220, maxWidth: '100%' }}
           options={AUDIT_ACTIONS.map((a) => ({ value: a, label: a }))}
           value={filters.action}
           onChange={(action) => changeFilter({ action })}
@@ -75,17 +76,7 @@ export default function AuditLogsPage() {
         />
       </Space>
       {error && (
-        <Alert
-          type="error"
-          showIcon
-          message={error}
-          style={{ marginBottom: 16 }}
-          action={
-            <Button size="small" onClick={load}>
-              Thử lại
-            </Button>
-          }
-        />
+        <ErrorAlert message={error} onRetry={load} />
       )}
       <Table
         rowKey="id"

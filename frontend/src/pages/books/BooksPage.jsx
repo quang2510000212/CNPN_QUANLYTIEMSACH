@@ -1,6 +1,5 @@
 import { useCallback, useState } from 'react'
 import {
-  Alert,
   Button,
   Checkbox,
   Input,
@@ -24,6 +23,7 @@ import BookCover from './BookCover.jsx'
 import BookFormDrawer from './BookFormDrawer.jsx'
 import CopiesDrawer from './CopiesDrawer.jsx'
 import ImportBooksModal from './ImportBooksModal.jsx'
+import { ErrorAlert } from '../../components/PageState.jsx'
 
 const PAGE_SIZE = 10
 const EMPTY_FILTERS = {
@@ -168,14 +168,14 @@ export default function BooksPage() {
         <Input.Search
           allowClear
           placeholder="Tìm theo tên sách, tác giả, ISBN"
-          style={{ width: 300 }}
+          style={{ width: 300, maxWidth: '100%' }}
           onSearch={(value) => changeFilter({ keyword: value.trim() })}
         />
         <Select
           allowClear
           showSearch={{ optionFilterProp: 'label' }}
           placeholder="Thể loại"
-          style={{ width: 160 }}
+          style={{ width: 160, maxWidth: '100%' }}
           options={toOptions(options.categories)}
           value={filters.categoryId}
           onChange={(categoryId) => changeFilter({ categoryId })}
@@ -185,7 +185,7 @@ export default function BooksPage() {
           allowClear
           showSearch={{ optionFilterProp: 'label' }}
           placeholder="Tác giả"
-          style={{ width: 160 }}
+          style={{ width: 160, maxWidth: '100%' }}
           options={toOptions(options.authors)}
           value={filters.authorId}
           onChange={(authorId) => changeFilter({ authorId })}
@@ -195,7 +195,7 @@ export default function BooksPage() {
           allowClear
           showSearch={{ optionFilterProp: 'label' }}
           placeholder="Nhà xuất bản"
-          style={{ width: 160 }}
+          style={{ width: 160, maxWidth: '100%' }}
           options={toOptions(options.publishers)}
           value={filters.publisherId}
           onChange={(publisherId) => changeFilter({ publisherId })}
@@ -206,7 +206,7 @@ export default function BooksPage() {
           min={1000}
           max={9999}
           precision={0}
-          style={{ width: 110 }}
+          style={{ width: 110, maxWidth: '100%' }}
           value={filters.yearFrom}
           onChange={(yearFrom) => changeFilter({ yearFrom })}
           aria-label="Từ năm"
@@ -216,7 +216,7 @@ export default function BooksPage() {
           min={1000}
           max={9999}
           precision={0}
-          style={{ width: 110 }}
+          style={{ width: 110, maxWidth: '100%' }}
           value={filters.yearTo}
           onChange={(yearTo) => changeFilter({ yearTo })}
           aria-label="Đến năm"
@@ -237,17 +237,7 @@ export default function BooksPage() {
         </Can>
       </Space>
       {error && (
-        <Alert
-          type="error"
-          showIcon
-          message={error}
-          style={{ marginBottom: 16 }}
-          action={
-            <Button size="small" onClick={load}>
-              Thử lại
-            </Button>
-          }
-        />
+        <ErrorAlert message={error} onRetry={load} />
       )}
       <Table
         rowKey="id"

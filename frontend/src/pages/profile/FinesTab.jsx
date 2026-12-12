@@ -1,9 +1,10 @@
-import { Alert, Button, Statistic, Table } from 'antd'
+import { Statistic, Table } from 'antd'
 import { fetchMyFines } from '../../api/me.js'
 import { useAsync } from '../../hooks/useAsync.js'
 import { formatDate, formatMoney } from '../../utils/format.js'
 import { FINE_REASONS } from '../../utils/labels.js'
 import { FineStatusTag } from '../../components/StatusTags.jsx'
+import { ErrorAlert } from '../../components/PageState.jsx'
 
 export default function FinesTab() {
   const { data: fines, loading, error, reload: load } = useAsync(fetchMyFines, [], {
@@ -13,16 +14,7 @@ export default function FinesTab() {
 
   if (error) {
     return (
-      <Alert
-        type="error"
-        showIcon
-        message={error}
-        action={
-          <Button size="small" onClick={load}>
-            Thử lại
-          </Button>
-        }
-      />
+      <ErrorAlert message={error} onRetry={load} />
     )
   }
 
@@ -45,6 +37,7 @@ export default function FinesTab() {
         style={{ marginBottom: 16 }}
       />
       <Table
+        scroll={{ x: 'max-content' }}
         rowKey="id"
         loading={loading}
         columns={columns}

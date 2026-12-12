@@ -93,6 +93,7 @@ export default function ReturnPage() {
           }
         />
         <Table
+          scroll={{ x: 'max-content' }}
           rowKey="id"
           size="small"
           pagination={false}
@@ -112,6 +113,7 @@ export default function ReturnPage() {
         ) : (
           <>
             <Table
+              scroll={{ x: 'max-content' }}
               rowKey="id"
               size="small"
               pagination={false}
@@ -149,6 +151,7 @@ export default function ReturnPage() {
         onPressEnter={scan}
       />
       <Table
+        scroll={{ x: 'max-content' }}
         rowKey="loanItemId"
         pagination={false}
         dataSource={rows}

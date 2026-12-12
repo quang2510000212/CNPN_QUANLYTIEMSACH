@@ -116,7 +116,7 @@ export default function FinesPage() {
         <Select
           allowClear
           placeholder="Trạng thái"
-          style={{ width: 160 }}
+          style={{ width: 160, maxWidth: '100%' }}
           options={STATUS_OPTIONS}
           value={status}
           onChange={(v) => {
@@ -128,7 +128,7 @@ export default function FinesPage() {
           allowClear
           showSearch={{ filterOption: false, onSearch: searchReaders }}
           placeholder="Tìm độc giả (tên, mã thẻ, email)"
-          style={{ width: 300 }}
+          style={{ width: 300, maxWidth: '100%' }}
           loading={readerSearching}
           options={readerOptions}
           value={readerId}
@@ -153,6 +153,7 @@ export default function FinesPage() {
         />
       )}
       <Table
+        scroll={{ x: 'max-content' }}
         rowKey="id"
         loading={loading}
         columns={columns}

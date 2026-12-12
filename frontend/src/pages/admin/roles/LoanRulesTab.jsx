@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { Alert, Button, Form, InputNumber, Spin, message } from 'antd'
+import { Button, Form, InputNumber, Spin, message } from 'antd'
 import { fetchLoanRules, updateLoanRules } from '../../../api/loanRules.js'
 import { getErrorMessage, toFormFieldErrors } from '../../../api/errors.js'
 import { useAsync } from '../../../hooks/useAsync.js'
+import { ErrorAlert } from '../../../components/PageState.jsx'
 
 const intRule = (label, min = 0) => [
   { required: true, message: `Vui lòng nhập ${label}` },
@@ -33,16 +34,7 @@ export default function LoanRulesTab() {
   if (loading) return <Spin style={{ display: 'block', margin: 48 }} />
   if (error) {
     return (
-      <Alert
-        type="error"
-        showIcon
-        message={error}
-        action={
-          <Button size="small" onClick={load}>
-            Thử lại
-          </Button>
-        }
-      />
+      <ErrorAlert message={error} onRetry={load} />
     )
   }
 

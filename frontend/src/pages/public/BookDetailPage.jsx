@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react'
-import { Alert, Button, Descriptions, Space, Spin, Typography, message } from 'antd'
+import { useState } from 'react'
+import { Button, Descriptions, Space, Typography, message } from 'antd'
 import { useNavigate, useParams } from 'react-router-dom'
 import { fetchBook, fetchSimilarBooks } from '../../api/books.js'
 import { getErrorMessage } from '../../api/errors.js'
 import { createReservation } from '../../api/reservations.js'
 import Can from '../../auth/Can.jsx'
+import PageState from '../../components/PageState.jsx'
+import { useAsync } from '../../hooks/useAsync.js'
 import BookCover from '../books/BookCover.jsx'
 import { NotFoundPage } from '../pages.jsx'
 import BookGrid from './BookGrid.jsx'
@@ -14,31 +16,21 @@ const formatPrice = (price) => (price == null ? '' : `${Number(price).toLocaleSt
 
 function BookDetail({ id }) {
   const navigate = useNavigate()
-  const [book, setBook] = useState(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null) // { status, message }
-  const [similar, setSimilar] = useState([])
   const [reserving, setReserving] = useState(false)
   const [reserved, setReserved] = useState(false)
-
-  useEffect(() => {
-    let cancelled = false
-    fetchBook(id)
-      .then((b) => !cancelled && setBook(b))
-      .catch(
-        (e) =>
-          !cancelled &&
-          setError({ status: e?.response?.status, message: getErrorMessage(e, 'Không tải được thông tin sách') }),
-      )
-      .finally(() => !cancelled && setLoading(false))
-    // Lỗi sách tương tự thì chỉ ẩn mục này.
-    fetchSimilarBooks(id, 6)
-      .then((list) => !cancelled && setSimilar(Array.isArray(list) ? list : []))
-      .catch(() => !cancelled && setSimilar([]))
-    return () => {
-      cancelled = true
-    }
-  }, [id])
+  const {
+    data: book,
+    loading,
+    error,
+    rawError,
+    reload,
+  } = useAsync(() => fetchBook(id), [id], { errorMessage: 'Không tải được thông tin sách' })
+  // Lỗi sách tương tự thì chỉ ẩn mục này.
+  const { data: similar } = useAsync(
+    () => fetchSimilarBooks(id, 6).then((list) => (Array.isArray(list) ? list : [])).catch(() => []),
+    [id],
+    { initialData: [] },
+  )
 
   const reserve = async () => {
     setReserving(true)
@@ -53,15 +45,10 @@ function BookDetail({ id }) {
     }
   }
 
-  if (loading) {
-    return (
-      <div style={{ display: 'grid', placeItems: 'center', padding: 48 }}>
-        <Spin size="large" />
-      </div>
-    )
+  if (rawError?.response?.status === 404) return <NotFoundPage />
+  if (loading || error) {
+    return <PageState loading={loading} error={error} onRetry={reload} variant="spin" display="result" />
   }
-  if (error?.status === 404) return <NotFoundPage />
-  if (error) return <Alert type="error" showIcon message={error.message} />
 
   return (
     <div>

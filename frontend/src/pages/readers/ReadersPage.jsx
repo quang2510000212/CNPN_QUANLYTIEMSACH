@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import {
-  Alert,
   Button,
   DatePicker,
   Form,
@@ -29,6 +28,8 @@ import { getErrorMessage, toFormFieldErrors } from '../../api/errors.js'
 import { useAsync } from '../../hooks/useAsync.js'
 import Can from '../../auth/Can.jsx'
 import ExportExcelButton from '../../components/ExportExcelButton.jsx'
+import { ErrorAlert } from '../../components/PageState.jsx'
+import { useOverlayWidth } from '../../hooks/useResponsive.js'
 
 const PAGE_SIZE = 10
 const EMPTY_PAGE = { content: [], totalElements: 0 }
@@ -44,6 +45,7 @@ const typeLabel = (v) => TYPES.find((t) => t.value === v)?.label ?? v
 const isExpired = (date) => Boolean(date) && dayjs(date).isBefore(dayjs(), 'day')
 
 export default function ReadersPage() {
+  const overlayWidth = useOverlayWidth(520)
   const [filters, setFilters] = useState({ keyword: '', type: undefined, status: undefined })
   const [paging, setPaging] = useState({ page: 0, size: PAGE_SIZE })
   const [dialog, setDialog] = useState(null) // { type: 'create' | 'edit' | 'extend', reader? }
@@ -212,13 +214,13 @@ export default function ReadersPage() {
         <Input.Search
           allowClear
           placeholder="Tìm theo mã thẻ, họ tên, email"
-          style={{ width: 300 }}
+          style={{ width: 300, maxWidth: '100%' }}
           onSearch={(value) => changeFilter({ keyword: value.trim() })}
         />
         <Select
           allowClear
           placeholder="Loại độc giả"
-          style={{ width: 160 }}
+          style={{ width: 160, maxWidth: '100%' }}
           options={TYPES}
           value={filters.type}
           onChange={(type) => changeFilter({ type })}
@@ -227,7 +229,7 @@ export default function ReadersPage() {
         <Select
           allowClear
           placeholder="Trạng thái"
-          style={{ width: 170 }}
+          style={{ width: 170, maxWidth: '100%' }}
           options={STATUSES}
           value={filters.status}
           onChange={(status) => changeFilter({ status })}
@@ -252,17 +254,7 @@ export default function ReadersPage() {
         </Can>
       </Space>
       {error && (
-        <Alert
-          type="error"
-          showIcon
-          message={error}
-          style={{ marginBottom: 16 }}
-          action={
-            <Button size="small" onClick={load}>
-              Thử lại
-            </Button>
-          }
-        />
+        <ErrorAlert message={error} onRetry={load} />
       )}
       <Table
         rowKey="id"
@@ -281,6 +273,7 @@ export default function ReadersPage() {
         onChange={(p) => setPaging({ page: p.current - 1, size: p.pageSize })}
       />
       <Modal
+        width={overlayWidth}
         title={dialog ? titles[dialog.type] : ''}
         open={dialog !== null}
         onCancel={() => setDialog(null)}
@@ -302,7 +295,7 @@ export default function ReadersPage() {
               }
               rules={[{ required: true, message: 'Vui lòng nhập số tháng' }]}
             >
-              <InputNumber min={1} max={60} precision={0} style={{ width: 160 }} />
+              <InputNumber min={1} max={60} precision={0} style={{ width: 160, maxWidth: '100%' }} />
             </Form.Item>
           ) : (
             <>
@@ -338,7 +331,7 @@ export default function ReadersPage() {
                 label="Hạn thẻ"
                 rules={[{ required: true, message: 'Vui lòng chọn hạn thẻ' }]}
               >
-                <DatePicker format="DD/MM/YYYY" style={{ width: 200 }} />
+                <DatePicker format="DD/MM/YYYY" style={{ width: 200, maxWidth: '100%' }} />
               </Form.Item>
             </>
           )}

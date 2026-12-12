@@ -1,9 +1,10 @@
-import { Alert, Button, Checkbox, Empty, Input, InputNumber, Pagination, Select, Space, Spin, Typography } from 'antd'
+import { Checkbox, Input, InputNumber, Pagination, Select, Space, Spin, Typography } from 'antd'
 import { useSearchParams } from 'react-router-dom'
 import { fetchBooks } from '../../api/books.js'
 import { fetchCatalog } from '../../api/catalog.js'
 import { useAsync } from '../../hooks/useAsync.js'
 import BookGrid from './BookGrid.jsx'
+import PageState from '../../components/PageState.jsx'
 
 export const SEARCH_PAGE_SIZE = 12
 const toOptions = (list) => (list ?? []).map((i) => ({ value: i.id, label: i.name }))
@@ -63,14 +64,14 @@ export default function SearchPage() {
           allowClear
           defaultValue={keyword}
           placeholder="Tìm theo tên sách, tác giả, ISBN"
-          style={{ width: 320 }}
+          style={{ width: 320, maxWidth: '100%' }}
           onSearch={(value) => update({ keyword: value.trim() })}
         />
         <Select
           allowClear
           showSearch={{ optionFilterProp: 'label' }}
           placeholder="Thể loại"
-          style={{ width: 170 }}
+          style={{ width: 170, maxWidth: '100%' }}
           options={toOptions(categories)}
           value={categoryId}
           onChange={(v) => update({ categoryId: v })}
@@ -80,7 +81,7 @@ export default function SearchPage() {
           allowClear
           showSearch={{ optionFilterProp: 'label' }}
           placeholder="Tác giả"
-          style={{ width: 170 }}
+          style={{ width: 170, maxWidth: '100%' }}
           options={toOptions(authors)}
           value={authorId}
           onChange={(v) => update({ authorId: v })}
@@ -91,7 +92,7 @@ export default function SearchPage() {
           min={1000}
           max={9999}
           precision={0}
-          style={{ width: 110 }}
+          style={{ width: 110, maxWidth: '100%' }}
           value={yearFrom}
           onChange={(v) => update({ yearFrom: v })}
           aria-label="Từ năm"
@@ -101,7 +102,7 @@ export default function SearchPage() {
           min={1000}
           max={9999}
           precision={0}
-          style={{ width: 110 }}
+          style={{ width: 110, maxWidth: '100%' }}
           value={yearTo}
           onChange={(v) => update({ yearTo: v })}
           aria-label="Đến năm"
@@ -110,26 +111,18 @@ export default function SearchPage() {
           Chỉ còn sách
         </Checkbox>
       </Space>
-      {error && (
-        <Alert
-          type="error"
-          showIcon
-          message={error}
-          style={{ marginBottom: 16 }}
-          action={
-            <Button size="small" onClick={load}>
-              Thử lại
-            </Button>
-          }
-        />
-      )}
-      <Spin spinning={loading}>
-        {data.content.length > 0 ? (
+      <PageState
+        loading={loading && data.content.length === 0}
+        error={error}
+        empty={data.content.length === 0}
+        emptyText="Không tìm thấy sách phù hợp"
+        onRetry={load}
+        variant="spin"
+      >
+        <Spin spinning={loading}>
           <BookGrid books={data.content} />
-        ) : (
-          !loading && !error && <Empty description="Không tìm thấy sách phù hợp" />
-        )}
-      </Spin>
+        </Spin>
+      </PageState>
       {data.totalElements > 0 && (
         <Pagination
           style={{ marginTop: 24, textAlign: 'center' }}

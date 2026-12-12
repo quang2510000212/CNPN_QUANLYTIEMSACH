@@ -7,6 +7,7 @@ import { useAsync } from '../../hooks/useAsync.js'
 import LoansTab from './LoansTab.jsx'
 import FinesTab from './FinesTab.jsx'
 import ReservationsTab from './ReservationsTab.jsx'
+import { ErrorAlert } from '../../components/PageState.jsx'
 
 const READER_TYPES = { STUDENT: 'Sinh viên', LECTURER: 'Giảng viên' }
 const READER_STATUS = {
@@ -42,16 +43,7 @@ function ProfileTab() {
   if (loading) return <Spin style={{ display: 'block', margin: 48 }} />
   if (error) {
     return (
-      <Alert
-        type="error"
-        showIcon
-        message={error}
-        action={
-          <Button size="small" onClick={load}>
-            Thử lại
-          </Button>
-        }
-      />
+      <ErrorAlert message={error} onRetry={load} />
     )
   }
 

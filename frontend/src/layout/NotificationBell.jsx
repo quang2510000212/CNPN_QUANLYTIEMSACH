@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Alert, Badge, Button, Empty, List, Popover, Spin, Typography, message } from 'antd'
+import { Badge, Button, Empty, List, Popover, Spin, Typography, message } from 'antd'
 import {
   BellOutlined,
   ClockCircleOutlined,
@@ -15,6 +15,7 @@ import {
 } from '../api/notifications.js'
 import { getErrorMessage } from '../api/errors.js'
 import { useAsync } from '../hooks/useAsync.js'
+import { ErrorAlert } from '../components/PageState.jsx'
 import { POLL_INTERVAL_MS, timeAgo } from './notificationUtils.js'
 
 const TYPE_ICONS = {
@@ -91,14 +92,14 @@ export default function NotificationBell() {
   }
 
   const content = (
-    <div style={{ width: 340 }}>
+    <div style={{ width: 340, maxWidth: 'calc(100vw - 64px)' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
         <Typography.Text strong>Thông báo</Typography.Text>
         <Button type="link" size="small" disabled={count === 0} onClick={readAll}>
           Đánh dấu tất cả đã đọc
         </Button>
       </div>
-      {error && <Alert type="error" showIcon message={error} style={{ marginBottom: 8 }} />}
+      <ErrorAlert message={error} onRetry={list.reload} style={{ marginBottom: 8 }} />
       <Spin spinning={loading}>
         <List
           size="small"
