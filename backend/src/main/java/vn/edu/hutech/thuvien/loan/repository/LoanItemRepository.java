@@ -52,4 +52,9 @@ public interface LoanItemRepository extends JpaRepository<LoanItem, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select i from LoanItem i where i.id in :ids")
     List<LoanItem> findAllByIdForUpdate(@Param("ids") Collection<Long> ids);
+
+    /** Số cuốn của đầu sách mà độc giả đang mượn (chưa trả). */
+    @Query("select count(i) from LoanItem i where i.loan.reader.id = :readerId and i.copy.book.id = :bookId "
+            + "and i.returnedAt is null")
+    long countActiveByReaderIdAndBookId(@Param("readerId") Long readerId, @Param("bookId") Long bookId);
 }

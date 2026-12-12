@@ -34,4 +34,8 @@ public interface BookCopyRepository extends JpaRepository<BookCopy, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select c from BookCopy c where c.barcode in :barcodes")
     List<BookCopy> findAllByBarcodeForUpdate(@Param("barcodes") Collection<String> barcodes);
+
+    /** Bản sao của đầu sách theo trạng thái, kèm khóa ghi (dùng khi nhả bản sao RESERVED). */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    List<BookCopy> findByBookIdAndStatusOrderById(Long bookId, CopyStatus status);
 }
