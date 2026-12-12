@@ -3,8 +3,10 @@ import { Layout, Menu, Typography } from 'antd'
 import {
   BookOutlined,
   HomeOutlined,
+  SearchOutlined,
   SettingOutlined,
   SwapOutlined,
+  TagsOutlined,
   TeamOutlined,
   UserOutlined,
 } from '@ant-design/icons'
@@ -23,6 +25,8 @@ const ICONS = {
   book: <BookOutlined />,
   team: <TeamOutlined />,
   swap: <SwapOutlined />,
+  tags: <TagsOutlined />,
+  search: <SearchOutlined />,
   setting: <SettingOutlined />,
   user: <UserOutlined />,
 }

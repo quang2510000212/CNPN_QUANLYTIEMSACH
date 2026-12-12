@@ -1,7 +1,14 @@
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import * as booksApi from './api/books.js'
 import AppRoutes from './routes/AppRoutes.jsx'
+
+vi.mock('./api/books.js')
+
+beforeEach(() => {
+  booksApi.fetchBooks.mockResolvedValue({ content: [], totalElements: 0 })
+})
 
 const renderAt = (path) =>
   render(

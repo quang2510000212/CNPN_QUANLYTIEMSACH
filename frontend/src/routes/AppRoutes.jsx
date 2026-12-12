@@ -4,16 +4,19 @@ import { setForbiddenHandler } from '../api/client.js'
 import RequirePermission from '../auth/RequirePermission.jsx'
 import AppLayout from '../layout/AppLayout.jsx'
 import {
-  BooksPage,
   ForbiddenPage,
-  HomePage,
   LoansPage,
   NotFoundPage,
-  ReadersPage,
 } from '../pages/pages.jsx'
 import UsersPage from '../pages/admin/users/UsersPage.jsx'
 import AuditLogsPage from '../pages/admin/audit/AuditLogsPage.jsx'
 import ProfilePage from '../pages/profile/ProfilePage.jsx'
+import HomePage from '../pages/home/HomePage.jsx'
+import BookDetailPage from '../pages/public/BookDetailPage.jsx'
+import SearchPage from '../pages/public/SearchPage.jsx'
+import BooksPage from '../pages/books/BooksPage.jsx'
+import CatalogPage from '../pages/catalog/CatalogPage.jsx'
+import ReadersPage from '../pages/readers/ReadersPage.jsx'
 import RolesPage from '../pages/admin/roles/RolesPage.jsx'
 
 const guard = (perm, page) => <RequirePermission perm={perm}>{page}</RequirePermission>
@@ -31,8 +34,11 @@ export default function AppRoutes() {
     <Routes>
       <Route element={<AppLayout />}>
         <Route index element={<HomePage />} />
+        <Route path="tra-cuu" element={<SearchPage />} />
+        <Route path="sach/:id" element={<BookDetailPage />} />
         <Route path="ca-nhan" element={guard(undefined, <ProfilePage />)} />
         <Route path="sach" element={guard('BOOK_VIEW', <BooksPage />)} />
+        <Route path="danh-muc" element={guard('BOOK_MANAGE', <CatalogPage />)} />
         <Route path="doc-gia" element={guard('READER_VIEW', <ReadersPage />)} />
         <Route path="muon-tra" element={guard('LOAN_CREATE', <LoansPage />)} />
         <Route path="quan-tri/vai-tro" element={guard('ROLE_MANAGE', <RolesPage />)} />
