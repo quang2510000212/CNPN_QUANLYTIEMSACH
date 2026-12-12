@@ -13,6 +13,8 @@
 | [07-kien-truc.md](07-kien-truc.md) | Kiến trúc, triển khai, luồng OIDC PKCE và kiểm tra quyền | KAN-68 |
 | [08-ma-tran-quyen.md](08-ma-tran-quyen.md) | Ma trận 15 quyền × 3 vai trò, endpoint, màn hình, nguyên tắc | KAN-70 |
 
+Tài liệu kiểm thử bám theo SRS và use case: [../testing/README.md](../testing/README.md) (review SRS ở [00-review-srs.md](../testing/00-review-srs.md)).
+
 Tài liệu liên quan ngoài thư mục này: [api-contract](../api-contract.md), [erd](../erd.md), [data-dictionary](../data-dictionary.md), [trien-khai](../trien-khai.md), [00-phan-tich-chon-de-tai](../00-phan-tich-chon-de-tai.md).
 
 Thứ tự đọc gợi ý: 01, 02, 03, 04, 05, 06 (phân tích), 07, 08 (thiết kế).
