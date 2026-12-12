@@ -1,6 +1,8 @@
 package vn.edu.hutech.thuvien.web;
 
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.Set;
 
 import jakarta.validation.Valid;
 
@@ -77,7 +79,16 @@ public class MeController {
                 username(auth));
     }
 
+    /**
+     * Vai trò lấy từ claim realm_access.roles của token. Không suy từ tiền tố "ROLE_" của authority,
+     * vì có mã quyền cũng bắt đầu bằng "ROLE_" (ROLE_MANAGE). Token không có claim này (test giả lập)
+     * thì mới dùng authority "ROLE_*".
+     */
     private static List<String> roles(JwtAuthenticationToken auth) {
+        Set<String> fromToken = KeycloakJwtConverter.extractRealmRoles(auth.getToken());
+        if (!fromToken.isEmpty() || auth.getToken().hasClaim("realm_access")) {
+            return fromToken.stream().sorted().toList();
+        }
         return auth.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
                 .filter(a -> a.startsWith(KeycloakJwtConverter.ROLE_PREFIX))
@@ -86,10 +97,15 @@ public class MeController {
                 .toList();
     }
 
+    /** Quyền = mọi authority trừ authority vai trò ("ROLE_" + tên vai trò). */
     private static List<String> permissions(JwtAuthenticationToken auth) {
+        Set<String> roleAuthorities = roles(auth).stream()
+                .map(r -> KeycloakJwtConverter.ROLE_PREFIX + r)
+                .collect(Collectors.toSet());
         return auth.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
-                .filter(a -> !a.startsWith(KeycloakJwtConverter.ROLE_PREFIX))
+                .filter(a -> !roleAuthorities.contains(a))
+                .distinct()
                 .sorted()
                 .toList();
     }

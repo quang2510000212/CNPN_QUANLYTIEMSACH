@@ -166,4 +166,19 @@ class MeControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0]").value("BOOK_VIEW"));
     }
+
+    @Test
+    void roleManagePermissionIsNotTreatedAsRole() throws Exception {
+        mockMvc.perform(get("/api/me/permissions")
+                        .with(jwt()
+                                .jwt(j -> j.subject("u-9")
+                                        .claim("realm_access", java.util.Map.of("roles", java.util.List.of("ADMIN"))))
+                                .authorities(new SimpleGrantedAuthority("ROLE_ADMIN"),
+                                        new SimpleGrantedAuthority("ROLE_MANAGE"),
+                                        new SimpleGrantedAuthority("USER_MANAGE"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0]").value("ROLE_MANAGE"))
+                .andExpect(jsonPath("$[1]").value("USER_MANAGE"));
+    }
 }
