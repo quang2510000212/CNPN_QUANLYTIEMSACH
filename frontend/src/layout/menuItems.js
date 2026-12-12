@@ -11,6 +11,7 @@ export const MENU_ITEMS = [
     children: [
       { key: '/quan-tri/vai-tro', label: 'Vai trò & quyền', perm: 'ROLE_MANAGE' },
       { key: '/quan-tri/nguoi-dung', label: 'Người dùng', perm: 'USER_MANAGE' },
+      { key: '/quan-tri/nhat-ky', label: 'Nhật ký', perm: 'AUDIT_VIEW' },
     ],
   },
 ]
