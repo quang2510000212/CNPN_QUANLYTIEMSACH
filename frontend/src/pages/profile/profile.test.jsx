@@ -160,4 +160,37 @@ describe('Tab sách đang mượn, lịch sử, phạt', () => {
     expect(screen.getByText('185.000 đ')).toBeInTheDocument() // tổng chưa đóng
     expect(screen.getByText('Đã đóng')).toBeInTheDocument()
   })
+
+  it('Gia hạn: chỉ bật khi canRenew, xác nhận rồi POST và cập nhật dòng', async () => {
+    api.fetchMyLoans.mockResolvedValue(loans)
+    api.renewMyLoan.mockResolvedValue({ ...loans[0], dueDate: '2026-12-29', daysLeft: 17, renewCount: 1, canRenew: false })
+    const user = userEvent.setup()
+    render(<ProfilePage />)
+    await user.click(screen.getByRole('tab', { name: 'Sách đang mượn' }))
+    await screen.findByText('Clean Code')
+    const buttons = screen.getAllByRole('button', { name: /Gia hạn/ })
+    expect(buttons[0]).toBeEnabled()
+    expect(buttons[1]).toBeDisabled()
+
+    await user.click(buttons[0])
+    await user.click(document.querySelector('.ant-popconfirm .ant-btn-primary'))
+    await waitFor(() => expect(api.renewMyLoan).toHaveBeenCalledWith(11))
+    expect(await screen.findByText('Còn 17 ngày')).toBeInTheDocument()
+    expect(screen.getByText('29/12/2026')).toBeInTheDocument()
+    await waitFor(() => expect(screen.getAllByRole('button', { name: /Gia hạn/ }).every((b) => b.disabled)).toBe(true))
+  })
+
+  it('Gia hạn lỗi 400: hiện message của API và giữ nguyên dòng', async () => {
+    api.fetchMyLoans.mockResolvedValue([loans[0]])
+    api.renewMyLoan.mockRejectedValue({ response: { status: 400, data: { message: 'Sách đang có người đặt trước' } } })
+    const user = userEvent.setup()
+    render(<ProfilePage />)
+    await user.click(screen.getByRole('tab', { name: 'Sách đang mượn' }))
+    await screen.findByText('Clean Code')
+    await user.click(screen.getByRole('button', { name: /Gia hạn/ }))
+    const confirm = document.querySelector('.ant-popconfirm .ant-btn-primary')
+    await user.click(confirm)
+    expect(await screen.findByText('Sách đang có người đặt trước')).toBeInTheDocument()
+    expect(screen.getByText('Còn 3 ngày')).toBeInTheDocument()
+  })
 })

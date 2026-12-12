@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Alert, Button, Table, Tag } from 'antd'
-import { fetchMyLoans } from '../../api/me.js'
+import { Alert, Button, Popconfirm, Table, Tag, Tooltip, message } from 'antd'
+import { fetchMyLoans, renewMyLoan } from '../../api/me.js'
 import { getErrorMessage } from '../../api/errors.js'
 import { formatDate } from '../../utils/format.js'
 import BookCover from '../books/BookCover.jsx'
@@ -12,12 +12,18 @@ export function DueTag({ loan }) {
   return <Tag color={days <= 2 ? 'warning' : 'success'}>Còn {days} ngày</Tag>
 }
 
+function renewBlockedReason(loan) {
+  if (loan.overdue) return 'Sách đã quá hạn nên không thể gia hạn'
+  return 'Không thể gia hạn: đã hết số lần gia hạn hoặc có người đang đặt trước'
+}
+
 /** status: ACTIVE (sách đang mượn) | RETURNED (lịch sử). */
 export default function LoansTab({ status }) {
   const active = status === 'ACTIVE'
   const [loans, setLoans] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+  const [renewingId, setRenewingId] = useState(null)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -34,6 +40,19 @@ export default function LoansTab({ status }) {
   useEffect(() => {
     load()
   }, [load])
+
+  const renew = async (loan) => {
+    setRenewingId(loan.loanItemId)
+    try {
+      const updated = await renewMyLoan(loan.loanItemId)
+      setLoans((list) => list.map((l) => (l.loanItemId === loan.loanItemId ? { ...l, ...updated } : l)))
+      message.success(`Đã gia hạn sách "${loan.book?.title}", hạn trả mới ${formatDate(updated?.dueDate)}`)
+    } catch (e) {
+      message.error(getErrorMessage(e, 'Không gia hạn được sách'))
+    } finally {
+      setRenewingId(null)
+    }
+  }
 
   if (error) {
     return (
@@ -62,6 +81,33 @@ export default function LoansTab({ status }) {
       ? { title: 'Tình trạng', key: 'due', render: (_, loan) => <DueTag loan={loan} /> }
       : { title: 'Hạn trả', dataIndex: 'dueDate', render: formatDate },
   ]
+  if (active) {
+    columns.push({
+      title: 'Thao tác',
+      key: 'actions',
+      render: (_, loan) =>
+        loan.canRenew ? (
+          <Popconfirm
+            title="Gia hạn sách này?"
+            okText="Gia hạn"
+            cancelText="Hủy"
+            onConfirm={() => renew(loan)}
+          >
+            <Button size="small" loading={renewingId === loan.loanItemId}>
+              Gia hạn
+            </Button>
+          </Popconfirm>
+        ) : (
+          <Tooltip title={renewBlockedReason(loan)}>
+            <span>
+              <Button size="small" disabled>
+                Gia hạn
+              </Button>
+            </span>
+          </Tooltip>
+        ),
+    })
+  }
 
   return (
     <Table
