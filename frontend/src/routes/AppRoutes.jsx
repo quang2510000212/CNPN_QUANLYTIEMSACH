@@ -10,8 +10,8 @@ import {
   LoansPage,
   NotFoundPage,
   ReadersPage,
-  UsersPage,
 } from '../pages/pages.jsx'
+import UsersPage from '../pages/admin/users/UsersPage.jsx'
 import RolesPage from '../pages/admin/roles/RolesPage.jsx'
 
 const guard = (perm, page) => <RequirePermission perm={perm}>{page}</RequirePermission>
