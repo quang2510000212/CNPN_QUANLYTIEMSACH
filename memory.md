@@ -2,7 +2,7 @@
 
 > Cập nhật sau mỗi wave. Đọc file này + `rule.md` + `CLAUDE.md` là đủ để làm tiếp, KHÔNG cần đọc lại lịch sử chat hay toàn bộ code.
 
-Cập nhật lần cuối: 2026-12-12 23:40 (+07) – sau Wave 3.
+Cập nhật lần cuối: 2026-12-13 (+07) – sau Wave 6 backend + Wave 5 frontend.
 
 ## 1. Dự án
 
@@ -25,30 +25,30 @@ Cập nhật lần cuối: 2026-12-12 23:40 (+07) – sau Wave 3.
 
 ## 3. Đã xong (Done trên Jira, đã merge vào develop và push)
 
-- **Sub-task Done**: KAN-53, 56, 65, 66, 67, 69, 73, 74, 75, 76, 77, 78, 79, 81, 82, 83, 84, 85, 86, 87, 89, 90, 92, 93, 95, 96, 97, 98, 100, 101, 102, 103, 104, 105, 107, 122, 123.
-- **Story Done**: KAN-22, 26, 28, 29.
-- **In Progress (để mở)**: KAN-150 ([BE] Sửa lỗi backend – dùng cho các bản sửa lỗi), story KAN-15, 18, 19, 20, 21, 23, 24, 25, 27, 30, 31, 37 (còn sub-task QA/BA/FE chưa làm).
-- Chức năng đã có: đăng nhập Keycloak (PKCE), ánh xạ vai trò→quyền (bảng role_permissions, cache), lỗi JSON thống nhất, audit log (AOP + kéo sự kiện Keycloak), quản trị vai trò/ma trận quyền/người dùng (Keycloak Admin REST qua RestClient), danh mục, sách (+ảnh bìa, tìm kiếm không dấu `unaccent`), bản sao, độc giả, `/api/me` (+đồng bộ hồ sơ độc giả), `/api/me/loans`, `/api/me/fines`; FE có đủ màn hình tương ứng (88 test FE pass).
-- Flyway: V1 quyền, V2 schema nghiệp vụ, V3 dữ liệu mẫu, V4 con trỏ sự kiện audit, V5 unaccent. Migration mới tiếp theo: **V6**.
+- **Toàn bộ chức năng nghiệp vụ BE + FE đã xong** (Wave 1–5): xác thực Keycloak, RBAC động, audit, quản trị vai trò/quyền/người dùng, danh mục, sách (+ảnh bìa, tìm không dấu), bản sao, độc giả, mượn/trả/đặt trước/gia hạn/phạt (+biên nhận PDF tiếng Việt), quy định mượn, import/export Excel, dashboard (recharts), báo cáo PDF/Excel, thông báo + job nhắc hạn email (Mailpit), gợi ý sách. FE 157 test pass.
+- **Wave 6 BE xong**: rà soát biên dịch toàn bộ (KAN-150, vẫn để In Progress tới khi build thật), integration test Testcontainers (`ThuVienApplicationIT`, failsafe), unit test bổ sung, CI `mvn verify` + JaCoCo summary + job `api-test` chạy Newman (`tests/postman/`, client realm `thuvien-api-test` CHỈ dev/CI), `backend/Dockerfile`, `infra/docker-compose.prod.yml`, `infra/.env.prod.example`, `docs/trien-khai.md`. Migration V1..V6 đã chạy thật trên PostgreSQL 16 tạm (agent BE tự dựng).
+- **Story Done**: KAN-22, 26, 28, 29, 31, 34, 35, 36, 38, 39, 40, 42, 43, 46.
+- Tra trạng thái từng sub-task trên Jira (JQL `project = KAN AND status != Done ORDER BY key`) thay vì liệt kê ở đây.
 
 ## 4. Rủi ro / việc treo
 
-1. **Backend CHƯA build lần nào**: Maven Central bị chặn trong môi trường cloud; GitHub Actions chưa chạy (chưa bật Actions?). Người dùng đã được nhờ: bật Actions, thêm domain `repo.maven.apache.org` ở Settings → Capabilities. Khi build được: chạy `cd backend && mvn -B verify` và sửa lỗi biên dịch trước khi làm tiếp (ticket KAN-150).
-2. `GET /api/books/{id}/similar` chưa public trong SecurityConfig → làm cùng KAN-137.
-3. Quyết định đã chốt: `unpaidFines` = SỐ KHOẢN phạt; POST tạo trả 201, DELETE trả 204; `GET /api/admin/roles` cho ROLE_MANAGE hoặc USER_MANAGE; xóa sách/bản sao trả 409 nếu có lịch sử mượn/đặt trước; route chi tiết sách public `/sach/:id`, quản lý `/sach`.
-4. DTO `FineResponse`, `ReaderRef` đang ở `backend/.../loan/service` – wave mượn trả dùng lại, không tạo trùng tên.
+1. **Backend CHƯA build/test thật bằng Maven**: Maven Central bị chặn ở môi trường cloud; GitHub Actions chưa có lần chạy nào (người dùng cần bật Actions hoặc cho phép domain `repo.maven.apache.org`). Khi build được: sửa lỗi dưới KAN-150.
+2. Testcontainers với Docker Engine mới có thể cần `api.version=1.44` (CI đã đặt) hoặc nâng testcontainers.
+3. Realm dev có client test + user demo + secret dev: trước khi deploy thật phải đổi/xóa (xem `docs/trien-khai.md`).
+4. Quyết định đã chốt: `unpaidFines` = SỐ KHOẢN (riêng dashboard `unpaidFinesTotal` = tiền); POST tạo 201, DELETE 204; `GET /api/admin/roles` cho ROLE_MANAGE hoặc USER_MANAGE; xóa sách/bản sao 409 nếu có lịch sử; chi tiết sách public `/sach/:id`; biên nhận chỉ khi PAID (400); import skipErrors=false có lỗi → 200, imported=0.
+5. Commit từ Wave 6 có trailer `Co-Authored-By: Claude Sonnet 5.5` (subagent viết) — đúng, giữ nguyên.
 
-## 5. Bước tiếp theo (kế hoạch wave)
+## 5. Bước tiếp theo
 
-| Wave | BE (sonnet) | FE (sonnet) |
-|---|---|---|
-| **4 – kế tiếp** | KAN-111 API loan-rules · KAN-109 lập phiếu mượn · KAN-113 trả sách + phạt · KAN-116 đặt trước + hàng đợi · KAN-118 gia hạn · KAN-120 quản lý phạt + biên nhận PDF | KAN-108 trang cá nhân (đang mượn, lịch sử, phạt) · KAN-119 gia hạn · KAN-117 đặt trước của tôi · KAN-110 lập phiếu mượn (+ màn hình quy định mượn trong /quan-tri/vai-tro) · KAN-114 trả sách · KAN-121 khoản phạt + biên nhận |
-| 5 | KAN-125 import Excel · KAN-127 export · KAN-129 dashboard · KAN-131 báo cáo PDF/Excel · KAN-134 job nhắc hạn + email · KAN-135 thông báo · KAN-137 gợi ý + similar public | KAN-126 import · KAN-128 export · KAN-130 dashboard · KAN-132 báo cáo · KAN-136 chuông thông báo · KAN-138 gợi ý / sách tương tự |
-| 6 | KAN-141, 142 unit test · KAN-145 integration Testcontainers · KAN-144, 147 CI coverage + Newman · KAN-150 sửa lỗi · Dockerfile BE/FE (chuẩn bị KAN-151/152) · KAN-156 báo cáo triển khai | KAN-143 test FE · KAN-154 responsive · KAN-149 sửa lỗi FE |
-| 7 – tài liệu | QA (BE agent): KAN-64, 80, 88, 91, 94, 99, 106, 112, 115, 124, 133, 139, 140, 146, 148, 157 | BA (FE agent): KAN-57, 58, 59, 60, 61, 62, 63, 68, 70, 155 |
-| 8 – kết thúc | merge develop → main, tag v1.0.0 (KAN-161), slide (KAN-158, có thể làm bằng Slides) | |
+| Việc | Trạng thái |
+|---|---|
+| FE Wave 6: KAN-149 sửa lỗi/lint, KAN-154 responsive, KAN-143 test + coverage, KAN-152 Dockerfile + nginx FE | **đang chạy** |
+| Tài liệu BA (agent BE): KAN-57, 58, 59, 60, 61, 62, 63, 68, 70 → `docs/analysis/` | **đang chạy** |
+| Tài liệu QA (agent BE, sau BA): KAN-64 review SRS, 139 test plan, 140 test case; các ticket QA test case theo module KAN-80, 88, 91, 94, 99, 106, 112, 115, 124, 133 → `docs/testing/`; KAN-157 tổng hợp | kế tiếp |
+| KAN-155 cập nhật SRS bản cuối, KAN-158 slide bảo vệ (có thể làm bằng Slides artifact) | sau QA |
+| Kết thúc: merge develop → main, tag v1.0.0 (KAN-161), cập nhật README | cuối |
 
-**Không làm được từ phiên Claude** (để To Do, báo người dùng): KAN-54 bật Sprint + mời giảng viên, KAN-55 cài GitHub for Jira, KAN-71/72 Figma, KAN-151/152/153 deploy lên Render/Vercel (cần tài khoản), KAN-159 quay video, KAN-160 diễn tập.
+**Không làm được từ phiên Claude** (để To Do, báo người dùng): KAN-54 bật Sprint + mời giảng viên, KAN-55 cài GitHub for Jira, KAN-71/72 Figma, KAN-148 manual test thật, KAN-151/153 deploy thật + smoke test (cần tài khoản), KAN-159 video, KAN-160 diễn tập. KAN-152 chỉ làm phần cấu hình build.
 
 ## 6. Cách làm một wave (tóm tắt)
 
