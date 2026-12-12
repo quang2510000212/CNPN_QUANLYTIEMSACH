@@ -24,6 +24,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.mockito.ArgumentCaptor;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
@@ -31,6 +32,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import vn.edu.hutech.thuvien.catalog.service.BookDetail;
+import vn.edu.hutech.thuvien.catalog.service.BookSearchCriteria;
+import vn.edu.hutech.thuvien.catalog.service.BookSummary;
 import vn.edu.hutech.thuvien.catalog.service.BookService;
 import vn.edu.hutech.thuvien.catalog.service.CoverResponse;
 import vn.edu.hutech.thuvien.catalog.service.CoverStorage;
@@ -39,6 +42,8 @@ import vn.edu.hutech.thuvien.catalog.web.BookController;
 import vn.edu.hutech.thuvien.catalog.web.FileController;
 import vn.edu.hutech.thuvien.common.exception.ConflictException;
 import vn.edu.hutech.thuvien.common.exception.NotFoundException;
+import vn.edu.hutech.thuvien.common.exception.BusinessException;
+import vn.edu.hutech.thuvien.common.web.PageResponse;
 import vn.edu.hutech.thuvien.config.SecurityConfig;
 import vn.edu.hutech.thuvien.security.JsonSecurityHandlers;
 import vn.edu.hutech.thuvien.security.KeycloakJwtConverter;
@@ -69,6 +74,60 @@ class BookControllerTest {
     private static BookDetail detail() {
         return new BookDetail(5L, "9780132350884", "Clean Code", List.of(new IdName(1L, "Robert C. Martin")),
                 new IdName(1L, "Tin học"), new IdName(1L, "NXB Trẻ"), 2008, null, 2, 1, null, 300000, null, null);
+    }
+
+    @Test
+    void searchIsPublicAndPassesFilters() throws Exception {
+        BookSummary summary = new BookSummary(5L, "9780132350884", "Clean Code", List.of(new IdName(1L, "A")),
+                new IdName(1L, "Tin học"), new IdName(1L, "NXB Trẻ"), 2008, null, 2, 1);
+        when(bookService.search(any(), org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.anyInt(),
+                org.mockito.ArgumentMatchers.anyString()))
+                .thenReturn(new PageResponse<>(List.of(summary), 1, 10, 11, 2));
+
+        mockMvc.perform(get("/api/books")
+                        .param("keyword", "lập trình").param("categoryId", "3").param("authorId", "4")
+                        .param("publisherId", "5").param("yearFrom", "2000").param("yearTo", "2020")
+                        .param("available", "true").param("page", "1").param("size", "10")
+                        .param("sort", "publishYear,desc"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].title").value("Clean Code"))
+                .andExpect(jsonPath("$.totalElements").value(11))
+                .andExpect(jsonPath("$.totalPages").value(2));
+
+        ArgumentCaptor<BookSearchCriteria> captor = ArgumentCaptor.forClass(BookSearchCriteria.class);
+        verify(bookService).search(captor.capture(), org.mockito.ArgumentMatchers.eq(1),
+                org.mockito.ArgumentMatchers.eq(10), org.mockito.ArgumentMatchers.eq("publishYear,desc"));
+        BookSearchCriteria c = captor.getValue();
+        org.assertj.core.api.Assertions.assertThat(c.keyword()).isEqualTo("lập trình");
+        org.assertj.core.api.Assertions.assertThat(c.categoryId()).isEqualTo(3L);
+        org.assertj.core.api.Assertions.assertThat(c.authorId()).isEqualTo(4L);
+        org.assertj.core.api.Assertions.assertThat(c.publisherId()).isEqualTo(5L);
+        org.assertj.core.api.Assertions.assertThat(c.yearFrom()).isEqualTo(2000);
+        org.assertj.core.api.Assertions.assertThat(c.yearTo()).isEqualTo(2020);
+        org.assertj.core.api.Assertions.assertThat(c.availableOnly()).isTrue();
+    }
+
+    @Test
+    void searchUsesDefaultsWhenNoParams() throws Exception {
+        when(bookService.search(any(), org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.anyInt(),
+                org.mockito.ArgumentMatchers.anyString()))
+                .thenReturn(new PageResponse<>(List.of(), 0, 20, 0, 0));
+        mockMvc.perform(get("/api/books")).andExpect(status().isOk());
+        verify(bookService).search(any(), org.mockito.ArgumentMatchers.eq(0), org.mockito.ArgumentMatchers.eq(20),
+                org.mockito.ArgumentMatchers.eq("title,asc"));
+    }
+
+    @Test
+    void searchWithInvalidSortReturns400() throws Exception {
+        when(bookService.search(any(), org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.anyInt(),
+                org.mockito.ArgumentMatchers.anyString()))
+                .thenThrow(new BusinessException("Chỉ được sắp xếp theo: title, publishYear, createdAt"));
+        mockMvc.perform(get("/api/books").param("sort", "price,asc")).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void searchWithNonNumericCategoryReturns400() throws Exception {
+        mockMvc.perform(get("/api/books").param("categoryId", "abc")).andExpect(status().isBadRequest());
     }
 
     @Test

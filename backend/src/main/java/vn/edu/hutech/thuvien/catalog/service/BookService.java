@@ -10,6 +10,10 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -30,6 +34,7 @@ import vn.edu.hutech.thuvien.catalog.web.BookRequest;
 import vn.edu.hutech.thuvien.common.exception.BusinessException;
 import vn.edu.hutech.thuvien.common.exception.ConflictException;
 import vn.edu.hutech.thuvien.common.exception.NotFoundException;
+import vn.edu.hutech.thuvien.common.web.PageResponse;
 import vn.edu.hutech.thuvien.loan.repository.LoanItemRepository;
 import vn.edu.hutech.thuvien.loan.repository.ReservationRepository;
 
@@ -38,6 +43,10 @@ import vn.edu.hutech.thuvien.loan.repository.ReservationRepository;
 public class BookService {
 
     static final String COVER_URL_PREFIX = "/api/files/covers/";
+    static final int MAX_PAGE_SIZE = 100;
+    static final String DEFAULT_SORT = "title,asc";
+    /** Tên trường sắp xếp cho phép (theo tên thuộc tính của Book). */
+    private static final Set<String> SORT_FIELDS = Set.of("title", "publishYear", "createdAt");
 
     private final BookRepository books;
     private final BookCopyRepository copies;
@@ -59,6 +68,39 @@ public class BookService {
         this.loanItems = loanItems;
         this.reservations = reservations;
         this.coverStorage = coverStorage;
+    }
+
+    /**
+     * Tra cứu sách: lọc theo criteria, phân trang, sắp xếp ("trường,asc|desc"; trường: title, publishYear, createdAt).
+     * Đếm bản sao của cả trang bằng một query gom nhóm theo book_id.
+     */
+    @Transactional(readOnly = true)
+    public PageResponse<BookSummary> search(BookSearchCriteria criteria, int page, int size, String sort) {
+        Pageable pageable = toPageable(page, size, sort);
+        Page<Book> result = books.findAll(BookSpecifications.search(criteria), pageable);
+        Map<Long, BookCopyCount> counts = countsFor(result.getContent().stream().map(Book::getId).toList());
+        return PageResponse.of(result, book -> toSummary(book, counts));
+    }
+
+    static Pageable toPageable(int page, int size, String sort) {
+        if (page < 0) {
+            throw new BusinessException("Số trang phải từ 0 trở lên");
+        }
+        if (size < 1) {
+            throw new BusinessException("Kích thước trang phải từ 1 trở lên");
+        }
+        String[] parts = (sort == null || sort.isBlank() ? DEFAULT_SORT : sort).split(",");
+        String field = parts[0].trim();
+        if (!SORT_FIELDS.contains(field)) {
+            throw new BusinessException("Chỉ được sắp xếp theo: title, publishYear, createdAt");
+        }
+        String direction = parts.length > 1 ? parts[1].trim().toLowerCase() : "asc";
+        if (!direction.equals("asc") && !direction.equals("desc")) {
+            throw new BusinessException("Chiều sắp xếp phải là asc hoặc desc");
+        }
+        Sort order = Sort.by(direction.equals("desc") ? Sort.Direction.DESC : Sort.Direction.ASC, field)
+                .and(Sort.by("id")); // thứ tự phụ để phân trang ổn định
+        return PageRequest.of(page, Math.min(size, MAX_PAGE_SIZE), order);
     }
 
     @Transactional(readOnly = true)

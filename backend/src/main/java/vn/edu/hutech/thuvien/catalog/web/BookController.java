@@ -18,8 +18,11 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import vn.edu.hutech.thuvien.catalog.service.BookDetail;
+import vn.edu.hutech.thuvien.catalog.service.BookSearchCriteria;
 import vn.edu.hutech.thuvien.catalog.service.BookService;
+import vn.edu.hutech.thuvien.catalog.service.BookSummary;
 import vn.edu.hutech.thuvien.catalog.service.CoverResponse;
+import vn.edu.hutech.thuvien.common.web.PageResponse;
 
 /** Đầu sách (docs/api-contract.md mục 5). GET công khai (SecurityConfig), ghi cần BOOK_MANAGE. */
 @RestController
@@ -30,6 +33,23 @@ public class BookController {
 
     public BookController(BookService service) {
         this.service = service;
+    }
+
+    @GetMapping
+    public PageResponse<BookSummary> search(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) Long categoryId,
+            @RequestParam(required = false) Long authorId,
+            @RequestParam(required = false) Long publisherId,
+            @RequestParam(required = false) Integer yearFrom,
+            @RequestParam(required = false) Integer yearTo,
+            @RequestParam(defaultValue = "false") boolean available,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "title,asc") String sort) {
+        BookSearchCriteria criteria = new BookSearchCriteria(keyword, categoryId, authorId, publisherId,
+                yearFrom, yearTo, available);
+        return service.search(criteria, page, size, sort);
     }
 
     @GetMapping("/{id}")
