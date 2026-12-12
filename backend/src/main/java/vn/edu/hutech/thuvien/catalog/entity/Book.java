@@ -18,6 +18,8 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 
+import org.hibernate.annotations.BatchSize;
+
 /** Đầu sách. */
 @Entity
 @Table(name = "books")
@@ -42,6 +44,7 @@ public class Book {
     private Publisher publisher;
 
     @ManyToMany
+    @BatchSize(size = 50)
     @JoinTable(name = "book_authors", joinColumns = @JoinColumn(name = "book_id"),
             inverseJoinColumns = @JoinColumn(name = "author_id"))
     private Set<Author> authors = new LinkedHashSet<>();

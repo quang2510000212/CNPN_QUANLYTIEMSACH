@@ -15,6 +15,10 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 3MB
   security:
     oauth2:
       resourceserver:
@@ -23,6 +27,8 @@ spring:
           issuer-uri: ${KEYCLOAK_ISSUER:http://localhost:8080/realms/thu-vien}
 
 app:
+  # Thư mục lưu file upload (ảnh bìa tại {upload-dir}/covers)
+  upload-dir: ${UPLOAD_DIR:uploads}
   cors:
     allowed-origins: ${CORS_ORIGINS:http://localhost:5173}
   keycloak:
