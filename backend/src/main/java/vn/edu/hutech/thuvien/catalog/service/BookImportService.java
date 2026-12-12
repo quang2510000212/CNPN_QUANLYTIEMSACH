@@ -1,6 +1,5 @@
 package vn.edu.hutech.thuvien.catalog.service;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigDecimal;
@@ -18,10 +17,8 @@ import java.util.function.Supplier;
 import java.util.regex.Pattern;
 
 import org.apache.poi.ss.usermodel.Cell;
-import org.apache.poi.ss.usermodel.CellStyle;
 import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.ss.usermodel.DataFormatter;
-import org.apache.poi.ss.usermodel.Font;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -44,6 +41,7 @@ import vn.edu.hutech.thuvien.catalog.repository.BookRepository;
 import vn.edu.hutech.thuvien.catalog.repository.CategoryRepository;
 import vn.edu.hutech.thuvien.catalog.repository.NamedItemRepository;
 import vn.edu.hutech.thuvien.catalog.repository.PublisherRepository;
+import vn.edu.hutech.thuvien.common.excel.ExcelWriter;
 import vn.edu.hutech.thuvien.common.exception.BusinessException;
 
 /**
@@ -81,32 +79,9 @@ public class BookImportService {
 
     /** File xlsx mẫu: dòng tiêu đề in đậm và một dòng ví dụ. */
     public byte[] template() {
-        try (Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
-            Sheet sheet = workbook.createSheet("Sách");
-            Font bold = workbook.createFont();
-            bold.setBold(true);
-            CellStyle header = workbook.createCellStyle();
-            header.setFont(bold);
-            Row head = sheet.createRow(0);
-            for (int i = 0; i < HEADERS.length; i++) {
-                Cell cell = head.createCell(i);
-                cell.setCellValue(HEADERS[i]);
-                cell.setCellStyle(header);
-            }
-            String[] example = {"978-0-13-235088-4", "Clean Code", "Robert C. Martin", "Công nghệ thông tin",
-                    "Prentice Hall", "2008", "300000", "Sách về viết mã sạch", "2"};
-            Row row = sheet.createRow(1);
-            for (int i = 0; i < example.length; i++) {
-                row.createCell(i).setCellValue(example[i]);
-            }
-            for (int i = 0; i < HEADERS.length; i++) {
-                sheet.autoSizeColumn(i);
-            }
-            workbook.write(out);
-            return out.toByteArray();
-        } catch (IOException e) {
-            throw new IllegalStateException("Không tạo được file Excel mẫu", e);
-        }
+        List<Object> example = List.of("978-0-13-235088-4", "Clean Code", "Robert C. Martin", "Công nghệ thông tin",
+                "Prentice Hall", "2008", "300000", "Sách về viết mã sạch", "2");
+        return ExcelWriter.write("Sách", List.of(HEADERS), List.<List<Object>>of(example));
     }
 
     @Audited(action = "IMPORT", entityType = "BOOK")

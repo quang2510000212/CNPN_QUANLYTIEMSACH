@@ -24,9 +24,12 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
+import vn.edu.hutech.thuvien.catalog.service.BookExportService;
 import vn.edu.hutech.thuvien.catalog.service.BookImportResult;
 import vn.edu.hutech.thuvien.catalog.service.BookImportService;
+import vn.edu.hutech.thuvien.catalog.service.BookSearchCriteria;
 import vn.edu.hutech.thuvien.catalog.web.BookExcelController;
+import vn.edu.hutech.thuvien.common.excel.ExcelFile;
 import vn.edu.hutech.thuvien.config.SecurityConfig;
 import vn.edu.hutech.thuvien.security.JsonSecurityHandlers;
 import vn.edu.hutech.thuvien.security.KeycloakJwtConverter;
@@ -44,6 +47,8 @@ class BookExcelControllerTest {
     PermissionService permissionService;
     @MockitoBean
     BookImportService importService;
+    @MockitoBean
+    BookExportService exportService;
 
     private static RequestPostProcessor importer() {
         return jwt().authorities(new SimpleGrantedAuthority("BOOK_IMPORT"));
@@ -89,5 +94,22 @@ class BookExcelControllerTest {
                         .with(jwt().authorities(new SimpleGrantedAuthority("BOOK_MANAGE"))))
                 .andExpect(status().isForbidden());
         verifyNoInteractions(importService);
+    }
+
+    @Test
+    void exportPassesFiltersAndSetsFilename() throws Exception {
+        when(exportService.export(new BookSearchCriteria("java", 2L, null, null, 2000, null, true)))
+                .thenReturn(new ExcelFile("sach-20261212.xlsx", new byte[] {1}));
+        mockMvc.perform(get("/api/books/export").param("keyword", "java").param("categoryId", "2")
+                        .param("yearFrom", "2000").param("available", "true").with(importer()))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Disposition",
+                        org.hamcrest.Matchers.containsString("sach-20261212.xlsx")));
+    }
+
+    @Test
+    void exportWithoutPermissionReturns403() throws Exception {
+        mockMvc.perform(get("/api/books/export").with(jwt().authorities(new SimpleGrantedAuthority("BOOK_VIEW"))))
+                .andExpect(status().isForbidden());
     }
 }
