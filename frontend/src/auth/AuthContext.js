@@ -4,6 +4,7 @@ import { createContext } from 'react'
 export const defaultAuthValue = {
   ready: false,
   authenticated: false,
+  user: null, // { id, username, email, fullName, roles, permissions } từ GET /api/me
   error: null,
   login: () => {},
   logout: () => {},

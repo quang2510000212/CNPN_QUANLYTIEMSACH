@@ -1,21 +1,35 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Spin } from 'antd'
+import client from '../api/client.js'
 import keycloak, { initKeycloak } from './keycloak.js'
 import { AuthContext } from './AuthContext.js'
 
 export default function AuthProvider({ children }) {
-  const [state, setState] = useState({ ready: false, authenticated: false, error: null })
+  const [state, setState] = useState({ ready: false, authenticated: false, user: null, error: null })
 
   useEffect(() => {
     let active = true
-    initKeycloak()
-      .then((authenticated) => {
-        if (active) setState({ ready: true, authenticated, error: null })
-      })
-      .catch((error) => {
+    async function load() {
+      let authenticated = false
+      try {
+        authenticated = await initKeycloak()
+      } catch (error) {
         // Keycloak không truy cập được: vẫn cho xem như Khách.
-        if (active) setState({ ready: true, authenticated: false, error })
-      })
+        if (active) setState({ ready: true, authenticated: false, user: null, error })
+        return
+      }
+      let user = null
+      let error = null
+      if (authenticated) {
+        try {
+          user = (await client.get('/api/me')).data
+        } catch (e) {
+          error = e
+        }
+      }
+      if (active) setState({ ready: true, authenticated, user, error })
+    }
+    load()
     return () => {
       active = false
     }

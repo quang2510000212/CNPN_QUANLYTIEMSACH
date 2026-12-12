@@ -14,7 +14,7 @@ describe('Layout', () => {
   it('hiển thị tên ứng dụng, menu và trang chủ', () => {
     renderAt('/')
     expect(screen.getAllByText('Thư viện RBAC').length).toBeGreaterThan(0)
-    expect(screen.getByRole('menuitem', { name: /Quản lý sách/ })).toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: /Trang chủ/ })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Trang chủ' })).toBeInTheDocument()
   })
 

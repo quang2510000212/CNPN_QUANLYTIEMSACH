@@ -1,4 +1,7 @@
-import { Route, Routes } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Route, Routes, useNavigate } from 'react-router-dom'
+import { setForbiddenHandler } from '../api/client.js'
+import RequirePermission from '../auth/RequirePermission.jsx'
 import AppLayout from '../layout/AppLayout.jsx'
 import {
   BooksPage,
@@ -11,16 +14,26 @@ import {
   UsersPage,
 } from '../pages/pages.jsx'
 
+const guard = (perm, page) => <RequirePermission perm={perm}>{page}</RequirePermission>
+
 export default function AppRoutes() {
+  const navigate = useNavigate()
+
+  // 403 từ API -> trang /403
+  useEffect(() => {
+    setForbiddenHandler(() => navigate('/403'))
+    return () => setForbiddenHandler(null)
+  }, [navigate])
+
   return (
     <Routes>
       <Route element={<AppLayout />}>
         <Route index element={<HomePage />} />
-        <Route path="sach" element={<BooksPage />} />
-        <Route path="doc-gia" element={<ReadersPage />} />
-        <Route path="muon-tra" element={<LoansPage />} />
-        <Route path="quan-tri/vai-tro" element={<RolesPage />} />
-        <Route path="quan-tri/nguoi-dung" element={<UsersPage />} />
+        <Route path="sach" element={guard('BOOK_VIEW', <BooksPage />)} />
+        <Route path="doc-gia" element={guard('READER_VIEW', <ReadersPage />)} />
+        <Route path="muon-tra" element={guard('LOAN_CREATE', <LoansPage />)} />
+        <Route path="quan-tri/vai-tro" element={guard('ROLE_MANAGE', <RolesPage />)} />
+        <Route path="quan-tri/nguoi-dung" element={guard('USER_MANAGE', <UsersPage />)} />
         <Route path="403" element={<ForbiddenPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>

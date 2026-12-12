@@ -8,7 +8,8 @@ import {
   TeamOutlined,
 } from '@ant-design/icons'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { MENU_ITEMS } from './menuItems.js'
+import { usePermissions } from '../auth/usePermission.js'
+import { MENU_ITEMS, filterMenuByPermission } from './menuItems.js'
 import HeaderAuth from './HeaderAuth.jsx'
 
 const { Header, Sider, Content } = Layout
@@ -36,6 +37,8 @@ export default function AppLayout({ menuItems = MENU_ITEMS }) {
   const [collapsed, setCollapsed] = useState(false)
   const navigate = useNavigate()
   const { pathname } = useLocation()
+  const permissions = usePermissions()
+  const visibleItems = filterMenuByPermission(menuItems, (code) => permissions.includes(code))
 
   return (
     <Layout style={{ minHeight: '100vh' }}>
@@ -48,7 +51,7 @@ export default function AppLayout({ menuItems = MENU_ITEMS }) {
           mode="inline"
           selectedKeys={[pathname]}
           defaultOpenKeys={['/quan-tri']}
-          items={toAntdItems(menuItems)}
+          items={toAntdItems(visibleItems)}
           onClick={({ key }) => navigate(key)}
         />
       </Sider>

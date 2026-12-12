@@ -23,10 +23,19 @@ export async function attachToken(config) {
   return config
 }
 
+// Router đăng ký hàm điều hướng để 403 từ API chuyển sang trang /403.
+let forbiddenHandler = null
+export function setForbiddenHandler(fn) {
+  forbiddenHandler = fn
+}
+
 // 401 -> chuyển sang trang đăng nhập Keycloak.
 export function handleResponseError(error) {
   if (error.response?.status === 401) {
     keycloak.login({ redirectUri: window.location.href })
+  } else if (error.response?.status === 403) {
+    if (forbiddenHandler) forbiddenHandler()
+    else window.location.assign('/403')
   }
   return Promise.reject(error)
 }

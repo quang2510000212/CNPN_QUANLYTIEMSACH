@@ -14,3 +14,13 @@ export const MENU_ITEMS = [
     ],
   },
 ]
+
+/** Lọc menu theo quyền; nhóm không còn mục con nào thì bị ẩn. */
+export function filterMenuByPermission(items, hasPermission) {
+  return items.flatMap((item) => {
+    if (item.perm && !hasPermission(item.perm)) return []
+    if (!item.children) return [item]
+    const children = filterMenuByPermission(item.children, hasPermission)
+    return children.length ? [{ ...item, children }] : []
+  })
+}
