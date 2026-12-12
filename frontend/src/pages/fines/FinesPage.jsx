@@ -3,6 +3,7 @@ import { Alert, Button, Popconfirm, Select, Space, Table, Typography, message } 
 import { fetchFineReceipt, fetchFines, payFine } from '../../api/fines.js'
 import { fetchReaders } from '../../api/readers.js'
 import { getErrorMessage } from '../../api/errors.js'
+import { saveFile } from '../../utils/download.js'
 import { formatDate, formatMoney } from '../../utils/format.js'
 import { FINE_REASONS, FINE_STATUS } from '../../utils/labels.jsx'
 
@@ -11,18 +12,6 @@ const STATUS_OPTIONS = [
   { value: 'UNPAID', label: 'Chưa đóng' },
   { value: 'PAID', label: 'Đã đóng' },
 ]
-
-/** Lưu Blob PDF thành file bien-nhan-{id}.pdf. */
-function saveBlob(blob, filename) {
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = filename
-  document.body.appendChild(link)
-  link.click()
-  link.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 10000)
-}
 
 export default function FinesPage() {
   const [status, setStatus] = useState()
@@ -90,7 +79,7 @@ export default function FinesPage() {
   const downloadReceipt = async (fine) => {
     setBusyId(fine.id)
     try {
-      saveBlob(await fetchFineReceipt(fine.id), `bien-nhan-${fine.id}.pdf`)
+      saveFile(await fetchFineReceipt(fine.id), `bien-nhan-${fine.id}.pdf`)
     } catch (e) {
       message.error(getErrorMessage(e, 'Không tải được biên nhận'))
     } finally {

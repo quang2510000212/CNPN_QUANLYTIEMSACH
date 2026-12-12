@@ -21,6 +21,9 @@ vi.mock('../../api/books.js', async (importOriginal) => {
     createCopy: vi.fn(),
     updateCopy: vi.fn(),
     deleteCopy: vi.fn(),
+    importBooks: vi.fn(),
+    downloadImportTemplate: vi.fn(),
+    exportBooks: vi.fn(),
   }
 })
 vi.mock('../../api/catalog.js')
@@ -235,5 +238,69 @@ describe('Bản sao của đầu sách', () => {
     await user.click(del[del.length - 1])
     await user.click(await screen.findByRole('button', { name: 'Xóa', exact: true }))
     expect(await screen.findByText('Không xóa được: bản sao đang được mượn')).toBeInTheDocument()
+  })
+})
+
+describe('Import sách từ Excel (KAN-126)', () => {
+  const xlsx = (name = 'sach.xlsx', size = 10) => {
+    return new File([new Uint8Array(size)], name)
+  }
+  const openModal = async (user) => {
+    renderPage(['BOOK_VIEW', 'BOOK_IMPORT'])
+    await user.click(await screen.findByRole('button', { name: /Import Excel/ }))
+    return document.querySelector('.ant-upload input[type=file]')
+  }
+
+  it('ẩn nút khi thiếu quyền BOOK_IMPORT', async () => {
+    renderPage(['BOOK_VIEW'])
+    await screen.findByText('Số đỏ')
+    expect(screen.queryByRole('button', { name: /Import Excel/ })).not.toBeInTheDocument()
+  })
+
+  it('từ chối file sai định dạng và file quá 5MB', async () => {
+    const user = userEvent.setup({ applyAccept: false })
+    const input = await openModal(user)
+    await user.upload(input, xlsx('a.csv'))
+    expect(await screen.findByText('Chỉ nhận file .xlsx')).toBeInTheDocument()
+    await user.upload(document.querySelector('.ant-upload input[type=file]'), xlsx('big.xlsx', 6 * 1024 * 1024))
+    expect(await screen.findByText('File vượt quá 5MB')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Import' })).toBeDisabled()
+  })
+
+  it('import không skipErrors có lỗi: báo chưa nhập dòng nào + bảng lỗi', async () => {
+    api.importBooks.mockResolvedValue({ imported: 0, skipped: 2, errors: [{ row: 3, message: 'ISBN trùng' }, { row: 5, message: 'Thiếu tên' }] })
+    const user = userEvent.setup()
+    const input = await openModal(user)
+    await user.upload(input, xlsx())
+    await user.click(screen.getByRole('button', { name: 'Import' }))
+    expect(await screen.findByText('Chưa nhập dòng nào, sửa file rồi thử lại')).toBeInTheDocument()
+    expect(screen.getByText('ISBN trùng')).toBeInTheDocument()
+    expect(api.importBooks).toHaveBeenCalledWith(expect.any(File), false)
+  })
+
+  it('import với skipErrors: hiện số nhập/bỏ qua và tải lại danh sách', async () => {
+    api.importBooks.mockResolvedValue({ imported: 4, skipped: 1, errors: [{ row: 7, message: 'Năm XB sai' }] })
+    const user = userEvent.setup()
+    const input = await openModal(user)
+    await user.upload(input, xlsx())
+    await user.click(screen.getByRole('checkbox', { name: 'Bỏ qua dòng lỗi' }))
+    const before = api.fetchBooks.mock.calls.length
+    await user.click(screen.getByRole('button', { name: 'Import' }))
+    expect(await screen.findByText('Đã nhập 4 dòng, bỏ qua 1 dòng')).toBeInTheDocument()
+    expect(screen.getByText('Năm XB sai')).toBeInTheDocument()
+    expect(api.importBooks).toHaveBeenCalledWith(expect.any(File), true)
+    await waitFor(() => expect(api.fetchBooks.mock.calls.length).toBeGreaterThan(before))
+  })
+
+  it('tải file mẫu', async () => {
+    api.downloadImportTemplate.mockResolvedValue({ data: new Blob(['x']), headers: {} })
+    URL.createObjectURL = vi.fn(() => 'blob:t')
+    URL.revokeObjectURL = vi.fn()
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    const user = userEvent.setup()
+    await openModal(user)
+    await user.click(screen.getByRole('button', { name: /Tải file mẫu/ }))
+    await waitFor(() => expect(click).toHaveBeenCalled())
+    click.mockRestore()
   })
 })

@@ -13,7 +13,7 @@ import {
   Typography,
   message,
 } from 'antd'
-import { BarcodeOutlined, DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons'
+import { BarcodeOutlined, DeleteOutlined, EditOutlined, PlusOutlined, UploadOutlined } from '@ant-design/icons'
 import { deleteBook, fetchBook, fetchBooks } from '../../api/books.js'
 import { fetchCatalog } from '../../api/catalog.js'
 import { getErrorMessage } from '../../api/errors.js'
@@ -21,6 +21,7 @@ import Can from '../../auth/Can.jsx'
 import BookCover from './BookCover.jsx'
 import BookFormDrawer from './BookFormDrawer.jsx'
 import CopiesDrawer from './CopiesDrawer.jsx'
+import ImportBooksModal from './ImportBooksModal.jsx'
 
 const PAGE_SIZE = 10
 const EMPTY_FILTERS = {
@@ -43,6 +44,7 @@ export default function BooksPage() {
   const [error, setError] = useState(null)
   const [drawer, setDrawer] = useState({ open: false, book: null })
   const [copiesBook, setCopiesBook] = useState(null)
+  const [importOpen, setImportOpen] = useState(false)
 
   useEffect(() => {
     Promise.all([fetchCatalog('categories'), fetchCatalog('authors'), fetchCatalog('publishers')])
@@ -231,6 +233,11 @@ export default function BooksPage() {
             Thêm sách
           </Button>
         </Can>
+        <Can perm="BOOK_IMPORT">
+          <Button icon={<UploadOutlined />} onClick={() => setImportOpen(true)}>
+            Import Excel
+          </Button>
+        </Can>
       </Space>
       {error && (
         <Alert
@@ -268,6 +275,14 @@ export default function BooksPage() {
         onChange={(p) => {
           setLoading(true)
           setPaging({ page: p.current - 1, size: p.pageSize })
+        }}
+      />
+      <ImportBooksModal
+        open={importOpen}
+        onClose={() => setImportOpen(false)}
+        onImported={() => {
+          setLoading(true)
+          load()
         }}
       />
       <CopiesDrawer book={copiesBook} onClose={() => setCopiesBook(null)} onChanged={load} />

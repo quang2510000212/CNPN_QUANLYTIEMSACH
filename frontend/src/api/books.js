@@ -38,3 +38,16 @@ export const createCopy = (bookId, data) =>
 export const updateCopy = (id, data) => client.put(`/api/copies/${id}`, data).then((r) => r.data)
 
 export const deleteCopy = (id) => client.delete(`/api/copies/${id}`)
+
+/** Tải file xlsx mẫu import -> phản hồi axios (data: Blob) */
+export const downloadImportTemplate = () => client.get('/api/books/import/template', { responseType: 'blob' })
+
+/** file: File (.xlsx) -> { imported, skipped, errors: [{ row, message }] } */
+export const importBooks = (file, skipErrors = false) => {
+  const body = new FormData()
+  body.append('file', file)
+  return client.post('/api/books/import', body, { params: { skipErrors } }).then((r) => r.data)
+}
+
+/** params: bộ lọc như fetchBooks -> phản hồi axios (data: Blob xlsx) */
+export const exportBooks = (params) => client.get('/api/books/export', { params, responseType: 'blob' })
