@@ -20,6 +20,7 @@ import FinesPage from '../pages/fines/FinesPage.jsx'
 import LoanCreatePage from '../pages/loans/LoanCreatePage.jsx'
 import LoanListPage from '../pages/loans/LoanListPage.jsx'
 import ReturnPage from '../pages/loans/ReturnPage.jsx'
+import ReportsPage from '../pages/reports/ReportsPage.jsx'
 import RolesPage from '../pages/admin/roles/RolesPage.jsx'
 
 const guard = (perm, page) => <RequirePermission perm={perm}>{page}</RequirePermission>
@@ -48,6 +49,7 @@ export default function AppRoutes() {
         <Route path="muon-tra/tra" element={guard('LOAN_RETURN', <ReturnPage />)} />
         <Route path="muon-tra/phieu" element={guard('LOAN_CREATE', <LoanListPage />)} />
         <Route path="phat" element={guard('FINE_MANAGE', <FinesPage />)} />
+        <Route path="bao-cao" element={guard('REPORT_VIEW', <ReportsPage />)} />
         <Route path="quan-tri/vai-tro" element={guard('ROLE_MANAGE', <RolesPage />)} />
         <Route path="quan-tri/nguoi-dung" element={guard('USER_MANAGE', <UsersPage />)} />
         <Route path="quan-tri/nhat-ky" element={guard('AUDIT_VIEW', <AuditLogsPage />)} />
