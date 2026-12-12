@@ -5,6 +5,7 @@ import { fetchMyProfile, updateMyProfile } from '../../api/me.js'
 import { getErrorMessage, toFormFieldErrors } from '../../api/errors.js'
 import LoansTab from './LoansTab.jsx'
 import FinesTab from './FinesTab.jsx'
+import ReservationsTab from './ReservationsTab.jsx'
 
 const READER_TYPES = { STUDENT: 'Sinh viên', LECTURER: 'Giảng viên' }
 const READER_STATUS = {
@@ -138,6 +139,7 @@ export default function ProfilePage() {
           { key: 'loans', label: 'Sách đang mượn', children: <LoansTab status="ACTIVE" /> },
           { key: 'history', label: 'Lịch sử', children: <LoansTab status="RETURNED" /> },
           { key: 'fines', label: 'Phạt', children: <FinesTab /> },
+          { key: 'reservations', label: 'Đặt trước', children: <ReservationsTab /> },
         ]}
       />
     </div>

@@ -3,11 +3,13 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import * as api from '../../api/me.js'
+import * as resApi from '../../api/reservations.js'
 import { AuthContext, defaultAuthValue } from '../../auth/AuthContext.js'
 import AppRoutes from '../../routes/AppRoutes.jsx'
 import ProfilePage from './ProfilePage.jsx'
 
 vi.mock('../../api/me.js')
+vi.mock('../../api/reservations.js')
 
 const profile = {
   id: 7, cardNumber: 'DG000123', fullName: 'Nguyễn Văn A', email: 'a@x.vn', phone: '',
@@ -192,5 +194,52 @@ describe('Tab sách đang mượn, lịch sử, phạt', () => {
     await user.click(confirm)
     expect(await screen.findByText('Sách đang có người đặt trước')).toBeInTheDocument()
     expect(screen.getByText('Còn 3 ngày')).toBeInTheDocument()
+  })
+})
+
+describe('Tab Đặt trước', () => {
+  const reservations = [
+    { id: 1, book: { id: 1, title: 'Clean Code' }, status: 'WAITING', queuePosition: 3, createdAt: '2026-12-10T00:00:00Z', holdUntil: null },
+    { id: 2, book: { id: 2, title: 'Refactoring' }, status: 'READY', queuePosition: 1, createdAt: '2026-12-08T00:00:00Z', holdUntil: '2026-12-15' },
+    { id: 3, book: { id: 3, title: 'Dune' }, status: 'EXPIRED', queuePosition: 0, createdAt: '2026-11-01T00:00:00Z', holdUntil: '2026-11-05' },
+  ]
+
+  it('liệt kê, hiện vị trí hàng đợi, Tag trạng thái và hạn nhận sách', async () => {
+    resApi.fetchMyReservations.mockResolvedValue(reservations)
+    render(<ProfilePage />)
+    await userEvent.setup().click(screen.getByRole('tab', { name: 'Đặt trước' }))
+    expect(await screen.findByText('Clean Code')).toBeInTheDocument()
+    expect(screen.getByText('#3')).toBeInTheDocument()
+    expect(screen.getByText('Đang chờ')).toBeInTheDocument()
+    expect(screen.getByText('Sẵn sàng – nhận trước 15/12/2026')).toBeInTheDocument()
+    expect(screen.getByText('Hết hạn')).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: 'Hủy' })).toHaveLength(2) // chỉ WAITING và READY
+  })
+
+  it('Hủy: xác nhận rồi DELETE và đổi trạng thái thành Đã hủy', async () => {
+    resApi.fetchMyReservations.mockResolvedValue(reservations)
+    resApi.cancelReservation.mockResolvedValue(undefined)
+    const user = userEvent.setup()
+    render(<ProfilePage />)
+    await user.click(screen.getByRole('tab', { name: 'Đặt trước' }))
+    await screen.findByText('Clean Code')
+    await user.click(screen.getAllByRole('button', { name: 'Hủy' })[0])
+    await user.click(document.querySelector('.ant-popconfirm .ant-btn-primary'))
+    await waitFor(() => expect(resApi.cancelReservation).toHaveBeenCalledWith(1))
+    expect(await screen.findByText('Đã hủy')).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: 'Hủy' })).toHaveLength(1)
+  })
+
+  it('rỗng và lỗi API', async () => {
+    resApi.fetchMyReservations.mockResolvedValueOnce([])
+    const user = userEvent.setup()
+    const { unmount } = render(<ProfilePage />)
+    await user.click(screen.getByRole('tab', { name: 'Đặt trước' }))
+    expect(await screen.findByText('Bạn chưa đặt trước cuốn sách nào')).toBeInTheDocument()
+    unmount()
+    resApi.fetchMyReservations.mockRejectedValue({ response: { data: { message: 'Lỗi tải đặt trước' } } })
+    render(<ProfilePage />)
+    await user.click(screen.getByRole('tab', { name: 'Đặt trước' }))
+    expect(await screen.findByText('Lỗi tải đặt trước')).toBeInTheDocument()
   })
 })
