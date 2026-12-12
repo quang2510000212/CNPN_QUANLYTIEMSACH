@@ -173,3 +173,67 @@ describe('validateCover', () => {
     expect(validateCover({ type: 'image/png', size: 2 * 1024 * 1024 + 1 })).toMatch(/2MB/)
   })
 })
+
+describe('Bản sao của đầu sách', () => {
+  const copies = [
+    { id: 10, bookId: 1, barcode: 'BC-001', shelfLocation: 'A1-01', status: 'AVAILABLE' },
+    { id: 11, bookId: 1, barcode: 'BC-002', shelfLocation: 'A1-02', status: 'BORROWED' },
+  ]
+  const openCopies = async (user) => {
+    renderPage()
+    await screen.findByText('Số đỏ')
+    await user.click(screen.getAllByRole('button', { name: /Bản sao/ })[0])
+    return screen.findByText('BC-001')
+  }
+  beforeEach(() => {
+    api.fetchCopies.mockResolvedValue(copies)
+  })
+
+  it('mở Drawer hiện barcode, vị trí kệ và Tag trạng thái', async () => {
+    const user = userEvent.setup()
+    await openCopies(user)
+    expect(api.fetchCopies).toHaveBeenCalledWith(1)
+    expect(screen.getByText('A1-02')).toBeInTheDocument()
+    expect(screen.getByText('Sẵn sàng')).toBeInTheDocument()
+    expect(screen.getByText('Đang mượn')).toBeInTheDocument()
+  })
+
+  it('thêm bản sao gọi API và báo lỗi trùng barcode lên ô Form', async () => {
+    const user = userEvent.setup()
+    api.createCopy.mockRejectedValueOnce({
+      response: { status: 409, data: { message: 'Barcode đã tồn tại', fieldErrors: [{ field: 'barcode', message: 'Barcode đã tồn tại' }] } },
+    })
+    await openCopies(user)
+    await user.click(screen.getByRole('button', { name: /Thêm bản sao/ }))
+    await user.type(await screen.findByLabelText('Barcode'), 'BC-001')
+    await user.type(screen.getByLabelText('Vị trí kệ'), 'B2')
+    await user.click(screen.getByRole('button', { name: 'Lưu' }))
+    await waitFor(() => expect(api.createCopy).toHaveBeenCalledWith(1, { barcode: 'BC-001', shelfLocation: 'B2' }))
+    expect(await screen.findAllByText('Barcode đã tồn tại')).not.toHaveLength(0)
+  })
+
+  it('sửa bản sao đang mượn: không cho chọn trạng thái, giữ BORROWED', async () => {
+    const user = userEvent.setup()
+    api.updateCopy.mockResolvedValue({})
+    await openCopies(user)
+    const dialogTrigger = screen.getAllByRole('button', { name: /Sửa/ })
+    await user.click(dialogTrigger[dialogTrigger.length - 1]) // BC-002 đang mượn
+    const dialog = (await screen.findByText('Sửa bản sao BC-002')).closest('.ant-modal-container')
+    expect(within(dialog).getByRole('combobox')).toBeDisabled()
+    const shelf = within(dialog).getByLabelText('Vị trí kệ')
+    await user.clear(shelf)
+    await user.type(shelf, 'C3')
+    await user.click(within(dialog).getByRole('button', { name: 'Lưu' }))
+    await waitFor(() => expect(api.updateCopy).toHaveBeenCalledWith(11, { shelfLocation: 'C3', status: 'BORROWED' }))
+  })
+
+  it('xóa bản sao bị 409 hiện thông báo đang được mượn', async () => {
+    const user = userEvent.setup()
+    api.deleteCopy.mockRejectedValue({ response: { status: 409, data: {} } })
+    await openCopies(user)
+    const del = screen.getAllByRole('button', { name: /Xóa/ })
+    await user.click(del[del.length - 1])
+    await user.click(await screen.findByRole('button', { name: 'Xóa', exact: true }))
+    expect(await screen.findByText('Không xóa được: bản sao đang được mượn')).toBeInTheDocument()
+  })
+})

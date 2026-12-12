@@ -13,13 +13,14 @@ import {
   Typography,
   message,
 } from 'antd'
-import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons'
+import { BarcodeOutlined, DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons'
 import { deleteBook, fetchBook, fetchBooks } from '../../api/books.js'
 import { fetchCatalog } from '../../api/catalog.js'
 import { getErrorMessage } from '../../api/errors.js'
 import Can from '../../auth/Can.jsx'
 import BookCover from './BookCover.jsx'
 import BookFormDrawer from './BookFormDrawer.jsx'
+import CopiesDrawer from './CopiesDrawer.jsx'
 
 const PAGE_SIZE = 10
 const EMPTY_FILTERS = {
@@ -41,6 +42,7 @@ export default function BooksPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [drawer, setDrawer] = useState({ open: false, book: null })
+  const [copiesBook, setCopiesBook] = useState(null)
 
   useEffect(() => {
     Promise.all([fetchCatalog('categories'), fetchCatalog('authors'), fetchCatalog('publishers')])
@@ -137,6 +139,9 @@ export default function BooksPage() {
       key: 'actions',
       render: (_, book) => (
         <Space wrap>
+          <Button size="small" icon={<BarcodeOutlined />} onClick={() => setCopiesBook(book)}>
+            Bản sao
+          </Button>
           <Can perm="BOOK_MANAGE">
             <Button size="small" icon={<EditOutlined />} onClick={() => openEdit(book)}>
               Sửa
@@ -265,6 +270,7 @@ export default function BooksPage() {
           setPaging({ page: p.current - 1, size: p.pageSize })
         }}
       />
+      <CopiesDrawer book={copiesBook} onClose={() => setCopiesBook(null)} onChanged={load} />
       <BookFormDrawer
         open={drawer.open}
         book={drawer.book}

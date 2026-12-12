@@ -27,3 +27,14 @@ export const coverSrc = (coverUrl) => {
   if (!coverUrl) return undefined
   return /^(https?:|data:|blob:)/.test(coverUrl) ? coverUrl : `${API_URL}${coverUrl}`
 }
+
+export const fetchCopies = (bookId) => client.get(`/api/books/${bookId}/copies`).then((r) => r.data)
+
+/** data: { barcode, shelfLocation } */
+export const createCopy = (bookId, data) =>
+  client.post(`/api/books/${bookId}/copies`, data).then((r) => r.data)
+
+/** data: { shelfLocation, status } */
+export const updateCopy = (id, data) => client.put(`/api/copies/${id}`, data).then((r) => r.data)
+
+export const deleteCopy = (id) => client.delete(`/api/copies/${id}`)
