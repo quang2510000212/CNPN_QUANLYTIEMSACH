@@ -13,8 +13,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import vn.edu.hutech.thuvien.audit.Audited;
 import vn.edu.hutech.thuvien.catalog.entity.Book;
 import vn.edu.hutech.thuvien.catalog.service.BookService;
+import vn.edu.hutech.thuvien.common.exception.BusinessException;
+import vn.edu.hutech.thuvien.common.exception.NotFoundException;
 import vn.edu.hutech.thuvien.loan.entity.LoanItem;
 import vn.edu.hutech.thuvien.loan.entity.LoanRules;
 import vn.edu.hutech.thuvien.loan.entity.ReservationStatus;
@@ -68,6 +71,42 @@ public class MyLoanService {
     @Transactional(readOnly = true)
     public List<FineResponse> fines(Long readerId) {
         return fines.findByReaderIdWithDetails(readerId).stream().map(FineResponse::from).toList();
+    }
+
+    /**
+     * Gia hạn một cuốn đang mượn của chính độc giả: hạn trả += loanDays, renewCount++. Dùng đúng điều kiện
+     * {@link #canRenew}; 404 nếu lượt mượn không phải của mình, 400 kèm lý do nếu không được gia hạn.
+     */
+    @Audited(action = "RENEW", entityType = "LOAN_ITEM")
+    @Transactional
+    public MyLoanResponse renew(Long loanItemId, Long readerId) {
+        LoanItem item = loanItems.findOwnedById(loanItemId, readerId)
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy lượt mượn"));
+        if (item.getReturnedAt() != null) {
+            throw new BusinessException("Sách đã được trả, không thể gia hạn");
+        }
+        LocalDate today = LocalDate.now(clock.withZone(ZONE));
+        LoanRules rules = loanRules.findById(LOAN_RULES_ID)
+                .orElseThrow(() -> new NotFoundException("Chưa cấu hình quy định mượn sách"));
+        Long bookId = item.getCopy().getBook().getId();
+        boolean waiting = !reservations.findBookIdsWithStatus(List.of(bookId), ReservationStatus.WAITING).isEmpty();
+        if (!canRenew(item, today, rules.getMaxRenewals(), waiting)) {
+            throw new BusinessException(cannotRenewReason(item, today, rules.getMaxRenewals()));
+        }
+        item.setDueDate(item.getDueDate().plusDays(rules.getLoanDays()));
+        item.setRenewCount(item.getRenewCount() + 1);
+        loanItems.save(item);
+        return toResponse(item, today, canRenew(item, today, rules.getMaxRenewals(), waiting));
+    }
+
+    private static String cannotRenewReason(LoanItem item, LocalDate today, int maxRenewals) {
+        if (item.getDueDate().isBefore(today)) {
+            return "Sách đã quá hạn, không thể gia hạn";
+        }
+        if (item.getRenewCount() >= maxRenewals) {
+            return "Đã gia hạn tối đa " + maxRenewals + " lần";
+        }
+        return "Có người đặt trước sách này nên không thể gia hạn";
     }
 
     private List<MyLoanResponse> activeLoans(Long readerId, LocalDate today) {

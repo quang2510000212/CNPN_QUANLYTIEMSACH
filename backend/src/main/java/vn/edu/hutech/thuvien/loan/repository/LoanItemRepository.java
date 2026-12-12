@@ -57,4 +57,9 @@ public interface LoanItemRepository extends JpaRepository<LoanItem, Long> {
     @Query("select count(i) from LoanItem i where i.loan.reader.id = :readerId and i.copy.book.id = :bookId "
             + "and i.returnedAt is null")
     long countActiveByReaderIdAndBookId(@Param("readerId") Long readerId, @Param("bookId") Long bookId);
+
+    /** Lượt mượn theo id nhưng chỉ khi thuộc độc giả đã cho; nạp sẵn phiếu, bản sao, sách. */
+    @Query("select i from LoanItem i join fetch i.loan l join fetch i.copy c join fetch c.book "
+            + "where i.id = :id and l.reader.id = :readerId")
+    Optional<LoanItem> findOwnedById(@Param("id") Long id, @Param("readerId") Long readerId);
 }

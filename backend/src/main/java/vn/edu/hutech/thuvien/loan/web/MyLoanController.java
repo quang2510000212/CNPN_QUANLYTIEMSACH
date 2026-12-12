@@ -5,6 +5,8 @@ import java.util.List;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -39,6 +41,12 @@ public class MyLoanController {
     @PreAuthorize("hasAuthority('LOAN_VIEW_OWN')")
     public List<FineResponse> fines(JwtAuthenticationToken auth) {
         return service.fines(readerId(auth));
+    }
+
+    @PostMapping("/loans/{loanItemId}/renew")
+    @PreAuthorize("hasAuthority('LOAN_RENEW_OWN')")
+    public MyLoanResponse renew(JwtAuthenticationToken auth, @PathVariable Long loanItemId) {
+        return service.renew(loanItemId, readerId(auth));
     }
 
     /** Hồ sơ độc giả theo sub của token; không có hồ sơ thì 404. */
