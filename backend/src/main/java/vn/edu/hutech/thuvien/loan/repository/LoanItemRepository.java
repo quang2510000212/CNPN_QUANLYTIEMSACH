@@ -93,4 +93,33 @@ public interface LoanItemRepository extends JpaRepository<LoanItem, Long> {
             + "from LoanItem i join i.copy c join c.book b join b.category cat group by cat.id, cat.name "
             + "order by count(i) desc, cat.name asc")
     List<CategoryLoanCount> countByCategory();
+
+    // ---- báo cáo theo ngày (giờ Việt Nam) ----
+
+    /** Số cuốn mượn theo ngày "YYYY-MM-DD" trong khoảng [from, to). */
+    @Query(value = "select to_char(l.created_at at time zone 'Asia/Ho_Chi_Minh', 'YYYY-MM-DD') as day, "
+            + "count(i.id) as cnt from loan_items i join loans l on l.id = i.loan_id "
+            + "where l.created_at >= :from and l.created_at < :to group by 1", nativeQuery = true)
+    List<DayCount> countBorrowedByDay(@Param("from") Instant from, @Param("to") Instant to);
+
+    /** Số cuốn trả theo ngày "YYYY-MM-DD" trong khoảng [from, to). */
+    @Query(value = "select to_char(i.returned_at at time zone 'Asia/Ho_Chi_Minh', 'YYYY-MM-DD') as day, "
+            + "count(i.id) as cnt from loan_items i "
+            + "where i.returned_at >= :from and i.returned_at < :to group by 1", nativeQuery = true)
+    List<DayCount> countReturnedByDay(@Param("from") Instant from, @Param("to") Instant to);
+
+    /**
+     * Số cuốn quá hạn theo ngày đến hạn "YYYY-MM-DD" (hạn trả trong [fromDate, toDate]): chưa trả,
+     * hoặc trả sau ngày hạn.
+     */
+    @Query(value = "select to_char(i.due_date, 'YYYY-MM-DD') as day, count(i.id) as cnt from loan_items i "
+            + "where i.due_date >= :fromDate and i.due_date <= :toDate and (i.returned_at is null "
+            + "or cast(i.returned_at at time zone 'Asia/Ho_Chi_Minh' as date) > i.due_date) group by 1",
+            nativeQuery = true)
+    List<DayCount> countOverdueByDueDate(@Param("fromDate") LocalDate fromDate, @Param("toDate") LocalDate toDate);
+
+    /** Các cuốn đang mượn đã quá hạn (hạn trả trước {@code today}), hạn cũ nhất trước; nạp sẵn phiếu, độc giả, sách. */
+    @Query("select i from LoanItem i join fetch i.loan l join fetch l.reader join fetch i.copy c join fetch c.book "
+            + "where i.returnedAt is null and i.dueDate < :today order by i.dueDate asc, i.id asc")
+    List<LoanItem> findOverdueOpen(@Param("today") LocalDate today, Pageable pageable);
 }

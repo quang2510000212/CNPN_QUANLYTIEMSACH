@@ -1,5 +1,6 @@
 package vn.edu.hutech.thuvien.loan.repository;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -51,4 +52,10 @@ public interface FineRepository extends JpaRepository<Fine, Long>, JpaSpecificat
     /** Tổng tiền các khoản phạt theo trạng thái (0 nếu chưa có). */
     @Query("select coalesce(sum(f.amount), 0) from Fine f where f.status = :status")
     long sumAmountByStatus(@Param("status") FineStatus status);
+
+    /** Khoản phạt tạo trong khoảng [from, to), cũ nhất trước; nạp sẵn độc giả, lượt mượn, bản sao, sách. */
+    @Query("select f from Fine f join fetch f.reader left join fetch f.loanItem li left join fetch li.copy c "
+            + "left join fetch c.book where f.createdAt >= :from and f.createdAt < :to "
+            + "order by f.createdAt asc, f.id asc")
+    List<Fine> findCreatedBetween(@Param("from") Instant from, @Param("to") Instant to, Pageable pageable);
 }
