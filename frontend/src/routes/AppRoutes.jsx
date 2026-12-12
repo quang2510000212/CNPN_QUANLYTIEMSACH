@@ -4,7 +4,6 @@ import { setForbiddenHandler } from '../api/client.js'
 import RequirePermission from '../auth/RequirePermission.jsx'
 import AppLayout from '../layout/AppLayout.jsx'
 import {
-  BooksPage,
   ForbiddenPage,
   HomePage,
   LoansPage,
@@ -14,6 +13,7 @@ import {
 import UsersPage from '../pages/admin/users/UsersPage.jsx'
 import AuditLogsPage from '../pages/admin/audit/AuditLogsPage.jsx'
 import ProfilePage from '../pages/profile/ProfilePage.jsx'
+import BooksPage from '../pages/books/BooksPage.jsx'
 import CatalogPage from '../pages/catalog/CatalogPage.jsx'
 import RolesPage from '../pages/admin/roles/RolesPage.jsx'
 

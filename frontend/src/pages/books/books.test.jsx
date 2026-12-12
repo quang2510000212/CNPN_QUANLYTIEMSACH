@@ -1,0 +1,175 @@
+import { render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { AuthContext, defaultAuthValue } from '../../auth/AuthContext.js'
+import * as api from '../../api/books.js'
+import * as catalog from '../../api/catalog.js'
+import BooksPage from './BooksPage.jsx'
+import { validateCover } from './BookFormDrawer.jsx'
+
+vi.mock('../../api/books.js', async (importOriginal) => {
+  const actual = await importOriginal()
+  return {
+    ...actual,
+    fetchBooks: vi.fn(),
+    fetchBook: vi.fn(),
+    createBook: vi.fn(),
+    updateBook: vi.fn(),
+    deleteBook: vi.fn(),
+    uploadCover: vi.fn(),
+    fetchCopies: vi.fn(),
+    createCopy: vi.fn(),
+    updateCopy: vi.fn(),
+    deleteCopy: vi.fn(),
+  }
+})
+vi.mock('../../api/catalog.js')
+
+const books = [
+  {
+    id: 1, isbn: '978-1', title: 'Dế Mèn phiêu lưu ký', authors: [{ id: 1, name: 'Tô Hoài' }],
+    category: { id: 1, name: 'Thiếu nhi' }, publisher: { id: 1, name: 'Kim Đồng' },
+    publishYear: 2020, coverUrl: null, totalCopies: 3, availableCopies: 2,
+  },
+  {
+    id: 2, isbn: '978-2', title: 'Số đỏ', authors: [{ id: 2, name: 'Vũ Trọng Phụng' }],
+    category: { id: 2, name: 'Văn học' }, publisher: { id: 2, name: 'Văn học' },
+    publishYear: 2018, coverUrl: null, totalCopies: 1, availableCopies: 0,
+  },
+]
+const page = (content, totalElements = content.length) => ({ content, page: 0, size: 10, totalElements, totalPages: 1 })
+
+const authFor = (permissions) => ({
+  ...defaultAuthValue,
+  ready: true,
+  authenticated: true,
+  user: { id: 'u', username: 'tt', permissions },
+})
+const renderPage = (permissions = ['BOOK_VIEW', 'BOOK_MANAGE']) =>
+  render(
+    <AuthContext.Provider value={authFor(permissions)}>
+      <BooksPage />
+    </AuthContext.Provider>,
+  )
+
+beforeEach(() => {
+  vi.resetAllMocks()
+  api.fetchBooks.mockResolvedValue(page(books))
+  api.fetchBook.mockResolvedValue({ ...books[0], description: 'Mô tả', price: 50000 })
+  catalog.fetchCatalog.mockImplementation(async (resource) => ({
+    categories: [{ id: 1, name: 'Thiếu nhi' }, { id: 2, name: 'Văn học' }],
+    authors: [{ id: 1, name: 'Tô Hoài' }, { id: 2, name: 'Vũ Trọng Phụng' }],
+    publishers: [{ id: 1, name: 'Kim Đồng' }],
+  })[resource])
+})
+
+describe('BooksPage', () => {
+  it('hiển thị bảng sách và gọi API phân trang server', async () => {
+    renderPage()
+    expect(await screen.findByText('Dế Mèn phiêu lưu ký')).toBeInTheDocument()
+    expect(screen.getByText('Tô Hoài')).toBeInTheDocument()
+    expect(screen.getByText('2/3')).toBeInTheDocument()
+    expect(api.fetchBooks).toHaveBeenCalledWith(
+      expect.objectContaining({ page: 0, size: 10, keyword: undefined, available: undefined }),
+    )
+  })
+
+  it('tìm kiếm và lọc chỉ còn sách gọi lại API về trang 0', async () => {
+    const user = userEvent.setup()
+    renderPage()
+    await screen.findByText('Số đỏ')
+    await user.type(screen.getByPlaceholderText(/Tìm theo tên sách/), 'dế mèn{Enter}')
+    await waitFor(() =>
+      expect(api.fetchBooks).toHaveBeenLastCalledWith(expect.objectContaining({ keyword: 'dế mèn', page: 0 })),
+    )
+    await user.click(screen.getByRole('checkbox', { name: 'Chỉ còn sách' }))
+    await waitFor(() =>
+      expect(api.fetchBooks).toHaveBeenLastCalledWith(
+        expect.objectContaining({ keyword: 'dế mèn', available: true }),
+      ),
+    )
+  })
+
+  it('hiện thông báo lỗi khi tải thất bại', async () => {
+    api.fetchBooks.mockRejectedValue({ response: { data: { message: 'Lỗi máy chủ' } } })
+    renderPage()
+    expect(await screen.findByText('Lỗi máy chủ')).toBeInTheDocument()
+  })
+
+  it('ẩn nút thêm/sửa/xóa khi không có BOOK_MANAGE', async () => {
+    renderPage(['BOOK_VIEW'])
+    await screen.findByText('Số đỏ')
+    expect(screen.queryByRole('button', { name: /Thêm sách/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Sửa/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Xóa/ })).not.toBeInTheDocument()
+  })
+
+  it('xóa bị 409 hiện thông báo còn bản đang mượn', async () => {
+    const user = userEvent.setup()
+    api.deleteBook.mockRejectedValue({ response: { status: 409, data: { message: 'x' } } })
+    renderPage()
+    await screen.findByText('Số đỏ')
+    await user.click(screen.getAllByRole('button', { name: /Xóa/ })[0])
+    await user.click(await screen.findByRole('button', { name: 'Xóa', exact: true }))
+    expect(await screen.findByText(/còn bản sao đang được mượn/)).toBeInTheDocument()
+    expect(api.deleteBook).toHaveBeenCalledWith(1)
+  })
+
+  it('form thêm sách validate trường bắt buộc và không gọi API', async () => {
+    const user = userEvent.setup()
+    renderPage()
+    await screen.findByText('Số đỏ')
+    await user.click(screen.getByRole('button', { name: /Thêm sách/ }))
+    await user.click(await screen.findByRole('button', { name: 'Lưu' }))
+    expect(await screen.findByText('Vui lòng nhập ISBN')).toBeInTheDocument()
+    expect(screen.getByText('Chọn ít nhất một tác giả')).toBeInTheDocument()
+    expect(api.createBook).not.toHaveBeenCalled()
+  })
+
+  it('sửa sách nạp chi tiết, lưu gọi PUT và hiện fieldErrors', async () => {
+    const user = userEvent.setup()
+    api.updateBook.mockRejectedValue({
+      response: { status: 409, data: { message: 'ISBN đã tồn tại', fieldErrors: [{ field: 'isbn', message: 'ISBN đã tồn tại' }] } },
+    })
+    renderPage()
+    await screen.findByText('Số đỏ')
+    await user.click(screen.getAllByRole('button', { name: /Sửa/ })[0])
+    const isbn = await screen.findByLabelText('ISBN')
+    expect(isbn).toHaveValue('978-1')
+    expect(api.fetchBook).toHaveBeenCalledWith(1)
+    await user.click(screen.getByRole('button', { name: 'Lưu' }))
+    await waitFor(() =>
+      expect(api.updateBook).toHaveBeenCalledWith(
+        1,
+        expect.objectContaining({
+          isbn: '978-1', title: 'Dế Mèn phiêu lưu ký', authorIds: [1], categoryId: 1, publisherId: 1,
+          publishYear: 2020, price: 50000, description: 'Mô tả',
+        }),
+      ),
+    )
+    expect(await screen.findAllByText('ISBN đã tồn tại')).not.toHaveLength(0)
+  })
+
+  it('chọn ảnh bìa hợp lệ rồi lưu thì gọi uploadCover', async () => {
+    const user = userEvent.setup()
+    api.updateBook.mockResolvedValue({ id: 1 })
+    api.uploadCover.mockResolvedValue({ coverUrl: '/api/files/covers/a.png' })
+    const { baseElement } = renderPage()
+    await screen.findByText('Số đỏ')
+    await user.click(screen.getAllByRole('button', { name: /Sửa/ })[0])
+    await screen.findByLabelText('ISBN')
+    const file = new File(['x'], 'bia.png', { type: 'image/png' })
+    await user.upload(baseElement.querySelector('input[type="file"]'), file)
+    await user.click(screen.getByRole('button', { name: 'Lưu' }))
+    await waitFor(() => expect(api.uploadCover).toHaveBeenCalledWith(1, file))
+  })
+})
+
+describe('validateCover', () => {
+  it('chấp nhận jpg/png ≤ 2MB, từ chối định dạng khác hoặc quá lớn', () => {
+    expect(validateCover({ type: 'image/png', size: 1000 })).toBeNull()
+    expect(validateCover({ type: 'image/jpeg', size: 2 * 1024 * 1024 })).toBeNull()
+    expect(validateCover({ type: 'image/gif', size: 1000 })).toMatch(/JPG hoặc PNG/)
+    expect(validateCover({ type: 'image/png', size: 2 * 1024 * 1024 + 1 })).toMatch(/2MB/)
+  })
+})
