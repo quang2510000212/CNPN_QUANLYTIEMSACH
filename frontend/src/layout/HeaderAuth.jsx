@@ -1,9 +1,9 @@
 import { Button, Space, Tag } from 'antd'
-import { LoginOutlined, LogoutOutlined } from '@ant-design/icons'
+import { LoginOutlined, LogoutOutlined, UserAddOutlined } from '@ant-design/icons'
 import { useAuth } from '../auth/useAuth.js'
 
 export default function HeaderAuth() {
-  const { authenticated, error, login, logout } = useAuth()
+  const { authenticated, error, login, logout, register } = useAuth()
   return (
     <Space>
       {error && <Tag color="error">Không kết nối được Keycloak</Tag>}
@@ -12,9 +12,14 @@ export default function HeaderAuth() {
           Đăng xuất
         </Button>
       ) : (
-        <Button type="primary" icon={<LoginOutlined />} onClick={login}>
-          Đăng nhập
-        </Button>
+        <>
+          <Button icon={<UserAddOutlined />} onClick={register}>
+            Đăng ký
+          </Button>
+          <Button type="primary" icon={<LoginOutlined />} onClick={login}>
+            Đăng nhập
+          </Button>
+        </>
       )}
     </Space>
   )

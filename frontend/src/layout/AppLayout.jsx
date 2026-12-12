@@ -6,8 +6,10 @@ import {
   SettingOutlined,
   SwapOutlined,
   TeamOutlined,
+  UserOutlined,
 } from '@ant-design/icons'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { useAuth } from '../auth/useAuth.js'
 import { usePermissions } from '../auth/usePermission.js'
 import { MENU_ITEMS, filterMenuByPermission } from './menuItems.js'
 import HeaderAuth from './HeaderAuth.jsx'
@@ -22,6 +24,7 @@ const ICONS = {
   team: <TeamOutlined />,
   swap: <SwapOutlined />,
   setting: <SettingOutlined />,
+  user: <UserOutlined />,
 }
 
 function toAntdItems(items) {
@@ -38,7 +41,8 @@ export default function AppLayout({ menuItems = MENU_ITEMS }) {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const permissions = usePermissions()
-  const visibleItems = filterMenuByPermission(menuItems, (code) => permissions.includes(code))
+  const { user } = useAuth()
+  const visibleItems = filterMenuByPermission(menuItems, (code) => permissions.includes(code), user)
 
   return (
     <Layout style={{ minHeight: '100vh' }}>

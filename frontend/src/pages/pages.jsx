@@ -28,12 +28,6 @@ export const ReadersPage = () => (
 export const LoansPage = () => (
   <PlaceholderPage title="Mượn trả" description="Lập phiếu mượn, trả sách và theo dõi hạn trả." />
 )
-export const RolesPage = () => (
-  <PlaceholderPage title="Vai trò & quyền" description="Xem và quản lý vai trò cùng các quyền được gán." />
-)
-export const UsersPage = () => (
-  <PlaceholderPage title="Người dùng" description="Quản lý tài khoản người dùng và vai trò của họ." />
-)
 
 function StatusResult({ status, title, subTitle }) {
   const navigate = useNavigate()
