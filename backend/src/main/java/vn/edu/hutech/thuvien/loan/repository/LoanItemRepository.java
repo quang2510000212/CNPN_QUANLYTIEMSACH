@@ -12,4 +12,7 @@ public interface LoanItemRepository extends JpaRepository<LoanItem, Long> {
 
     /** Đầu sách đã từng được mượn (có lịch sử mượn của bất kỳ bản sao nào). */
     boolean existsByCopyBookId(Long bookId);
+
+    /** Bản sao đã từng được mượn. */
+    boolean existsByCopyId(Long copyId);
 }
