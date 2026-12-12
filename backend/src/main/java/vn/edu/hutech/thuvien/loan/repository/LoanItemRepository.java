@@ -19,6 +19,16 @@ public interface LoanItemRepository extends JpaRepository<LoanItem, Long> {
             + "group by i.loan.reader.id")
     List<ReaderCount> countActiveByReaderIds(@Param("readerIds") Collection<Long> readerIds);
 
+    /** Sách đang mượn của một độc giả, hạn trả gần nhất trước; nạp sẵn phiếu, bản sao, sách (không N+1). */
+    @Query("select i from LoanItem i join fetch i.loan l join fetch i.copy c join fetch c.book "
+            + "where l.reader.id = :readerId and i.returnedAt is null order by i.dueDate asc, i.id asc")
+    List<LoanItem> findActiveByReaderId(@Param("readerId") Long readerId);
+
+    /** Lịch sử đã trả của một độc giả, mới trả trước. */
+    @Query("select i from LoanItem i join fetch i.loan l join fetch i.copy c join fetch c.book "
+            + "where l.reader.id = :readerId and i.returnedAt is not null order by i.returnedAt desc, i.id desc")
+    List<LoanItem> findReturnedByReaderId(@Param("readerId") Long readerId);
+
     /** Đầu sách đã từng được mượn (có lịch sử mượn của bất kỳ bản sao nào). */
     boolean existsByCopyBookId(Long bookId);
 

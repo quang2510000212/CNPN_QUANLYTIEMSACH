@@ -194,7 +194,8 @@ public class BookService {
                 .collect(Collectors.toMap(BookCopyCount::bookId, Function.identity()));
     }
 
-    static String coverUrl(String filename) {
+    /** /api/files/covers/{filename}, hoặc null nếu sách chưa có ảnh bìa. */
+    public static String coverUrl(String filename) {
         return filename == null ? null : COVER_URL_PREFIX + filename;
     }
 
