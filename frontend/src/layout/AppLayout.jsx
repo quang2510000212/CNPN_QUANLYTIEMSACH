@@ -58,7 +58,7 @@ export default function AppLayout({ menuItems = MENU_ITEMS }) {
           theme="dark"
           mode="inline"
           selectedKeys={[pathname]}
-          defaultOpenKeys={['/quan-tri']}
+          defaultOpenKeys={['/muon-tra', '/quan-tri']}
           items={toAntdItems(visibleItems)}
           onClick={({ key }) => navigate(key)}
         />
