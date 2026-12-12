@@ -1,0 +1,43 @@
+server:
+  port: ${SERVER_PORT:8081}
+
+spring:
+  application:
+    name: thuvien-backend
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/thuvien}
+    username: ${DB_USERNAME:thuvien}
+    password: ${DB_PASSWORD:thuvien}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # Keycloak realm "thu-vien" (infra/docker-compose.yml)
+          issuer-uri: ${KEYCLOAK_ISSUER:http://localhost:8080/realms/thu-vien}
+
+app:
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:5173}
+  keycloak:
+    # Dùng cho Keycloak Admin API (quản lý vai trò, người dùng - KAN-23, KAN-24)
+    server-url: ${KEYCLOAK_URL:http://localhost:8080}
+    realm: thu-vien
+    admin-client-id: thuvien-backend-admin
+    admin-client-secret: ${KEYCLOAK_ADMIN_CLIENT_SECRET:dev-only-change-me}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
