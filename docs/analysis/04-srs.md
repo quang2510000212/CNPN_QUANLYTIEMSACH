@@ -137,3 +137,111 @@ Quy ước: quyền ghi `công khai` là không cần đăng nhập; `đăng nh�
 | FR-41 | Job 07:00 hằng ngày nhắc trả sách trước hạn 2 ngày (DUE_SOON) và ngày đầu quá hạn (OVERDUE): lưu thông báo và gửi email cho độc giả | US-08.3 | — (hệ thống) |
 
 **Tổng số yêu cầu chức năng: 41 (FR-01 đến FR-41).**
+
+## 4. Yêu cầu phi chức năng
+
+### 4.1 Bảo mật
+
+| Mã | Yêu cầu | Cách đáp ứng |
+|---|---|---|
+| NFR-01 | Xác thực bằng OIDC Authorization Code + PKCE (S256), client frontend `thuvien-frontend` là client công khai, không dùng implicit flow, không lưu mật khẩu ở ứng dụng | Realm `thu-vien`, `keycloak-js` |
+| NFR-02 | Backend là OAuth2 Resource Server không giữ phiên (stateless), xác thực JWT bằng JWKS và kiểm tra `iss`; token truy cập sống ngắn (300 giây), phiên SSO nhàn rỗi tối đa 30 phút | `SecurityConfig`, cấu hình realm |
+| NFR-03 | Phân quyền RBAC: vai trò trong Keycloak, quyền chi tiết trong PostgreSQL, kiểm tra ở API bằng `@PreAuthorize` (401/403 dạng JSON) và ở giao diện bằng route guard; đổi quyền không cần sửa mã hay khởi động lại | `KeycloakJwtConverter`, `PermissionService` (cache, xóa khi đổi ma trận) |
+| NFR-04 | Chống dò mật khẩu: khóa tạm sau 5 lần nhập sai (chờ 60 giây, tăng dần đến tối đa 15 phút) | `bruteForceProtected` trong realm |
+| NFR-05 | Nhật ký hoạt động: chỉ Admin có `AUDIT_VIEW` xem được; ghi người thực hiện, hành động, đối tượng, địa chỉ IP, thời điểm | `AuditAspect`, `KeycloakLoginEventJob` |
+| NFR-06 | Chỉ cho phép CORS từ origin cấu hình (`CORS_ORIGINS`); không tin dữ liệu từ client: kiểm tra đầu vào ở backend, trả lỗi dạng thống nhất; giới hạn file upload (ảnh 2 MB, Excel 5 MB) | `SecurityConfig`, Bean Validation |
+| NFR-07 | Bí mật (mật khẩu DB, client secret, SMTP) đặt qua biến môi trường; production phải xóa client `thuvien-api-test`, đổi mật khẩu tài khoản demo và dùng HTTPS | `docs/trien-khai.md` mục 4, 5 |
+| NFR-08 | Độc giả chỉ truy cập dữ liệu của chính mình (`/api/me/**`); lượt mượn của người khác trả 404 | `MyLoanService` |
+
+### 4.2 Hiệu năng
+
+| Mã | Yêu cầu | Cách đáp ứng |
+|---|---|---|
+| NFR-09 | Tra cứu sách phản hồi dưới 1 giây với kho 10.000 đầu sách (từ khóa, bộ lọc, sắp xếp) | Chỉ mục trên `lower(title)`, thể loại, NXB, năm; tìm không dấu bằng `unaccent` (V5) |
+| NFR-10 | Mọi API danh sách phân trang (`page`, `size`, `sort`), kích thước trang có giới hạn; không trả toàn bộ bảng lớn một lần | `PageResponse`, kiểm tra tham số |
+| NFR-11 | Ánh xạ vai trò sang quyền được cache để không truy vấn DB ở mỗi request | `@Cacheable("rolePermissions")` |
+| NFR-12 | Job lập lịch chạy nền, không chặn request: nhắc hạn 07:00, hết hạn đặt trước 00:05, kéo sự kiện Keycloak mỗi 5 phút | `@Scheduled` |
+
+### 4.3 Khả dụng và giao diện
+
+| Mã | Yêu cầu | Cách đáp ứng |
+|---|---|---|
+| NFR-13 | Giao diện tiếng Việt, thông báo lỗi tiếng Việt, rõ nguyên nhân (ví dụ "Đã gia hạn tối đa 1 lần") | Thông điệp lỗi trong service và `GlobalExceptionHandler` |
+| NFR-14 | Giao diện responsive, hiển thị tốt ở 375 px và 1440 px; có trạng thái đang tải, rỗng, lỗi | Ant Design, ticket US-11.2 |
+| NFR-15 | Menu và nút chỉ hiện khi người dùng có quyền; người không đủ quyền gặp trang 403 thân thiện | `RequirePermission` |
+| NFR-16 | Thao tác quầy nhanh: nhập hoặc quét mã vạch liên tiếp ở màn hình mượn và trả | Màn hình `/muon-tra/muon`, `/muon-tra/tra` |
+| NFR-17 | Tài liệu API tự sinh, truy cập được ở `/swagger-ui.html` | springdoc |
+
+### 4.4 Tương thích
+
+| Mã | Yêu cầu |
+|---|---|
+| NFR-18 | Chạy trên trình duyệt hiện đại (Chrome, Edge, Firefox, Safari bản mới) |
+| NFR-19 | File Excel đúng chuẩn .xlsx mở được bằng Microsoft Excel và LibreOffice; PDF dùng phông Unicode hiển thị đúng tiếng Việt |
+| NFR-20 | Máy chủ chạy được trên Linux có Docker; yêu cầu JDK 21, Node.js 20+ khi phát triển |
+
+### 4.5 Độ tin cậy và toàn vẹn dữ liệu
+
+| Mã | Yêu cầu | Cách đáp ứng |
+|---|---|---|
+| NFR-21 | Cấu trúc CSDL do Flyway quản lý (V1 đến V6), có ràng buộc khóa ngoại, duy nhất và kiểm tra giá trị | `db/migration` |
+| NFR-22 | Thao tác nhiều bước (lập phiếu, trả sách, thu phạt) thực hiện trong một giao dịch; thu phạt khóa dòng để tránh thu hai lần | `@Transactional`, `findByIdForUpdate` |
+| NFR-23 | Sao lưu được: volume `pgdata` và `uploads`; hướng dẫn `pg_dump` | `docs/trien-khai.md` |
+
+### 4.6 Khả năng bảo trì và kiểm thử
+
+| Mã | Yêu cầu | Cách đáp ứng |
+|---|---|---|
+| NFR-24 | Mã chia module rõ ràng theo lớp web, service, repository, entity | Xem [07-kien-truc.md](07-kien-truc.md) |
+| NFR-25 | Unit test backend (JUnit 5, Mockito) với độ phủ JaCoCo tối thiểu 70% cho lớp service (mục tiêu của US-10.2) | `mvn verify`, báo cáo `target/site/jacoco` |
+| NFR-26 | Integration test Spring Boot với Testcontainers (PostgreSQL) cho luồng chính; test truy cập trái phép bằng MockMvc `jwt()` | US-03.5, US-10.3 |
+| NFR-27 | Unit test frontend bằng Vitest và React Testing Library; kiểm tra tĩnh bằng oxlint | `npm test`, `npm run lint` |
+| NFR-28 | API test tự động bằng Postman/Newman chạy trong CI | `tests/postman` |
+| NFR-29 | Tích hợp liên tục (GitHub Actions): mỗi lần đẩy mã chạy build và test backend, API test Newman, build và test frontend | `.github/workflows/ci.yml` |
+| NFR-30 | Mỗi commit gắn mã ticket Jira `KAN-xx`; nhánh `feature/KAN-xx-...` hợp nhất vào `develop` bằng `--no-ff` | Quy trình `CLAUDE.md` |
+
+### 4.7 Triển khai
+
+| Mã | Yêu cầu | Cách đáp ứng |
+|---|---|---|
+| NFR-31 | Chạy môi trường phát triển bằng một lệnh `docker compose -f infra/docker-compose.yml up -d` (PostgreSQL, Keycloak có import realm, Mailpit) | `infra/docker-compose.yml` |
+| NFR-32 | Triển khai production bằng `infra/docker-compose.prod.yml` (PostgreSQL, Keycloak chế độ `start`, backend, frontend, reverse proxy HTTPS) hoặc nền tảng Render/Railway + Vercel/Netlify; cấu hình qua biến môi trường | `docs/trien-khai.md` mục 5, 6 |
+| NFR-33 | Backend có endpoint sức khỏe `/actuator/health` công khai dùng cho health check | `SecurityConfig` |
+| NFR-34 | Có tài khoản demo cho 3 vai trò ở môi trường dev để giảng viên chấm | `docs/trien-khai.md` mục 4 |
+
+**Tổng số yêu cầu phi chức năng: 34 (NFR-01 đến NFR-34).**
+
+## 5. Ràng buộc, truy vết và phụ lục
+
+### 5.1 Truy vết user story sang yêu cầu
+
+| User story | Yêu cầu chức năng |
+|---|---|
+| US-03.1 Đăng nhập | FR-01 |
+| US-03.2 Đăng ký, quên mật khẩu | FR-02 |
+| US-03.3 Vai trò, ma trận quyền | FR-06, FR-07 |
+| US-03.4 Quản lý người dùng | FR-08, FR-09 |
+| US-03.5 Kiểm tra quyền | FR-03, FR-04, FR-05 |
+| US-03.6 Nhật ký | FR-10 |
+| US-04.1 Đầu sách | FR-12, FR-13 |
+| US-04.2 Danh mục | FR-11 |
+| US-04.3 Bản sao | FR-14 |
+| US-05.1 Độc giả, thẻ | FR-20, FR-21 |
+| US-05.2 Trang cá nhân | FR-23, FR-32 |
+| US-06.1 Lập phiếu mượn | FR-24, FR-25, FR-26, FR-27 |
+| US-06.2 Trả sách, phạt | FR-28, FR-29 |
+| US-06.3 Đặt trước | FR-30, FR-31 |
+| US-06.4 Gia hạn | FR-33 |
+| US-06.5 Thu phạt | FR-34, FR-35, FR-36 |
+| US-07.1 Tra cứu | FR-15, FR-16 |
+| US-07.2 Import | FR-18 |
+| US-07.3 Export | FR-19, FR-22, FR-39 |
+| US-08.1 Dashboard | FR-37 |
+| US-08.2 Báo cáo | FR-38 |
+| US-08.3 Nhắc hạn | FR-40, FR-41 |
+| US-09.1 Gợi ý | FR-16, FR-17 |
+
+### 5.2 Lưu ý về sai khác giữa hợp đồng và cài đặt
+
+- Hợp đồng ghi job hằng ngày 07:00 cho cả nhắc hạn và hủy đặt trước hết hạn; trong cài đặt, nhắc hạn chạy 07:00 (`DueReminderJob`) còn hết hạn đặt trước chạy 00:05 (`ReservationExpiryService`). Tài liệu này theo cài đặt.
+- `unpaidFines` của độc giả là **số khoản** phạt chưa đóng, không phải số tiền; tổng tiền chưa thu nằm ở `unpaidFinesTotal` của dashboard.
