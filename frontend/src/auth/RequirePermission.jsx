@@ -17,7 +17,8 @@ const Loading = () => (
 export default function RequirePermission({ perm, children }) {
   const { ready, authenticated, user, login } = useAuth()
   const codes = Array.isArray(perm) ? perm : [perm]
-  const allowed = useAnyPermission(codes)
+  const hasPerm = useAnyPermission(codes)
+  const allowed = perm == null || hasPerm // không truyền perm = chỉ cần đăng nhập
   const needLogin = ready && !authenticated
 
   useEffect(() => {

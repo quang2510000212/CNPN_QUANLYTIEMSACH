@@ -36,9 +36,10 @@ export default function AuthProvider({ children }) {
   }, [])
 
   const login = useCallback(() => keycloak.login({ redirectUri: window.location.href }), [])
+  const register = useCallback(() => keycloak.register({ redirectUri: window.location.href }), [])
   const logout = useCallback(() => keycloak.logout({ redirectUri: window.location.origin }), [])
 
-  const value = useMemo(() => ({ ...state, login, logout }), [state, login, logout])
+  const value = useMemo(() => ({ ...state, login, logout, register }), [state, login, logout, register])
 
   if (!state.ready) {
     return (

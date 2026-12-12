@@ -3,6 +3,7 @@ export const MENU_ITEMS = [
   { key: '/', label: 'Trang chủ', icon: 'home' },
   { key: '/sach', label: 'Quản lý sách', icon: 'book', perm: 'BOOK_VIEW' },
   { key: '/doc-gia', label: 'Độc giả', icon: 'team', perm: 'READER_VIEW' },
+  { key: '/ca-nhan', label: 'Cá nhân', icon: 'user', requiresReader: true },
   { key: '/muon-tra', label: 'Mượn trả', icon: 'swap', perm: 'LOAN_CREATE' },
   {
     key: '/quan-tri',
@@ -17,11 +18,12 @@ export const MENU_ITEMS = [
 ]
 
 /** Lọc menu theo quyền; nhóm không còn mục con nào thì bị ẩn. */
-export function filterMenuByPermission(items, hasPermission) {
+export function filterMenuByPermission(items, hasPermission, user = null) {
   return items.flatMap((item) => {
     if (item.perm && !hasPermission(item.perm)) return []
+    if (item.requiresReader && !user?.readerId) return [] // chỉ người có hồ sơ độc giả
     if (!item.children) return [item]
-    const children = filterMenuByPermission(item.children, hasPermission)
+    const children = filterMenuByPermission(item.children, hasPermission, user)
     return children.length ? [{ ...item, children }] : []
   })
 }

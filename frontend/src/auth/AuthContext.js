@@ -8,6 +8,7 @@ export const defaultAuthValue = {
   error: null,
   login: () => {},
   logout: () => {},
+  register: () => {},
 }
 
 export const AuthContext = createContext(defaultAuthValue)
