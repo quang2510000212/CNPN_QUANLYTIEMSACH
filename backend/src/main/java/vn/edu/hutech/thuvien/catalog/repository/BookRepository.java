@@ -6,6 +6,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
 import vn.edu.hutech.thuvien.catalog.entity.Book;
 
 public interface BookRepository extends JpaRepository<Book, Long>, JpaSpecificationExecutor<Book> {
@@ -24,4 +25,8 @@ public interface BookRepository extends JpaRepository<Book, Long>, JpaSpecificat
     boolean existsByIsbn(String isbn);
 
     boolean existsByIsbnAndIdNot(String isbn, Long id);
+
+    /** Mọi ISBN hiện có (chỉ cột isbn, không nạp entity) để kiểm tra trùng khi import. */
+    @Query("select b.isbn from Book b")
+    java.util.List<String> findAllIsbns();
 }
