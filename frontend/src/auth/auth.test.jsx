@@ -113,7 +113,18 @@ describe('Menu theo quyền', () => {
     renderApp(makeAuth(['BOOK_VIEW', 'READER_VIEW', 'LOAN_CREATE']))
     expect(screen.getByRole('menuitem', { name: /Quản lý sách/ })).toBeInTheDocument()
     expect(screen.getByRole('menuitem', { name: /Mượn trả/ })).toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: /Lập phiếu/ })).toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: /Phiếu & đặt trước/ })).toBeInTheDocument()
+    expect(screen.queryByRole('menuitem', { name: /Trả sách/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('menuitem', { name: /Khoản phạt/ })).not.toBeInTheDocument()
     expect(screen.queryByText('Quản trị')).not.toBeInTheDocument()
+  })
+
+  it('nhóm Mượn trả hiện Trả sách và Khoản phạt theo quyền', () => {
+    renderApp(makeAuth(['LOAN_RETURN', 'FINE_MANAGE']))
+    expect(screen.getByRole('menuitem', { name: /Trả sách/ })).toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: /Khoản phạt/ })).toBeInTheDocument()
+    expect(screen.queryByRole('menuitem', { name: /Lập phiếu/ })).not.toBeInTheDocument()
   })
 
   it('Admin thấy mục quản trị', () => {

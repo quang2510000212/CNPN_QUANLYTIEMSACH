@@ -6,7 +6,17 @@ export const MENU_ITEMS = [
   { key: '/danh-muc', label: 'Danh mục', icon: 'tags', perm: 'BOOK_MANAGE' },
   { key: '/doc-gia', label: 'Độc giả', icon: 'team', perm: 'READER_VIEW' },
   { key: '/ca-nhan', label: 'Cá nhân', icon: 'user', requiresReader: true },
-  { key: '/muon-tra', label: 'Mượn trả', icon: 'swap', perm: 'LOAN_CREATE' },
+  {
+    key: '/muon-tra',
+    label: 'Mượn trả',
+    icon: 'swap',
+    children: [
+      { key: '/muon-tra/muon', label: 'Lập phiếu', perm: 'LOAN_CREATE' },
+      { key: '/muon-tra/tra', label: 'Trả sách', perm: 'LOAN_RETURN' },
+      { key: '/muon-tra/phieu', label: 'Phiếu & đặt trước', perm: 'LOAN_CREATE' },
+      { key: '/phat', label: 'Khoản phạt', perm: 'FINE_MANAGE' },
+    ],
+  },
   {
     key: '/quan-tri',
     label: 'Quản trị',

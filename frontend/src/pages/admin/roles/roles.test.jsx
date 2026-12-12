@@ -3,8 +3,10 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import RolesPage from './RolesPage.jsx'
 import * as api from '../../../api/roles.js'
+import * as rulesApi from '../../../api/loanRules.js'
 
 vi.mock('../../../api/roles.js')
+vi.mock('../../../api/loanRules.js')
 
 const roles = [
   { name: 'ADMIN', description: 'Quản trị viên', system: true },
@@ -113,5 +115,47 @@ describe('Tab Ma trận quyền', () => {
     expect(screen.getByText(/Không thể bỏ quyền ROLE_MANAGE khỏi vai trò ADMIN/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Lưu ADMIN' })).toBeDisabled()
     expect(screen.getAllByText('Chưa lưu').length).toBeGreaterThan(0)
+  })
+})
+
+describe('Tab Quy định mượn', () => {
+  const rules = {
+    loanDays: 14, maxBooksStudent: 5, maxBooksLecturer: 10, finePerDay: 5000,
+    damageFineRate: 0.5, lostFineRate: 1, holdDays: 3, maxRenewals: 1,
+  }
+
+  it('nạp quy định hiện tại và lưu bằng PUT', async () => {
+    rulesApi.fetchLoanRules.mockResolvedValue(rules)
+    rulesApi.updateLoanRules.mockImplementation(async (v) => v)
+    const user = userEvent.setup()
+    render(<RolesPage />)
+    await user.click(screen.getByRole('tab', { name: 'Quy định mượn' }))
+    const days = await screen.findByLabelText('Số ngày mượn')
+    expect(days).toHaveValue('14')
+    expect(screen.getByLabelText('Tiền phạt mỗi ngày trễ')).toHaveValue('5000')
+
+    await user.clear(days)
+    await user.type(days, '21')
+    await user.click(screen.getByRole('button', { name: 'Lưu quy định' }))
+    await waitFor(() => expect(rulesApi.updateLoanRules).toHaveBeenCalledWith({ ...rules, loanDays: 21 }))
+    expect(await screen.findByText('Đã lưu quy định mượn')).toBeInTheDocument()
+  })
+
+  it('validate số ngày mượn bắt buộc, không gọi API', async () => {
+    rulesApi.fetchLoanRules.mockResolvedValue(rules)
+    const user = userEvent.setup()
+    render(<RolesPage />)
+    await user.click(screen.getByRole('tab', { name: 'Quy định mượn' }))
+    await user.clear(await screen.findByLabelText('Số ngày mượn'))
+    await user.click(screen.getByRole('button', { name: 'Lưu quy định' }))
+    expect(await screen.findByText('Vui lòng nhập số ngày mượn')).toBeInTheDocument()
+    expect(rulesApi.updateLoanRules).not.toHaveBeenCalled()
+  })
+
+  it('lỗi tải: hiện message API', async () => {
+    rulesApi.fetchLoanRules.mockRejectedValue({ response: { data: { message: 'Lỗi quy định' } } })
+    render(<RolesPage />)
+    await userEvent.setup().click(screen.getByRole('tab', { name: 'Quy định mượn' }))
+    expect(await screen.findByText('Lỗi quy định')).toBeInTheDocument()
   })
 })
