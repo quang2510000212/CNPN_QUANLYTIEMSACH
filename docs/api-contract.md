@@ -172,7 +172,7 @@ Fine      = { id, reader: {id, fullName, cardNumber}, loanItemId, bookTitle, amo
 | POST | `/api/notifications/{id}/read` | 204 |
 | POST | `/api/notifications/read-all` | 204 |
 
-Job hằng ngày 07:00: nhắc trước 2 ngày (DUE_SOON), ngày đầu quá hạn (OVERDUE) – lưu thông báo + gửi email; hủy đặt trước READY quá `holdDays` (EXPIRED).
+Job hằng ngày 07:00: nhắc trước 2 ngày (DUE_SOON), ngày đầu quá hạn (OVERDUE) – lưu thông báo + gửi email. Job 00:05: hủy đặt trước READY quá `holdDays` (EXPIRED) và nhả bản sao.
 
 ## 9. Dashboard và báo cáo [REPORT_VIEW]
 
