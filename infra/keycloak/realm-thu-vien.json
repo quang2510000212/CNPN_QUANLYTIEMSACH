@@ -21,24 +21,54 @@
   "accessTokenLifespan": 300,
   "ssoSessionIdleTimeout": 1800,
   "internationalizationEnabled": true,
-  "supportedLocales": ["vi", "en"],
+  "supportedLocales": [
+    "vi",
+    "en"
+  ],
   "defaultLocale": "vi",
   "eventsEnabled": true,
   "eventsExpiration": 2592000,
-  "enabledEventTypes": ["LOGIN", "LOGIN_ERROR", "LOGOUT", "REGISTER", "RESET_PASSWORD"],
+  "enabledEventTypes": [
+    "LOGIN",
+    "LOGIN_ERROR",
+    "LOGOUT",
+    "REGISTER",
+    "RESET_PASSWORD"
+  ],
   "adminEventsEnabled": true,
   "roles": {
     "realm": [
-      { "name": "ADMIN", "description": "Quản trị hệ thống" },
-      { "name": "LIBRARIAN", "description": "Thủ thư" },
-      { "name": "READER", "description": "Độc giả" },
-      { "name": "offline_access", "description": "${role_offline-access}" },
-      { "name": "uma_authorization", "description": "${role_uma_authorization}" },
+      {
+        "name": "ADMIN",
+        "description": "Quản trị hệ thống"
+      },
+      {
+        "name": "LIBRARIAN",
+        "description": "Thủ thư"
+      },
+      {
+        "name": "READER",
+        "description": "Độc giả"
+      },
+      {
+        "name": "offline_access",
+        "description": "${role_offline-access}"
+      },
+      {
+        "name": "uma_authorization",
+        "description": "${role_uma_authorization}"
+      },
       {
         "name": "default-roles-thu-vien",
         "description": "Vai trò mặc định cho tài khoản mới",
         "composite": true,
-        "composites": { "realm": ["offline_access", "uma_authorization", "READER"] }
+        "composites": {
+          "realm": [
+            "offline_access",
+            "uma_authorization",
+            "READER"
+          ]
+        }
       }
     ]
   },
@@ -61,8 +91,12 @@
       "serviceAccountsEnabled": false,
       "rootUrl": "http://localhost:5173",
       "baseUrl": "/",
-      "redirectUris": ["http://localhost:5173/*"],
-      "webOrigins": ["http://localhost:5173"],
+      "redirectUris": [
+        "http://localhost:5173/*"
+      ],
+      "webOrigins": [
+        "http://localhost:5173"
+      ],
       "attributes": {
         "pkce.code.challenge.method": "S256",
         "post.logout.redirect.uris": "http://localhost:5173/*"
@@ -88,7 +122,13 @@
       "enabled": true,
       "serviceAccountClientId": "thuvien-backend-admin",
       "clientRoles": {
-        "realm-management": ["manage-users", "view-users", "query-users", "view-realm", "manage-realm"]
+        "realm-management": [
+          "manage-users",
+          "view-users",
+          "query-users",
+          "view-realm",
+          "manage-realm"
+        ]
       }
     },
     {
@@ -98,8 +138,17 @@
       "lastName": "Viên",
       "enabled": true,
       "emailVerified": true,
-      "credentials": [{ "type": "password", "value": "Admin@123", "temporary": false }],
-      "realmRoles": ["default-roles-thu-vien", "ADMIN"]
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Admin@123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-thu-vien",
+        "ADMIN"
+      ]
     },
     {
       "username": "thuthu1",
@@ -108,8 +157,17 @@
       "lastName": "Thư",
       "enabled": true,
       "emailVerified": true,
-      "credentials": [{ "type": "password", "value": "Thuthu@123", "temporary": false }],
-      "realmRoles": ["default-roles-thu-vien", "LIBRARIAN"]
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Thuthu@123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-thu-vien",
+        "LIBRARIAN"
+      ]
     },
     {
       "username": "docgia1",
@@ -118,8 +176,25 @@
       "lastName": "Giả",
       "enabled": true,
       "emailVerified": true,
-      "credentials": [{ "type": "password", "value": "Docgia@123", "temporary": false }],
-      "realmRoles": ["default-roles-thu-vien"]
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Docgia@123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-thu-vien"
+      ]
     }
-  ]
+  ],
+  "smtpServer": {
+    "host": "mailpit",
+    "port": "1025",
+    "from": "noreply@thuvien.local",
+    "fromDisplayName": "Thư viện RBAC",
+    "auth": "false",
+    "ssl": "false",
+    "starttls": "false"
+  }
 }
