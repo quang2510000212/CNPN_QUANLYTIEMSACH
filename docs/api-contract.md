@@ -104,14 +104,14 @@ Copy        = { id, bookId, barcode, shelfLocation, status }   status: AVAILABLE
 | GET | `/api/books/{id}` (public) | BookDetail |
 | POST | `/api/books` [BOOK_MANAGE] | `{ isbn, title, authorIds[], categoryId, publisherId, publishYear, description, price }` → BookDetail; 409 trùng ISBN |
 | PUT | `/api/books/{id}` [BOOK_MANAGE] | như POST |
-| DELETE | `/api/books/{id}` [BOOK_MANAGE] | 409 nếu có bản sao đang mượn |
+| DELETE | `/api/books/{id}` [BOOK_MANAGE] | 409 nếu có bản sao đang mượn hoặc sách đã có lịch sử mượn/đặt trước |
 | POST | `/api/books/{id}/cover` [BOOK_MANAGE] | multipart `file` (jpg/png, ≤ 2MB) → `{ coverUrl }` |
 | GET | `/api/files/covers/{filename}` (public) | Ảnh bìa |
 | GET | `/api/books/{id}/similar?limit=6` (public) | BookSummary[] cùng thể loại/tác giả |
 | GET | `/api/books/{id}/copies` [BOOK_VIEW] | Copy[] |
 | POST | `/api/books/{id}/copies` [BOOK_MANAGE] | `{ barcode, shelfLocation }` → Copy; 409 trùng barcode |
 | PUT | `/api/copies/{id}` [BOOK_MANAGE] | `{ shelfLocation, status }` → Copy (không đổi tay sang/khỏi BORROWED) |
-| DELETE | `/api/copies/{id}` [BOOK_MANAGE] | 409 nếu đang mượn |
+| DELETE | `/api/copies/{id}` [BOOK_MANAGE] | 409 nếu đang mượn hoặc đã có lịch sử mượn |
 | GET | `/api/books/import/template` [BOOK_IMPORT] | File xlsx mẫu (cột: ISBN, Tên sách, Tác giả (phân cách ;), Thể loại, NXB, Năm XB, Giá, Mô tả, Số bản) |
 | POST | `/api/books/import?skipErrors=false` [BOOK_IMPORT] | multipart `file` → `{ imported, skipped, errors: [{ row, message }] }`. Không skipErrors: có lỗi thì không ghi gì |
 | GET | `/api/books/export?<bộ lọc như /api/books>` [BOOK_IMPORT] | xlsx |
