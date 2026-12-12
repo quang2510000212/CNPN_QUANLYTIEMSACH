@@ -49,4 +49,23 @@ class KeycloakJwtConverterTest {
         assertThat(auth.getName()).isEqualTo("u-2");
         assertThat(auth.getAuthorities()).isEmpty();
     }
+
+    @Test
+    void passesOnlyBusinessRolesToPermissionLookup() {
+        when(permissionService.permissionsForRoles(anyCollection())).thenReturn(Set.of());
+        Jwt jwt = jwt(Map.of("sub", "u-3", "realm_access", Map.of("roles",
+                List.of("default-roles-thu-vien", "offline_access", "uma_authorization"))));
+
+        Authentication auth = converter.convert(jwt);
+
+        assertThat(KeycloakJwtConverter.extractRealmRoles(jwt)).isEmpty();
+        assertThat(auth.getAuthorities()).isEmpty();
+    }
+
+    @Test
+    void multipleBusinessRolesAreAllMapped() {
+        assertThat(KeycloakJwtConverter.extractRealmRoles(jwt(Map.of("sub", "u-4", "realm_access",
+                Map.of("roles", List.of("READER", "LIBRARIAN", "default-roles-thu-vien"))))))
+                .containsExactly("LIBRARIAN", "READER");
+    }
 }
