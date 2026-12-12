@@ -47,4 +47,8 @@ public interface FineRepository extends JpaRepository<Fine, Long>, JpaSpecificat
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select f from Fine f where f.id = :id")
     Optional<Fine> findByIdForUpdate(@Param("id") Long id);
+
+    /** Tổng tiền các khoản phạt theo trạng thái (0 nếu chưa có). */
+    @Query("select coalesce(sum(f.amount), 0) from Fine f where f.status = :status")
+    long sumAmountByStatus(@Param("status") FineStatus status);
 }

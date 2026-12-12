@@ -1,11 +1,14 @@
 package vn.edu.hutech.thuvien.loan.repository;
 
+import java.time.Instant;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
 import jakarta.persistence.LockModeType;
 
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
@@ -62,4 +65,32 @@ public interface LoanItemRepository extends JpaRepository<LoanItem, Long> {
     @Query("select i from LoanItem i join fetch i.loan l join fetch i.copy c join fetch c.book "
             + "where i.id = :id and l.reader.id = :readerId")
     Optional<LoanItem> findOwnedById(@Param("id") Long id, @Param("readerId") Long readerId);
+
+    // ---- thống kê dashboard (truy vấn gom nhóm, không nạp entity) ----
+
+    /** Số cuốn đang mượn (chưa trả). */
+    @Query("select count(i) from LoanItem i where i.returnedAt is null")
+    long countOpen();
+
+    /** Số cuốn đang mượn đã quá hạn (hạn trả trước {@code today}). */
+    @Query("select count(i) from LoanItem i where i.returnedAt is null and i.dueDate < :today")
+    long countOpenOverdue(@Param("today") LocalDate today);
+
+    /** Số lượt mượn (cuốn) theo tháng "YYYY-MM" (giờ Việt Nam) kể từ {@code from}; tháng không có lượt mượn không xuất hiện. */
+    @Query(value = "select to_char(l.created_at at time zone 'Asia/Ho_Chi_Minh', 'YYYY-MM') as month, "
+            + "count(i.id) as cnt from loan_items i join loans l on l.id = i.loan_id "
+            + "where l.created_at >= :from group by 1 order by 1", nativeQuery = true)
+    List<MonthlyCount> countByMonthSince(@Param("from") Instant from);
+
+    /** Đầu sách được mượn nhiều nhất (theo số lượt), nhiều lượt trước. */
+    @Query("select new vn.edu.hutech.thuvien.loan.repository.BookLoanCount(b.id, b.title, count(i)) "
+            + "from LoanItem i join i.copy c join c.book b group by b.id, b.title "
+            + "order by count(i) desc, b.title asc, b.id asc")
+    List<BookLoanCount> findTopBorrowedBooks(Pageable pageable);
+
+    /** Số lượt mượn theo thể loại, nhiều lượt trước. */
+    @Query("select new vn.edu.hutech.thuvien.loan.repository.CategoryLoanCount(cat.name, count(i)) "
+            + "from LoanItem i join i.copy c join c.book b join b.category cat group by cat.id, cat.name "
+            + "order by count(i) desc, cat.name asc")
+    List<CategoryLoanCount> countByCategory();
 }
