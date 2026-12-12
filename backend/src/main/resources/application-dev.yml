@@ -1,0 +1,10 @@
+# Profile dev: SPRING_PROFILES_ACTIVE=dev
+logging:
+  level:
+    vn.edu.hutech.thuvien: DEBUG
+    org.springframework.security: INFO
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
