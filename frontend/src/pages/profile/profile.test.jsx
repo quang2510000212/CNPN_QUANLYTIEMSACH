@@ -8,6 +8,7 @@ import { AuthContext, defaultAuthValue } from '../../auth/AuthContext.js'
 import AppRoutes from '../../routes/AppRoutes.jsx'
 import ProfilePage from './ProfilePage.jsx'
 
+vi.mock('../../api/notifications.js')
 vi.mock('../../api/me.js')
 vi.mock('../../api/reservations.js')
 
@@ -18,6 +19,7 @@ const profile = {
 
 beforeEach(() => {
   vi.resetAllMocks()
+  api.fetchRecommendations.mockResolvedValue([])
   api.fetchMyProfile.mockResolvedValue(profile)
 })
 

@@ -19,3 +19,6 @@ export const fetchLoanItemByBarcode = (barcode) =>
 
 /** items: [{ loanItemId, condition: GOOD|DAMAGED|LOST }] -> { returned: LoanItem[], fines: Fine[] } */
 export const returnLoanItems = (items) => client.post('/api/loans/return', { items }).then((r) => r.data)
+
+/** params: { status, overdue } -> phản hồi axios (data: Blob xlsx) */
+export const exportLoans = (params) => client.get('/api/loans/export', { params, responseType: 'blob' })

@@ -11,19 +11,20 @@ export function AvailabilityTag({ book }) {
 }
 
 /** Thẻ sách dạng lưới: ảnh bìa, tên, tác giả, tình trạng. */
-export default function BookCard({ book }) {
+export default function BookCard({ book, compact = false }) {
   return (
     <Link to={`/sach/${book.id}`} aria-label={book.title} style={{ display: 'block', height: '100%' }}>
       <Card
         hoverable
         style={{ height: '100%' }}
+        size={compact ? 'small' : 'default'}
         cover={
-          <div style={{ display: 'grid', placeItems: 'center', padding: 16, background: '#fafafa' }}>
-            <BookCover book={book} width={140} height={196} />
+          <div style={{ display: 'grid', placeItems: 'center', padding: compact ? 8 : 16, background: '#fafafa' }}>
+            <BookCover book={book} width={compact ? 96 : 140} height={compact ? 134 : 196} />
           </div>
         }
       >
-        <Typography.Paragraph strong ellipsis={{ rows: 2 }} style={{ marginBottom: 4, minHeight: 44 }}>
+        <Typography.Paragraph strong ellipsis={{ rows: 2 }} style={{ marginBottom: 4, minHeight: compact ? 0 : 44 }}>
           {book.title}
         </Typography.Paragraph>
         <Typography.Paragraph type="secondary" ellipsis style={{ marginBottom: 8 }}>

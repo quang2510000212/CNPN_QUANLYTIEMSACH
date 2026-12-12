@@ -19,6 +19,7 @@ import { CalendarOutlined, EditOutlined, LockOutlined, PlusOutlined, UnlockOutli
 import dayjs from 'dayjs'
 import {
   createReader,
+  exportReaders,
   extendReaderCard,
   fetchReaders,
   setReaderLocked,
@@ -26,6 +27,7 @@ import {
 } from '../../api/readers.js'
 import { getErrorMessage, toFormFieldErrors } from '../../api/errors.js'
 import Can from '../../auth/Can.jsx'
+import ExportExcelButton from '../../components/ExportExcelButton.jsx'
 
 const PAGE_SIZE = 10
 const TYPES = [
@@ -247,6 +249,18 @@ export default function ReadersPage() {
           <Button type="primary" icon={<PlusOutlined />} onClick={() => openDialog('create')}>
             Thêm độc giả
           </Button>
+        </Can>
+        <Can perm="READER_VIEW">
+          <ExportExcelButton
+            onExport={() =>
+              exportReaders({
+                keyword: filters.keyword || undefined,
+                type: filters.type,
+                status: filters.status,
+              })
+            }
+            fallbackName="doc-gia.xlsx"
+          />
         </Can>
       </Space>
       {error && (

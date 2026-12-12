@@ -16,3 +16,7 @@ export const renewMyLoan = (loanItemId) =>
 
 /** Các khoản phạt của chính mình -> Fine[] */
 export const fetchMyFines = () => client.get('/api/me/fines').then((r) => r.data)
+
+/** Gợi ý sách cho người dùng hiện tại -> BookSummary[] */
+export const fetchRecommendations = (limit = 8) =>
+  client.get('/api/me/recommendations', { params: { limit } }).then((r) => r.data)

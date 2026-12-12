@@ -5,12 +5,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { AuthContext, defaultAuthValue } from '../../auth/AuthContext.js'
 import * as api from '../../api/books.js'
 import * as catalog from '../../api/catalog.js'
+import * as me from '../../api/me.js'
 import * as reservations from '../../api/reservations.js'
 import AppRoutes from '../../routes/AppRoutes.jsx'
 import HomePage from '../home/HomePage.jsx'
 import BookDetailPage from './BookDetailPage.jsx'
 import SearchPage from './SearchPage.jsx'
 
+vi.mock('../../api/notifications.js')
 vi.mock('../../api/books.js', async (importOriginal) => ({
   ...(await importOriginal()),
   fetchBooks: vi.fn(),
@@ -19,6 +21,7 @@ vi.mock('../../api/books.js', async (importOriginal) => ({
 }))
 vi.mock('../../api/catalog.js')
 vi.mock('../../api/reservations.js')
+vi.mock('../../api/me.js')
 
 const book = (id, title, availableCopies = 2) => ({
   id, isbn: `isbn-${id}`, title, authors: [{ id: 1, name: 'Tô Hoài' }],
@@ -55,6 +58,7 @@ beforeEach(() => {
   vi.resetAllMocks()
   api.fetchBooks.mockResolvedValue(page([book(1, 'Dế Mèn'), book(2, 'Số đỏ', 0)]))
   api.fetchSimilarBooks.mockResolvedValue([book(3, 'Truyện Kiều')])
+  me.fetchRecommendations.mockResolvedValue([book(9, 'Đắc Nhân Tâm')])
   catalog.fetchCatalog.mockImplementation(async (r) =>
     r === 'categories' ? [{ id: 1, name: 'Thiếu nhi' }] : [{ id: 1, name: 'Tô Hoài' }],
   )
@@ -170,6 +174,35 @@ describe('HomePage', () => {
     expect(api.fetchBooks).toHaveBeenCalledWith({ page: 0, size: 8, sort: 'createdAt,desc' })
     await user.type(screen.getByPlaceholderText(/Tìm theo tên sách/), 'kim đồng{Enter}')
     await waitFor(() => expect(screen.getByTestId('where').textContent).toContain('/tra-cuu?keyword='))
+  })
+})
+
+describe('Gợi ý cho bạn trên trang chủ (KAN-138)', () => {
+  it('đăng nhập: hiện khối Gợi ý với limit=8', async () => {
+    renderAt('/', <HomePage />, ['BOOK_VIEW'])
+    expect(await screen.findByText('Gợi ý cho bạn')).toBeInTheDocument()
+    expect(screen.getByText('Đắc Nhân Tâm')).toBeInTheDocument()
+    expect(me.fetchRecommendations).toHaveBeenCalledWith(8)
+  })
+
+  it('khách: không gọi API và không có khối', async () => {
+    renderAt('/', <HomePage />)
+    await screen.findByText('Dế Mèn')
+    expect(screen.queryByText('Gợi ý cho bạn')).not.toBeInTheDocument()
+    expect(me.fetchRecommendations).not.toHaveBeenCalled()
+  })
+
+  it('ẩn khối khi API lỗi hoặc rỗng', async () => {
+    me.fetchRecommendations.mockRejectedValue(new Error('boom'))
+    const { unmount } = renderAt('/', <HomePage />, ['BOOK_VIEW'])
+    await screen.findByText('Dế Mèn')
+    await waitFor(() => expect(me.fetchRecommendations).toHaveBeenCalled())
+    expect(screen.queryByText('Gợi ý cho bạn')).not.toBeInTheDocument()
+    unmount()
+    me.fetchRecommendations.mockResolvedValue([])
+    renderAt('/', <HomePage />, ['BOOK_VIEW'])
+    await screen.findByText('Dế Mèn')
+    expect(screen.queryByText('Gợi ý cho bạn')).not.toBeInTheDocument()
   })
 })
 

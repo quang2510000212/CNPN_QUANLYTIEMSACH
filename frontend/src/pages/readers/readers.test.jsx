@@ -146,3 +146,35 @@ describe('ReadersPage', () => {
     await waitFor(() => expect(api.setReaderLocked).toHaveBeenCalledWith(2, false))
   })
 })
+
+describe('Xuất Excel độc giả (KAN-128)', () => {
+  const stubDownload = () => {
+    URL.createObjectURL = vi.fn(() => 'blob:r')
+    URL.revokeObjectURL = vi.fn()
+    return vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+  }
+
+  it('xuất theo bộ lọc hiện tại, có loading trên nút', async () => {
+    const click = stubDownload()
+    let resolve
+    api.exportReaders.mockReturnValue(new Promise((r) => (resolve = r)))
+    const user = userEvent.setup()
+    renderPage(['READER_VIEW'])
+    await screen.findByText('Nguyễn Văn A')
+    await user.type(screen.getByPlaceholderText('Tìm theo mã thẻ, họ tên, email'), 'Nguyễn{Enter}')
+    await waitFor(() => expect(api.fetchReaders).toHaveBeenLastCalledWith(expect.objectContaining({ keyword: 'Nguyễn' })))
+    const btn = screen.getByRole('button', { name: /Xuất Excel/ })
+    await user.click(btn)
+    expect(api.exportReaders).toHaveBeenCalledWith({ keyword: 'Nguyễn', type: undefined, status: undefined })
+    await waitFor(() => expect(btn).toHaveClass('ant-btn-loading'))
+    resolve({ data: new Blob(['x']), headers: { 'content-disposition': 'attachment; filename="dg.xlsx"' } })
+    await waitFor(() => expect(click).toHaveBeenCalled())
+    click.mockRestore()
+  })
+
+  it('ẩn nút khi thiếu READER_VIEW', async () => {
+    renderPage([])
+    await screen.findByText('Nguyễn Văn A')
+    expect(screen.queryByRole('button', { name: /Xuất Excel/ })).not.toBeInTheDocument()
+  })
+})

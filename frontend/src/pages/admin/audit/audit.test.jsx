@@ -7,6 +7,7 @@ import { AuthContext, defaultAuthValue } from '../../../auth/AuthContext.js'
 import AppRoutes from '../../../routes/AppRoutes.jsx'
 import AuditLogsPage from './AuditLogsPage.jsx'
 
+vi.mock('../../../api/notifications.js')
 vi.mock('../../../api/auditLogs.js')
 
 const logs = [

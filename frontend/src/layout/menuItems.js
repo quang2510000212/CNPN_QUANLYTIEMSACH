@@ -17,6 +17,7 @@ export const MENU_ITEMS = [
       { key: '/phat', label: 'Khoản phạt', perm: 'FINE_MANAGE' },
     ],
   },
+  { key: '/bao-cao', label: 'Báo cáo', icon: 'chart', perm: 'REPORT_VIEW' },
   {
     key: '/quan-tri',
     label: 'Quản trị',

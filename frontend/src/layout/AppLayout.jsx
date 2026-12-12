@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Layout, Menu, Typography } from 'antd'
 import {
+  BarChartOutlined,
   BookOutlined,
   HomeOutlined,
   SearchOutlined,
@@ -29,6 +30,7 @@ const ICONS = {
   search: <SearchOutlined />,
   setting: <SettingOutlined />,
   user: <UserOutlined />,
+  chart: <BarChartOutlined />,
 }
 
 function toAntdItems(items) {

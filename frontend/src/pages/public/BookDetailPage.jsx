@@ -108,7 +108,7 @@ function BookDetail({ id }) {
       {similar.length > 0 && (
         <section style={{ marginTop: 32 }}>
           <Typography.Title level={4}>Sách tương tự</Typography.Title>
-          <BookGrid books={similar} />
+          <BookGrid books={similar} compact />
         </section>
       )}
     </div>

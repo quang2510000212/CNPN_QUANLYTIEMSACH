@@ -13,3 +13,6 @@ export const extendReaderCard = (id, months) =>
 
 export const setReaderLocked = (id, locked) =>
   client.put(`/api/readers/${id}/lock`, { locked }).then((r) => r.data)
+
+/** params: bộ lọc như fetchReaders -> phản hồi axios (data: Blob xlsx) */
+export const exportReaders = (params) => client.get('/api/readers/export', { params, responseType: 'blob' })
