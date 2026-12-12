@@ -7,6 +7,8 @@ import Can from './Can.jsx'
 import RequirePermission from './RequirePermission.jsx'
 import { useAnyPermission, usePermission } from './usePermission.js'
 
+vi.mock('../api/notifications.js')
+
 const makeAuth = (permissions, overrides = {}) => ({
   ...defaultAuthValue,
   ready: true,

@@ -11,6 +11,7 @@ import HomePage from '../home/HomePage.jsx'
 import BookDetailPage from './BookDetailPage.jsx'
 import SearchPage from './SearchPage.jsx'
 
+vi.mock('../../api/notifications.js')
 vi.mock('../../api/books.js', async (importOriginal) => ({
   ...(await importOriginal()),
   fetchBooks: vi.fn(),
