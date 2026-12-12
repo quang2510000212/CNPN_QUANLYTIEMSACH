@@ -127,4 +127,16 @@ public interface LoanItemRepository extends JpaRepository<LoanItem, Long> {
     @Query("select i from LoanItem i join fetch i.loan l join fetch l.reader join fetch i.copy c join fetch c.book "
             + "where i.returnedAt is null and i.dueDate = :dueDate order by i.id")
     List<LoanItem> findOpenByDueDate(@Param("dueDate") LocalDate dueDate);
+
+    // ---- gợi ý sách ----
+
+    /** Id các đầu sách mà độc giả đã từng mượn (cả đã trả). */
+    @Query("select distinct c.book.id from LoanItem i join i.copy c where i.loan.reader.id = :readerId")
+    List<Long> findBorrowedBookIdsByReaderId(@Param("readerId") Long readerId);
+
+    /** Số lượt mượn của các đầu sách trong danh sách kể từ {@code since} (đầu sách không có lượt nào không xuất hiện). */
+    @Query("select new vn.edu.hutech.thuvien.loan.repository.BookLoanTotal(c.book.id, count(i)) "
+            + "from LoanItem i join i.copy c where c.book.id in :bookIds and i.loan.createdAt >= :since "
+            + "group by c.book.id")
+    List<BookLoanTotal> countLoansSince(@Param("bookIds") Collection<Long> bookIds, @Param("since") Instant since);
 }
