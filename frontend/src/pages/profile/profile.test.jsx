@@ -93,3 +93,71 @@ describe('Nút Đăng ký và menu Cá nhân', () => {
     expect(screen.queryByRole('menuitem', { name: /Cá nhân/ })).not.toBeInTheDocument()
   })
 })
+
+describe('Tab sách đang mượn, lịch sử, phạt', () => {
+  const loans = [
+    {
+      loanItemId: 11, loanId: 5, book: { id: 1, title: 'Clean Code', coverUrl: null }, copyBarcode: 'BC-001',
+      borrowedAt: '2026-12-01T08:00:00Z', dueDate: '2026-12-15', returnedAt: null,
+      daysLeft: 3, overdue: false, renewCount: 0, canRenew: true,
+    },
+    {
+      loanItemId: 12, loanId: 5, book: { id: 2, title: 'Refactoring', coverUrl: null }, copyBarcode: 'BC-002',
+      borrowedAt: '2026-11-01T08:00:00Z', dueDate: '2026-11-15', returnedAt: null,
+      daysLeft: -27, overdue: true, renewCount: 1, canRenew: false,
+    },
+  ]
+  const fines = [
+    { id: 1, bookTitle: 'Refactoring', amount: 135000, reason: 'OVERDUE', status: 'UNPAID', createdAt: '2026-12-10T00:00:00Z' },
+    { id: 2, bookTitle: 'Clean Code', amount: 50000, reason: 'DAMAGED', status: 'UNPAID', createdAt: '2026-12-11T00:00:00Z' },
+    { id: 3, bookTitle: 'Dune', amount: 20000, reason: 'LOST', status: 'PAID', createdAt: '2026-11-01T00:00:00Z' },
+  ]
+
+  it('tab Sách đang mượn: gọi status=ACTIVE, hiện còn n ngày và quá hạn n ngày', async () => {
+    api.fetchMyLoans.mockResolvedValue(loans)
+    render(<ProfilePage />)
+    await userEvent.setup().click(screen.getByRole('tab', { name: 'Sách đang mượn' }))
+    expect(await screen.findByText('Clean Code')).toBeInTheDocument()
+    expect(api.fetchMyLoans).toHaveBeenCalledWith('ACTIVE')
+    expect(screen.getByText('BC-001')).toBeInTheDocument()
+    expect(screen.getByText('15/12/2026')).toBeInTheDocument()
+    expect(screen.getByText('Còn 3 ngày')).toBeInTheDocument()
+    expect(screen.getByText('Quá hạn 27 ngày')).toBeInTheDocument()
+  })
+
+  it('tab Sách đang mượn: trạng thái rỗng và lỗi', async () => {
+    api.fetchMyLoans.mockResolvedValueOnce([])
+    const user = userEvent.setup()
+    render(<ProfilePage />)
+    await user.click(screen.getByRole('tab', { name: 'Sách đang mượn' }))
+    expect(await screen.findByText('Bạn chưa mượn cuốn sách nào')).toBeInTheDocument()
+  })
+
+  it('tab Sách đang mượn: hiện message lỗi API', async () => {
+    api.fetchMyLoans.mockRejectedValue({ response: { data: { message: 'Máy chủ bận' } } })
+    render(<ProfilePage />)
+    await userEvent.setup().click(screen.getByRole('tab', { name: 'Sách đang mượn' }))
+    expect(await screen.findByText('Máy chủ bận')).toBeInTheDocument()
+  })
+
+  it('tab Lịch sử: gọi status=RETURNED', async () => {
+    api.fetchMyLoans.mockResolvedValue([{ ...loans[0], returnedAt: '2026-12-09T08:00:00Z', overdue: false }])
+    render(<ProfilePage />)
+    await userEvent.setup().click(screen.getByRole('tab', { name: 'Lịch sử' }))
+    expect(await screen.findByText('Clean Code')).toBeInTheDocument()
+    expect(api.fetchMyLoans).toHaveBeenCalledWith('RETURNED')
+    expect(screen.getByText('09/12/2026')).toBeInTheDocument()
+  })
+
+  it('tab Phạt: liệt kê khoản phạt và tổng chưa đóng', async () => {
+    api.fetchMyFines.mockResolvedValue(fines)
+    render(<ProfilePage />)
+    await userEvent.setup().click(screen.getByRole('tab', { name: 'Phạt' }))
+    expect(await screen.findByText('Trả trễ')).toBeInTheDocument()
+    expect(screen.getByText('Hư hỏng')).toBeInTheDocument()
+    expect(screen.getByText('Làm mất')).toBeInTheDocument()
+    expect(screen.getByText('135.000 đ')).toBeInTheDocument()
+    expect(screen.getByText('185.000 đ')).toBeInTheDocument() // tổng chưa đóng
+    expect(screen.getByText('Đã đóng')).toBeInTheDocument()
+  })
+})

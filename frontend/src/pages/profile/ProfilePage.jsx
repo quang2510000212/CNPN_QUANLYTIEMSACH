@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Alert, Button, Descriptions, Empty, Form, Input, Spin, Tabs, Tag, Typography, message } from 'antd'
+import { Alert, Button, Descriptions, Form, Input, Spin, Tabs, Tag, Typography, message } from 'antd'
 import dayjs from 'dayjs'
 import { fetchMyProfile, updateMyProfile } from '../../api/me.js'
 import { getErrorMessage, toFormFieldErrors } from '../../api/errors.js'
+import LoansTab from './LoansTab.jsx'
+import FinesTab from './FinesTab.jsx'
 
 const READER_TYPES = { STUDENT: 'Sinh viên', LECTURER: 'Giảng viên' }
 const READER_STATUS = {
@@ -126,8 +128,6 @@ function ProfileTab() {
   )
 }
 
-const comingSoon = (text) => <Empty description={text} />
-
 export default function ProfilePage() {
   return (
     <div>
@@ -135,8 +135,9 @@ export default function ProfilePage() {
       <Tabs
         items={[
           { key: 'profile', label: 'Hồ sơ', children: <ProfileTab /> },
-          { key: 'loans', label: 'Sách đang mượn', children: comingSoon('Sách đang mượn sẽ có ở phiên bản sau') },
-          { key: 'fines', label: 'Phạt', children: comingSoon('Thông tin phạt sẽ có ở phiên bản sau') },
+          { key: 'loans', label: 'Sách đang mượn', children: <LoansTab status="ACTIVE" /> },
+          { key: 'history', label: 'Lịch sử', children: <LoansTab status="RETURNED" /> },
+          { key: 'fines', label: 'Phạt', children: <FinesTab /> },
         ]}
       />
     </div>
