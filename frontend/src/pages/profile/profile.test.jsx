@@ -19,6 +19,7 @@ const profile = {
 
 beforeEach(() => {
   vi.resetAllMocks()
+  api.fetchRecommendations.mockResolvedValue([])
   api.fetchMyProfile.mockResolvedValue(profile)
 })
 
