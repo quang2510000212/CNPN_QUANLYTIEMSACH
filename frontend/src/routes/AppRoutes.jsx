@@ -7,7 +7,6 @@ import {
   ForbiddenPage,
   FinesPage,
   NotFoundPage,
-  ReturnPage,
 } from '../pages/pages.jsx'
 import UsersPage from '../pages/admin/users/UsersPage.jsx'
 import AuditLogsPage from '../pages/admin/audit/AuditLogsPage.jsx'
@@ -20,6 +19,7 @@ import CatalogPage from '../pages/catalog/CatalogPage.jsx'
 import ReadersPage from '../pages/readers/ReadersPage.jsx'
 import LoanCreatePage from '../pages/loans/LoanCreatePage.jsx'
 import LoanListPage from '../pages/loans/LoanListPage.jsx'
+import ReturnPage from '../pages/loans/ReturnPage.jsx'
 import RolesPage from '../pages/admin/roles/RolesPage.jsx'
 
 const guard = (perm, page) => <RequirePermission perm={perm}>{page}</RequirePermission>

@@ -1,9 +1,11 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import * as api from '../../api/loans.js'
 import LoanCreatePage from './LoanCreatePage.jsx'
 import LoanListPage from './LoanListPage.jsx'
+import ReturnPage from './ReturnPage.jsx'
 
 vi.mock('../../api/loans.js')
 
@@ -154,5 +156,112 @@ describe('LoanListPage', () => {
     const row = (await screen.findByText('Dune')).closest('tr')
     expect(within(row).getByText('Sẵn sàng – nhận trước 15/12/2026')).toBeInTheDocument()
     expect(api.fetchReservations).toHaveBeenCalledWith({ page: 0, size: 10 })
+  })
+})
+
+describe('ReturnPage', () => {
+  const scanData = (id, barcode, title, overdueDays = 0, estimatedFine = 0) => ({
+    loanItem: { id, copyBarcode: barcode, book: { id, title }, dueDate: '2026-12-01' },
+    loan: { id: 5 },
+    reader,
+    overdueDays,
+    estimatedFine,
+  })
+  const renderReturn = () =>
+    render(
+      <MemoryRouter>
+        <ReturnPage />
+      </MemoryRouter>,
+    )
+
+  it('quét barcode: thêm dòng với số ngày trễ, phạt dự kiến; chặn trùng; mã lạ báo lỗi API', async () => {
+    api.fetchLoanItemByBarcode.mockImplementation(async (code) => {
+      if (code === 'BC-1') return scanData(1, 'BC-1', 'Clean Code', 11, 55000)
+      throw { response: { status: 404, data: { message: 'Bản sao không có lượt mượn đang mở' } } }
+    })
+    const user = userEvent.setup()
+    renderReturn()
+    const input = screen.getByPlaceholderText(/Nhập hoặc quét barcode/)
+    await user.type(input, 'BC-1{Enter}')
+    expect(await screen.findByText('Clean Code')).toBeInTheDocument()
+    expect(api.fetchLoanItemByBarcode).toHaveBeenCalledWith('BC-1')
+    expect(screen.getByText('11')).toBeInTheDocument()
+    expect(screen.getAllByText('55.000 đ').length).toBeGreaterThan(0)
+    expect(screen.getByText('01/12/2026')).toBeInTheDocument()
+
+    await user.type(input, 'BC-1{Enter}')
+    expect(await screen.findByText('Mã BC-1 đã có trong danh sách trả')).toBeInTheDocument()
+    expect(api.fetchLoanItemByBarcode).toHaveBeenCalledTimes(1)
+
+    await user.type(input, 'ZZZ{Enter}')
+    expect(await screen.findByText('Bản sao không có lượt mượn đang mở')).toBeInTheDocument()
+    expect(screen.getAllByText('Clean Code')).toHaveLength(1)
+  })
+
+  it('xác nhận trả: gửi tình trạng đã chọn, hiện sách đã trả, phạt phát sinh, tổng và link /phat', async () => {
+    api.fetchLoanItemByBarcode.mockImplementation(async (code) =>
+      code === 'BC-1' ? scanData(1, 'BC-1', 'Clean Code', 11, 55000) : scanData(2, 'BC-2', 'Refactoring'),
+    )
+    api.returnLoanItems.mockResolvedValue({
+      returned: [
+        { id: 1, copyBarcode: 'BC-1', book: { id: 1, title: 'Clean Code' }, returnedAt: '2026-12-12T00:00:00Z', condition: 'GOOD' },
+        { id: 2, copyBarcode: 'BC-2', book: { id: 2, title: 'Refactoring' }, returnedAt: '2026-12-12T00:00:00Z', condition: 'DAMAGED' },
+      ],
+      fines: [
+        { id: 1, reader, bookTitle: 'Clean Code', amount: 55000, reason: 'OVERDUE', status: 'UNPAID' },
+        { id: 2, reader, bookTitle: 'Refactoring', amount: 70000, reason: 'DAMAGED', status: 'UNPAID' },
+      ],
+    })
+    const user = userEvent.setup()
+    renderReturn()
+    const input = screen.getByPlaceholderText(/Nhập hoặc quét barcode/)
+    await user.type(input, 'BC-1{Enter}')
+    await screen.findByText('Clean Code')
+    await user.type(input, 'BC-2{Enter}')
+    await screen.findByText('Refactoring')
+
+    await user.click(screen.getByRole('combobox', { name: 'Tình trạng BC-2' }))
+    await user.click(await screen.findByText('Hư hỏng', { selector: '.ant-select-item-option-content' }))
+    await user.click(screen.getByRole('button', { name: 'Xác nhận trả' }))
+    await waitFor(() =>
+      expect(api.returnLoanItems).toHaveBeenCalledWith([
+        { loanItemId: 1, condition: 'GOOD' },
+        { loanItemId: 2, condition: 'DAMAGED' },
+      ]),
+    )
+    expect(await screen.findByText('Đã nhận trả 2 cuốn sách')).toBeInTheDocument()
+    expect(screen.getByText('Khoản phạt phát sinh')).toBeInTheDocument()
+    expect(screen.getByText('Trả trễ')).toBeInTheDocument()
+    expect(screen.getByText('125.000 đ')).toBeInTheDocument() // tổng
+    expect(screen.getByRole('link', { name: /màn hình thu phạt/ })).toHaveAttribute('href', '/phat')
+
+    await user.click(screen.getByRole('button', { name: 'Phiếu trả mới' }))
+    expect(screen.getByPlaceholderText(/Nhập hoặc quét barcode/)).toBeInTheDocument()
+  })
+
+  it('lỗi khi xác nhận trả: hiện message và giữ danh sách', async () => {
+    api.fetchLoanItemByBarcode.mockResolvedValue(scanData(1, 'BC-1', 'Clean Code'))
+    api.returnLoanItems.mockRejectedValue({ response: { status: 400, data: { message: 'Lượt mượn đã được trả' } } })
+    const user = userEvent.setup()
+    renderReturn()
+    await user.type(screen.getByPlaceholderText(/Nhập hoặc quét barcode/), 'BC-1{Enter}')
+    await screen.findByText('Clean Code')
+    await user.click(screen.getByRole('button', { name: 'Xác nhận trả' }))
+    expect(await screen.findByText('Lượt mượn đã được trả')).toBeInTheDocument()
+    expect(screen.getByText('Clean Code')).toBeInTheDocument()
+  })
+
+  it('không có phạt: báo không phát sinh', async () => {
+    api.fetchLoanItemByBarcode.mockResolvedValue(scanData(1, 'BC-1', 'Clean Code'))
+    api.returnLoanItems.mockResolvedValue({
+      returned: [{ id: 1, copyBarcode: 'BC-1', book: { id: 1, title: 'Clean Code' }, returnedAt: '2026-12-12', condition: 'GOOD' }],
+      fines: [],
+    })
+    const user = userEvent.setup()
+    renderReturn()
+    await user.type(screen.getByPlaceholderText(/Nhập hoặc quét barcode/), 'BC-1{Enter}')
+    await screen.findByText('Clean Code')
+    await user.click(screen.getByRole('button', { name: 'Xác nhận trả' }))
+    expect(await screen.findByText('Không phát sinh khoản phạt nào')).toBeInTheDocument()
   })
 })
