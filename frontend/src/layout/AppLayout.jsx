@@ -1,0 +1,75 @@
+import { useState } from 'react'
+import { Layout, Menu, Typography } from 'antd'
+import {
+  BookOutlined,
+  HomeOutlined,
+  SettingOutlined,
+  SwapOutlined,
+  TeamOutlined,
+} from '@ant-design/icons'
+import { Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { MENU_ITEMS } from './menuItems.js'
+
+const { Header, Sider, Content } = Layout
+
+export const APP_NAME = 'Thư viện RBAC'
+
+const ICONS = {
+  home: <HomeOutlined />,
+  book: <BookOutlined />,
+  team: <TeamOutlined />,
+  swap: <SwapOutlined />,
+  setting: <SettingOutlined />,
+}
+
+function toAntdItems(items) {
+  return items.map(({ key, label, icon, children }) => ({
+    key,
+    label,
+    icon: icon ? ICONS[icon] : undefined,
+    children: children ? toAntdItems(children) : undefined,
+  }))
+}
+
+export default function AppLayout({ menuItems = MENU_ITEMS, headerExtra = null }) {
+  const [collapsed, setCollapsed] = useState(false)
+  const navigate = useNavigate()
+  const { pathname } = useLocation()
+
+  return (
+    <Layout style={{ minHeight: '100vh' }}>
+      <Sider collapsible collapsed={collapsed} onCollapse={setCollapsed} breakpoint="lg">
+        <div style={{ height: 48, margin: 16, color: '#fff', fontWeight: 600, textAlign: 'center' }}>
+          {collapsed ? 'TV' : APP_NAME}
+        </div>
+        <Menu
+          theme="dark"
+          mode="inline"
+          selectedKeys={[pathname]}
+          defaultOpenKeys={['/quan-tri']}
+          items={toAntdItems(menuItems)}
+          onClick={({ key }) => navigate(key)}
+        />
+      </Sider>
+      <Layout>
+        <Header
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            background: '#fff',
+            padding: '0 24px',
+          }}
+        >
+          <Typography.Title level={4} style={{ margin: 0 }}>
+            {APP_NAME}
+          </Typography.Title>
+          <div>{headerExtra}</div>
+        </Header>
+        <Content style={{ margin: 24, padding: 24, background: '#fff' }}>
+          <Outlet />
+        </Content>
+      </Layout>
+    </Layout>
+  )
+}
