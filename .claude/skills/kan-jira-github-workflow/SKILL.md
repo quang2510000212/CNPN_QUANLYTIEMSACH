@@ -20,6 +20,8 @@ Lọc ticket theo mảng: `project = KAN AND labels = role-backend` / `role-fron
 
 ## Vai trò
 
+Đọc `memory.md` (trạng thái + kế hoạch wave) và `rule.md` (phân công model) trước. Cập nhật `memory.md` sau mỗi wave.
+
 - **Điều phối (phiên chính, model mặc định):** chọn ticket, chuyển trạng thái Jira, tạo nhánh/worktree, giao việc, review, merge, commit, push. Chỉ điều phối mới merge vào `develop` và push.
 - **Subagent BE (model `sonnet`):** chỉ sửa trong `backend/` (và `infra/` nếu ticket `[DEVOPS]` được giao), trong worktree của mình.
 - **Subagent FE (model `sonnet`):** chỉ sửa trong `frontend/`, trong worktree của mình.
