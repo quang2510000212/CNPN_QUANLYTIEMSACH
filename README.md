@@ -1,4 +1,4 @@
-# CNPN_QUANLYTIEMSACH – Website hỗ trợ hệ thống phân quyền vai trò trong thư viện
+# CNPN_QUANLYTIEMSACH 
 
 Đồ án Công nghệ phần mềm – Mã đề tài **LV23-038** – Nhóm 5 sinh viên – 8 tuần.
 
