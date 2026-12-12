@@ -67,6 +67,22 @@ class RoleControllerTest {
     }
 
     @Test
+    void userManageCanListButNotCreateOrDelete() throws Exception {
+        when(roleService.list()).thenReturn(List.of());
+        mockMvc.perform(get("/api/admin/roles")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("USER_MANAGE"))))
+                .andExpect(status().isOk());
+        mockMvc.perform(post("/api/admin/roles")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("USER_MANAGE")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"THU_KHO\",\"description\":\"x\"}"))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(delete("/api/admin/roles/THU_KHO")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("USER_MANAGE"))))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     void createWithInvalidNameReturns400() throws Exception {
         mockMvc.perform(post("/api/admin/roles")
                         .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_MANAGE")))
