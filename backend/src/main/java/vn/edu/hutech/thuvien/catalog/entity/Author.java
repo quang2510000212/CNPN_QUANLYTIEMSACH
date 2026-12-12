@@ -10,7 +10,7 @@ import jakarta.persistence.Table;
 /** Tác giả. */
 @Entity
 @Table(name = "authors")
-public class Author {
+public class Author implements CatalogItem {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

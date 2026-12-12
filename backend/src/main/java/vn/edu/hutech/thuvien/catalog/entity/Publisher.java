@@ -10,7 +10,7 @@ import jakarta.persistence.Table;
 /** Nhà xuất bản. */
 @Entity
 @Table(name = "publishers")
-public class Publisher {
+public class Publisher implements CatalogItem {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
