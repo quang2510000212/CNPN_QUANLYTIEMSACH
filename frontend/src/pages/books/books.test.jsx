@@ -304,3 +304,31 @@ describe('Import sách từ Excel (KAN-126)', () => {
     click.mockRestore()
   })
 })
+
+describe('Xuất Excel sách (KAN-128)', () => {
+  it('xuất theo bộ lọc hiện tại, ẩn khi thiếu BOOK_IMPORT', async () => {
+    api.exportBooks.mockResolvedValue({ data: new Blob(['x']), headers: {} })
+    URL.createObjectURL = vi.fn(() => 'blob:b')
+    URL.revokeObjectURL = vi.fn()
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    const user = userEvent.setup()
+    renderPage(['BOOK_VIEW', 'BOOK_IMPORT'])
+    await screen.findByText('Số đỏ')
+    await user.click(screen.getByRole('checkbox', { name: 'Chỉ còn sách' }))
+    await user.click(screen.getByRole('button', { name: /Xuất Excel/ }))
+    await waitFor(() =>
+      expect(api.exportBooks).toHaveBeenCalledWith({
+        keyword: undefined, categoryId: undefined, authorId: undefined, publisherId: undefined,
+        yearFrom: undefined, yearTo: undefined, available: true,
+      }),
+    )
+    await waitFor(() => expect(click).toHaveBeenCalled())
+    click.mockRestore()
+  })
+
+  it('không có nút khi thiếu quyền', async () => {
+    renderPage(['BOOK_VIEW'])
+    await screen.findByText('Số đỏ')
+    expect(screen.queryByRole('button', { name: /Xuất Excel/ })).not.toBeInTheDocument()
+  })
+})

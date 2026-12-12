@@ -14,10 +14,11 @@ import {
   message,
 } from 'antd'
 import { BarcodeOutlined, DeleteOutlined, EditOutlined, PlusOutlined, UploadOutlined } from '@ant-design/icons'
-import { deleteBook, fetchBook, fetchBooks } from '../../api/books.js'
+import { deleteBook, exportBooks, fetchBook, fetchBooks } from '../../api/books.js'
 import { fetchCatalog } from '../../api/catalog.js'
 import { getErrorMessage } from '../../api/errors.js'
 import Can from '../../auth/Can.jsx'
+import ExportExcelButton from '../../components/ExportExcelButton.jsx'
 import BookCover from './BookCover.jsx'
 import BookFormDrawer from './BookFormDrawer.jsx'
 import CopiesDrawer from './CopiesDrawer.jsx'
@@ -52,17 +53,24 @@ export default function BooksPage() {
       .catch(() => message.warning('Không tải được danh mục thể loại, tác giả, nhà xuất bản'))
   }, [])
 
+  const filterParams = useCallback(
+    () => ({
+      keyword: filters.keyword || undefined,
+      categoryId: filters.categoryId,
+      authorId: filters.authorId,
+      publisherId: filters.publisherId,
+      yearFrom: filters.yearFrom ?? undefined,
+      yearTo: filters.yearTo ?? undefined,
+      available: filters.available ? true : undefined,
+    }),
+    [filters],
+  )
+
   const load = useCallback(async () => {
     try {
       setData(
         await fetchBooks({
-          keyword: filters.keyword || undefined,
-          categoryId: filters.categoryId,
-          authorId: filters.authorId,
-          publisherId: filters.publisherId,
-          yearFrom: filters.yearFrom ?? undefined,
-          yearTo: filters.yearTo ?? undefined,
-          available: filters.available ? true : undefined,
+          ...filterParams(),
           page: paging.page,
           size: paging.size,
           sort: 'title,asc',
@@ -74,7 +82,7 @@ export default function BooksPage() {
     } finally {
       setLoading(false)
     }
-  }, [filters, paging])
+  }, [filterParams, paging])
 
   useEffect(() => {
     load()
@@ -237,6 +245,7 @@ export default function BooksPage() {
           <Button icon={<UploadOutlined />} onClick={() => setImportOpen(true)}>
             Import Excel
           </Button>
+          <ExportExcelButton onExport={() => exportBooks(filterParams())} fallbackName="sach.xlsx" />
         </Can>
       </Space>
       {error && (

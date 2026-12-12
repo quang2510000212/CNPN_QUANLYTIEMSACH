@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Alert, Select, Switch, Table, Tabs, Tag, Space, Typography } from 'antd'
 import dayjs from 'dayjs'
-import { fetchLoans, fetchReservations } from '../../api/loans.js'
+import { exportLoans, fetchLoans, fetchReservations } from '../../api/loans.js'
 import { getErrorMessage } from '../../api/errors.js'
+import Can from '../../auth/Can.jsx'
+import ExportExcelButton from '../../components/ExportExcelButton.jsx'
 import { formatDate } from '../../utils/format.js'
 import { RESERVATION_STATUSES, ReservationStatusTag } from '../../utils/labels.jsx'
 
@@ -93,6 +95,9 @@ function LoansTab() {
           />
           Chỉ phiếu quá hạn
         </label>
+        <Can perm="REPORT_VIEW">
+          <ExportExcelButton onExport={() => exportLoans(filters)} fallbackName="phieu-muon.xlsx" />
+        </Can>
       </Space>
       {error && <Alert type="error" showIcon message={error} style={{ marginBottom: 16 }} />}
       <Table

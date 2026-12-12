@@ -2,6 +2,7 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { AuthContext, defaultAuthValue } from '../../auth/AuthContext.js'
 import * as api from '../../api/loans.js'
 import LoanCreatePage from './LoanCreatePage.jsx'
 import LoanListPage from './LoanListPage.jsx'
@@ -263,5 +264,38 @@ describe('ReturnPage', () => {
     await screen.findByText('Clean Code')
     await user.click(screen.getByRole('button', { name: 'Xác nhận trả' }))
     expect(await screen.findByText('Không phát sinh khoản phạt nào')).toBeInTheDocument()
+  })
+})
+
+describe('Xuất Excel phiếu mượn (KAN-128)', () => {
+  const renderWith = (permissions) =>
+    render(
+      <AuthContext.Provider
+        value={{ ...defaultAuthValue, ready: true, authenticated: true, user: { id: 'u', username: 'tt', permissions } }}
+      >
+        <LoanListPage />
+      </AuthContext.Provider>,
+    )
+
+  it('xuất theo bộ lọc hiện tại với quyền REPORT_VIEW', async () => {
+    api.fetchLoans.mockResolvedValue(page([]))
+    api.exportLoans.mockResolvedValue({ data: new Blob(['x']), headers: {} })
+    URL.createObjectURL = vi.fn(() => 'blob:l')
+    URL.revokeObjectURL = vi.fn()
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    const user = userEvent.setup()
+    renderWith(['LOAN_CREATE', 'REPORT_VIEW'])
+    await user.click(screen.getByRole('switch'))
+    await user.click(screen.getByRole('button', { name: /Xuất Excel/ }))
+    await waitFor(() => expect(api.exportLoans).toHaveBeenCalledWith({ status: undefined, overdue: true }))
+    await waitFor(() => expect(click).toHaveBeenCalled())
+    click.mockRestore()
+  })
+
+  it('ẩn nút khi thiếu REPORT_VIEW', async () => {
+    api.fetchLoans.mockResolvedValue(page([]))
+    renderWith(['LOAN_CREATE'])
+    await screen.findByText('Không có phiếu mượn nào')
+    expect(screen.queryByRole('button', { name: /Xuất Excel/ })).not.toBeInTheDocument()
   })
 })
