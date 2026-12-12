@@ -2,6 +2,7 @@
 # Chạy: docker compose -f infra/docker-compose.yml up -d
 #  - PostgreSQL : localhost:5432  (db thuvien / user thuvien / pass thuvien)
 #  - Keycloak   : http://localhost:8080  (admin / admin), realm "thu-vien" được import tự động
+#  - Mailpit    : http://localhost:8025  (hộp thư xem email dev; SMTP localhost:1025)
 services:
   postgres:
     image: postgres:16-alpine
@@ -41,6 +42,15 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      mailpit:
+        condition: service_started
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: thuvien-mailpit
+    ports:
+      - "8025:8025"   # giao diện web xem email
+      - "1025:1025"   # SMTP
 
 volumes:
   pgdata:
