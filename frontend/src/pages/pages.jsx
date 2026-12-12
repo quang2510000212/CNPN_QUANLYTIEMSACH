@@ -3,12 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import Can from '../auth/Can.jsx'
 import PlaceholderPage from './PlaceholderPage.jsx'
 
-export const HomePage = () => (
-  <PlaceholderPage
-    title="Trang chủ"
-    description="Chào mừng đến hệ thống thư viện phân quyền theo vai trò (Quản trị viên, Thủ thư, Độc giả)."
-  />
-)
 export const ReadersPage = () => (
   <>
     <PlaceholderPage title="Độc giả" description="Quản lý thông tin và thẻ thư viện của độc giả." />

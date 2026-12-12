@@ -5,7 +5,6 @@ import RequirePermission from '../auth/RequirePermission.jsx'
 import AppLayout from '../layout/AppLayout.jsx'
 import {
   ForbiddenPage,
-  HomePage,
   LoansPage,
   NotFoundPage,
   ReadersPage,
@@ -13,6 +12,9 @@ import {
 import UsersPage from '../pages/admin/users/UsersPage.jsx'
 import AuditLogsPage from '../pages/admin/audit/AuditLogsPage.jsx'
 import ProfilePage from '../pages/profile/ProfilePage.jsx'
+import HomePage from '../pages/home/HomePage.jsx'
+import BookDetailPage from '../pages/public/BookDetailPage.jsx'
+import SearchPage from '../pages/public/SearchPage.jsx'
 import BooksPage from '../pages/books/BooksPage.jsx'
 import CatalogPage from '../pages/catalog/CatalogPage.jsx'
 import RolesPage from '../pages/admin/roles/RolesPage.jsx'
@@ -32,6 +34,8 @@ export default function AppRoutes() {
     <Routes>
       <Route element={<AppLayout />}>
         <Route index element={<HomePage />} />
+        <Route path="tra-cuu" element={<SearchPage />} />
+        <Route path="sach/:id" element={<BookDetailPage />} />
         <Route path="ca-nhan" element={guard(undefined, <ProfilePage />)} />
         <Route path="sach" element={guard('BOOK_VIEW', <BooksPage />)} />
         <Route path="danh-muc" element={guard('BOOK_MANAGE', <CatalogPage />)} />
