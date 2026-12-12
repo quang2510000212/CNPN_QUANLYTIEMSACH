@@ -61,7 +61,7 @@ Swagger thực tế: `http://localhost:8081/swagger-ui.html` (springdoc sinh t�
 
 | Method | Path | Mô tả |
 |---|---|---|
-| GET | `/api/admin/roles` [ROLE_MANAGE] | `[{ name, description, system }]` — realm role Keycloak (bỏ `default-roles-*`, `offline_access`, `uma_authorization`); `system=true` với ADMIN, LIBRARIAN, READER |
+| GET | `/api/admin/roles` [ROLE_MANAGE hoặc USER_MANAGE] | `[{ name, description, system }]` — realm role Keycloak (bỏ `default-roles-*`, `offline_access`, `uma_authorization`); `system=true` với ADMIN, LIBRARIAN, READER |
 | POST | `/api/admin/roles` [ROLE_MANAGE] | `{ name, description }` (name: `^[A-Z][A-Z0-9_]{2,30}$`) → Role; 409 nếu trùng |
 | PUT | `/api/admin/roles/{name}` [ROLE_MANAGE] | `{ description }` → Role |
 | DELETE | `/api/admin/roles/{name}` [ROLE_MANAGE] | 400 nếu là vai trò hệ thống; xóa cả dòng role_permissions |
