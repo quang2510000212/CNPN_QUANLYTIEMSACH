@@ -2,6 +2,7 @@
 export const MENU_ITEMS = [
   { key: '/', label: 'Trang chủ', icon: 'home' },
   { key: '/sach', label: 'Quản lý sách', icon: 'book', perm: 'BOOK_VIEW' },
+  { key: '/danh-muc', label: 'Danh mục', icon: 'tags', perm: 'BOOK_MANAGE' },
   { key: '/doc-gia', label: 'Độc giả', icon: 'team', perm: 'READER_VIEW' },
   { key: '/ca-nhan', label: 'Cá nhân', icon: 'user', requiresReader: true },
   { key: '/muon-tra', label: 'Mượn trả', icon: 'swap', perm: 'LOAN_CREATE' },

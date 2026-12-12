@@ -5,6 +5,7 @@ import {
   HomeOutlined,
   SettingOutlined,
   SwapOutlined,
+  TagsOutlined,
   TeamOutlined,
   UserOutlined,
 } from '@ant-design/icons'
@@ -23,6 +24,7 @@ const ICONS = {
   book: <BookOutlined />,
   team: <TeamOutlined />,
   swap: <SwapOutlined />,
+  tags: <TagsOutlined />,
   setting: <SettingOutlined />,
   user: <UserOutlined />,
 }
