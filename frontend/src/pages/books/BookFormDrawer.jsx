@@ -1,19 +1,11 @@
-import { useEffect, useState } from 'react'
-import { Button, Drawer, Form, Input, InputNumber, Select, Space, Upload, message } from 'antd'
+import { useState } from 'react'
+import { Button, Col, Drawer, Form, Input, InputNumber, Row, Select, Space, Upload, message } from 'antd'
 import { UploadOutlined } from '@ant-design/icons'
 import { createBook, updateBook, uploadCover } from '../../api/books.js'
 import { getErrorMessage, toFormFieldErrors } from '../../api/errors.js'
 import BookCover from './BookCover.jsx'
-
-export const MAX_COVER_SIZE = 2 * 1024 * 1024
-const COVER_TYPES = ['image/jpeg', 'image/png']
-
-/** Trả về thông báo lỗi nếu file ảnh bìa không hợp lệ (jpg/png, ≤ 2MB), ngược lại null. */
-export function validateCover(file) {
-  if (!COVER_TYPES.includes(file.type)) return 'Ảnh bìa chỉ nhận định dạng JPG hoặc PNG'
-  if (file.size > MAX_COVER_SIZE) return 'Ảnh bìa tối đa 2MB'
-  return null
-}
+import { validateCover } from './coverValidation.js'
+import { useOverlayWidth } from '../../hooks/useResponsive.js'
 
 const toOptions = (list) => (list ?? []).map((i) => ({ value: i.id, label: i.name }))
 
@@ -22,17 +14,20 @@ const toOptions = (list) => (list ?? []).map((i) => ({ value: i.id, label: i.nam
  * options: { categories, authors, publishers } nạp từ API danh mục.
  */
 export default function BookFormDrawer({ open, book, options, onClose, onSaved }) {
+  const overlayWidth = useOverlayWidth(560)
   const [form] = Form.useForm()
   const [saving, setSaving] = useState(false)
   const [coverFile, setCoverFile] = useState(null)
   const isEdit = Boolean(book)
 
-  useEffect(() => {
-    if (!open) return
-    form.resetFields()
-    setCoverFile(null)
-    if (book) {
-      form.setFieldsValue({
+  // Mỗi lần mở Drawer: bỏ file ảnh bìa đã chọn lần trước (đặt lại state ngay trong lúc render, không dùng effect).
+  const [wasOpen, setWasOpen] = useState(open)
+  if (open !== wasOpen) {
+    setWasOpen(open)
+    if (open) setCoverFile(null)
+  }
+  const initialValues = book
+    ? {
         isbn: book.isbn,
         title: book.title,
         authorIds: (book.authors ?? []).map((a) => a.id),
@@ -41,9 +36,8 @@ export default function BookFormDrawer({ open, book, options, onClose, onSaved }
         publishYear: book.publishYear,
         price: book.price,
         description: book.description,
-      })
-    }
-  }, [open, book, form])
+      }
+    : undefined
 
   const beforeUpload = (file) => {
     const problem = validateCover(file)
@@ -103,7 +97,7 @@ export default function BookFormDrawer({ open, book, options, onClose, onSaved }
       title={isEdit ? `Sửa đầu sách: ${book.title}` : 'Thêm đầu sách'}
       open={open}
       onClose={onClose}
-      size={560}
+      size={overlayWidth}
       destroyOnHidden
       extra={
         <Space>
@@ -114,7 +108,7 @@ export default function BookFormDrawer({ open, book, options, onClose, onSaved }
         </Space>
       }
     >
-      <Form form={form} layout="vertical">
+      <Form form={form} layout="vertical" preserve={false} initialValues={initialValues}>
         <Form.Item
           name="isbn"
           label="ISBN"
@@ -159,26 +153,30 @@ export default function BookFormDrawer({ open, book, options, onClose, onSaved }
             placeholder="Chọn nhà xuất bản"
           />
         </Form.Item>
-        <Space size="large" align="start">
-          <Form.Item
-            name="publishYear"
-            label="Năm xuất bản"
-            rules={[{ required: true, message: 'Vui lòng nhập năm xuất bản' }]}
-          >
-            <InputNumber min={1000} max={9999} precision={0} style={{ width: 160 }} />
-          </Form.Item>
-          <Form.Item name="price" label="Giá (VND)">
-            <InputNumber
-              min={0}
-              precision={0}
-              step={1000}
-              style={{ width: 200 }}
-              suffix="₫"
-              formatter={(v) => `${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, '.')}
-              parser={(v) => (v ? Number(`${v}`.replace(/\./g, '')) : v)}
-            />
-          </Form.Item>
-        </Space>
+        <Row gutter={16}>
+          <Col xs={24} sm={10}>
+            <Form.Item
+              name="publishYear"
+              label="Năm xuất bản"
+              rules={[{ required: true, message: 'Vui lòng nhập năm xuất bản' }]}
+            >
+              <InputNumber min={1000} max={9999} precision={0} style={{ width: '100%' }} />
+            </Form.Item>
+          </Col>
+          <Col xs={24} sm={14}>
+            <Form.Item name="price" label="Giá (VND)">
+              <InputNumber
+                min={0}
+                precision={0}
+                step={1000}
+                style={{ width: '100%' }}
+                suffix="₫"
+                formatter={(v) => `${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, '.')}
+                parser={(v) => (v ? Number(`${v}`.replace(/\./g, '')) : v)}
+              />
+            </Form.Item>
+          </Col>
+        </Row>
         <Form.Item name="description" label="Mô tả">
           <Input.TextArea rows={4} />
         </Form.Item>

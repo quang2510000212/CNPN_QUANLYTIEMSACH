@@ -3,7 +3,8 @@ import userEvent from '@testing-library/user-event'
 import dayjs from 'dayjs'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import * as api from '../../api/reports.js'
-import ExportReportsTab, { validatePeriod } from './ExportReportsTab.jsx'
+import ExportReportsTab from './ExportReportsTab.jsx'
+import { validatePeriod } from './period.js'
 
 vi.mock('../../api/reports.js')
 

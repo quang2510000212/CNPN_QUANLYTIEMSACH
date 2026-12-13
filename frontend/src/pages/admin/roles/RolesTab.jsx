@@ -1,38 +1,23 @@
-import { useCallback, useEffect, useState } from 'react'
-import { Alert, Button, Form, Input, Modal, Popconfirm, Space, Table, Tag, message } from 'antd'
+import { useState } from 'react'
+import { Button, Form, Input, Modal, Popconfirm, Space, Table, Tag, message } from 'antd'
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons'
 import { createRole, deleteRole, fetchRoles, updateRole } from '../../../api/roles.js'
 import { getErrorMessage, toFormFieldErrors } from '../../../api/errors.js'
+import { useAsync } from '../../../hooks/useAsync.js'
+import { ErrorAlert } from '../../../components/PageState.jsx'
+import { useOverlayWidth } from '../../../hooks/useResponsive.js'
 
 export const ROLE_NAME_PATTERN = /^[A-Z][A-Z0-9_]{2,30}$/
 
 export default function RolesTab() {
-  const [roles, setRoles] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
+  const overlayWidth = useOverlayWidth(520)
+  const { data: roles, loading, error, reload: load } = useAsync(fetchRoles, [], {
+    initialData: [],
+    errorMessage: 'Không tải được danh sách vai trò',
+  })
   const [editing, setEditing] = useState(null) // null = đóng, {} = thêm mới, role = sửa
   const [saving, setSaving] = useState(false)
   const [form] = Form.useForm()
-
-  const load = useCallback(async () => {
-    try {
-      setRoles(await fetchRoles())
-    } catch (e) {
-      setError(getErrorMessage(e, 'Không tải được danh sách vai trò'))
-    } finally {
-      setLoading(false)
-    }
-  }, [])
-
-  useEffect(() => {
-    load()
-  }, [load])
-
-  const reload = () => {
-    setLoading(true)
-    setError(null)
-    load()
-  }
 
   const isEdit = Boolean(editing?.name)
 
@@ -120,17 +105,7 @@ export default function RolesTab() {
   return (
     <>
       {error && (
-        <Alert
-          type="error"
-          showIcon
-          message={error}
-          style={{ marginBottom: 16 }}
-          action={
-            <Button size="small" onClick={reload}>
-              Thử lại
-            </Button>
-          }
-        />
+        <ErrorAlert message={error} onRetry={load} />
       )}
       <div style={{ marginBottom: 16 }}>
         <Button type="primary" icon={<PlusOutlined />} onClick={() => openModal(null)}>
@@ -138,6 +113,7 @@ export default function RolesTab() {
         </Button>
       </div>
       <Table
+        scroll={{ x: 'max-content' }}
         rowKey="name"
         columns={columns}
         dataSource={roles}
@@ -146,6 +122,7 @@ export default function RolesTab() {
         locale={{ emptyText: 'Chưa có vai trò nào' }}
       />
       <Modal
+        width={overlayWidth}
         title={isEdit ? `Sửa vai trò ${editing.name}` : 'Thêm vai trò'}
         open={editing !== null}
         onCancel={() => setEditing(null)}

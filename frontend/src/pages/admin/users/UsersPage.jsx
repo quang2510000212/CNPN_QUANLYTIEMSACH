@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useState } from 'react'
 import {
-  Alert,
   Button,
   Form,
   Input,
@@ -28,53 +27,42 @@ import {
   updateUser,
 } from '../../../api/users.js'
 import { getErrorMessage, toFormFieldErrors } from '../../../api/errors.js'
+import { useAsync } from '../../../hooks/useAsync.js'
+import { ErrorAlert } from '../../../components/PageState.jsx'
+import { useOverlayWidth } from '../../../hooks/useResponsive.js'
 
 const PAGE_SIZE = 10
 const fullName = (u) => [u.lastName, u.firstName].filter(Boolean).join(' ')
 
 export default function UsersPage() {
+  const overlayWidth = useOverlayWidth(520)
   const { user: me } = useAuth()
-  const [roleOptions, setRoleOptions] = useState([])
   const [filters, setFilters] = useState({ search: '', role: undefined, enabled: undefined })
   const [paging, setPaging] = useState({ page: 0, size: PAGE_SIZE })
-  const [data, setData] = useState({ content: [], totalElements: 0 })
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
   const [dialog, setDialog] = useState(null) // { type: 'create' | 'edit' | 'roles', user? }
   const [saving, setSaving] = useState(false)
   const [form] = Form.useForm()
 
-  useEffect(() => {
-    fetchRoles()
-      .then((roles) => setRoleOptions(roles.map((r) => ({ value: r.name, label: r.name }))))
-      .catch(() => {})
-  }, [])
+  const { data: roleOptions } = useAsync(
+    () => fetchRoles().then((roles) => roles.map((r) => ({ value: r.name, label: r.name }))).catch(() => []),
+    [],
+    { initialData: [] },
+  )
 
-  const load = useCallback(async () => {
-    try {
-      setData(
-        await fetchUsers({
-          search: filters.search || undefined,
-          role: filters.role,
-          enabled: filters.enabled,
-          page: paging.page,
-          size: paging.size,
-        }),
-      )
-      setError(null)
-    } catch (e) {
-      setError(getErrorMessage(e, 'Không tải được danh sách người dùng'))
-    } finally {
-      setLoading(false)
-    }
-  }, [filters, paging])
-
-  useEffect(() => {
-    load()
-  }, [load])
+  const { data, loading, error, reload: load } = useAsync(
+    () =>
+      fetchUsers({
+        search: filters.search || undefined,
+        role: filters.role,
+        enabled: filters.enabled,
+        page: paging.page,
+        size: paging.size,
+      }),
+    [filters, paging],
+    { initialData: { content: [], totalElements: 0 }, errorMessage: 'Không tải được danh sách người dùng' },
+  )
 
   const changeFilter = (patch) => {
-    setLoading(true)
     setFilters((f) => ({ ...f, ...patch }))
     setPaging((p) => ({ ...p, page: 0 }))
   }
@@ -212,13 +200,13 @@ export default function UsersPage() {
         <Input.Search
           allowClear
           placeholder="Tìm theo tên đăng nhập, email, họ tên"
-          style={{ width: 320 }}
+          style={{ width: 320, maxWidth: '100%' }}
           onSearch={(value) => changeFilter({ search: value.trim() })}
         />
         <Select
           allowClear
           placeholder="Lọc theo vai trò"
-          style={{ width: 180 }}
+          style={{ width: 180, maxWidth: '100%' }}
           options={roleOptions}
           value={filters.role}
           onChange={(role) => changeFilter({ role })}
@@ -227,7 +215,7 @@ export default function UsersPage() {
         <Select
           allowClear
           placeholder="Lọc theo trạng thái"
-          style={{ width: 180 }}
+          style={{ width: 180, maxWidth: '100%' }}
           options={[
             { value: true, label: 'Đang hoạt động' },
             { value: false, label: 'Đã khóa' },
@@ -241,23 +229,7 @@ export default function UsersPage() {
         </Button>
       </Space>
       {error && (
-        <Alert
-          type="error"
-          showIcon
-          message={error}
-          style={{ marginBottom: 16 }}
-          action={
-            <Button
-              size="small"
-              onClick={() => {
-                setLoading(true)
-                load()
-              }}
-            >
-              Thử lại
-            </Button>
-          }
-        />
+        <ErrorAlert message={error} onRetry={load} />
       )}
       <Table
         rowKey="id"
@@ -273,12 +245,10 @@ export default function UsersPage() {
           showSizeChanger: true,
           showTotal: (total) => `Tổng ${total} người dùng`,
         }}
-        onChange={(p) => {
-          setLoading(true)
-          setPaging({ page: p.current - 1, size: p.pageSize })
-        }}
+        onChange={(p) => setPaging({ page: p.current - 1, size: p.pageSize })}
       />
       <Modal
+        width={overlayWidth}
         title={dialog ? titles[dialog.type] : ''}
         open={dialog !== null}
         onCancel={() => setDialog(null)}

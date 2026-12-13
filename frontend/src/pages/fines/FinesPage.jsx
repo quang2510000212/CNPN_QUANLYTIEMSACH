@@ -1,13 +1,16 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Alert, Button, Popconfirm, Select, Space, Table, Typography, message } from 'antd'
 import { fetchFineReceipt, fetchFines, payFine } from '../../api/fines.js'
 import { fetchReaders } from '../../api/readers.js'
 import { getErrorMessage } from '../../api/errors.js'
+import { useAsync } from '../../hooks/useAsync.js'
 import { saveFile } from '../../utils/download.js'
 import { formatDate, formatMoney } from '../../utils/format.js'
-import { FINE_REASONS, FINE_STATUS } from '../../utils/labels.jsx'
+import { FINE_REASONS } from '../../utils/labels.js'
+import { FineStatusTag } from '../../components/StatusTags.jsx'
 
 const PAGE_SIZE = 10
+const EMPTY_PAGE = { content: [], totalElements: 0 }
 const STATUS_OPTIONS = [
   { value: 'UNPAID', label: 'Chưa đóng' },
   { value: 'PAID', label: 'Đã đóng' },
@@ -19,27 +22,14 @@ export default function FinesPage() {
   const [readerOptions, setReaderOptions] = useState([])
   const [readerSearching, setReaderSearching] = useState(false)
   const [paging, setPaging] = useState({ page: 0, size: PAGE_SIZE })
-  const [data, setData] = useState({ content: [], totalElements: 0 })
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
   const [busyId, setBusyId] = useState(null)
   const searchTimer = useRef(null)
 
-  const load = useCallback(async () => {
-    setLoading(true)
-    try {
-      setData(await fetchFines({ status, readerId, page: paging.page, size: paging.size }))
-      setError(null)
-    } catch (e) {
-      setError(getErrorMessage(e, 'Không tải được danh sách khoản phạt'))
-    } finally {
-      setLoading(false)
-    }
-  }, [status, readerId, paging])
-
-  useEffect(() => {
-    load()
-  }, [load])
+  const { data, loading, error, reload: load, setData } = useAsync(
+    () => fetchFines({ status, readerId, page: paging.page, size: paging.size }),
+    [status, readerId, paging],
+    { initialData: EMPTY_PAGE, errorMessage: 'Không tải được danh sách khoản phạt' },
+  )
 
   useEffect(() => () => clearTimeout(searchTimer.current), [])
 
@@ -93,7 +83,7 @@ export default function FinesPage() {
     { title: 'Sách', dataIndex: 'bookTitle' },
     { title: 'Lý do', dataIndex: 'reason', render: (r) => FINE_REASONS[r] ?? r },
     { title: 'Số tiền', dataIndex: 'amount', align: 'right', render: formatMoney },
-    { title: 'Trạng thái', dataIndex: 'status', render: (s) => FINE_STATUS[s] ?? s },
+    { title: 'Trạng thái', dataIndex: 'status', render: (s) => <FineStatusTag status={s} /> },
     { title: 'Ngày phát sinh', dataIndex: 'createdAt', render: formatDate },
     { title: 'Ngày thu', dataIndex: 'paidAt', render: formatDate },
     {
@@ -126,7 +116,7 @@ export default function FinesPage() {
         <Select
           allowClear
           placeholder="Trạng thái"
-          style={{ width: 160 }}
+          style={{ width: 160, maxWidth: '100%' }}
           options={STATUS_OPTIONS}
           value={status}
           onChange={(v) => {
@@ -138,7 +128,7 @@ export default function FinesPage() {
           allowClear
           showSearch={{ filterOption: false, onSearch: searchReaders }}
           placeholder="Tìm độc giả (tên, mã thẻ, email)"
-          style={{ width: 300 }}
+          style={{ width: 300, maxWidth: '100%' }}
           loading={readerSearching}
           options={readerOptions}
           value={readerId}
@@ -163,6 +153,7 @@ export default function FinesPage() {
         />
       )}
       <Table
+        scroll={{ x: 'max-content' }}
         rowKey="id"
         loading={loading}
         columns={columns}

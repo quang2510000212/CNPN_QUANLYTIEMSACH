@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useState } from 'react'
-import { Alert, Button, Form, InputNumber, Spin, message } from 'antd'
+import { useState } from 'react'
+import { Button, Form, InputNumber, Spin, message } from 'antd'
 import { fetchLoanRules, updateLoanRules } from '../../../api/loanRules.js'
 import { getErrorMessage, toFormFieldErrors } from '../../../api/errors.js'
+import { useAsync } from '../../../hooks/useAsync.js'
+import { ErrorAlert } from '../../../components/PageState.jsx'
 
 const intRule = (label, min = 0) => [
   { required: true, message: `Vui lòng nhập ${label}` },
@@ -10,25 +12,10 @@ const intRule = (label, min = 0) => [
 
 export default function LoanRulesTab() {
   const [form] = Form.useForm()
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
+  const { data: rules, loading, error, reload: load } = useAsync(fetchLoanRules, [], {
+    errorMessage: 'Không tải được quy định mượn',
+  })
   const [saving, setSaving] = useState(false)
-
-  const load = useCallback(async () => {
-    setLoading(true)
-    try {
-      form.setFieldsValue(await fetchLoanRules())
-      setError(null)
-    } catch (e) {
-      setError(getErrorMessage(e, 'Không tải được quy định mượn'))
-    } finally {
-      setLoading(false)
-    }
-  }, [form])
-
-  useEffect(() => {
-    load()
-  }, [load])
 
   const save = async (values) => {
     setSaving(true)
@@ -47,21 +34,12 @@ export default function LoanRulesTab() {
   if (loading) return <Spin style={{ display: 'block', margin: 48 }} />
   if (error) {
     return (
-      <Alert
-        type="error"
-        showIcon
-        message={error}
-        action={
-          <Button size="small" onClick={load}>
-            Thử lại
-          </Button>
-        }
-      />
+      <ErrorAlert message={error} onRetry={load} />
     )
   }
 
   return (
-    <Form form={form} layout="vertical" style={{ maxWidth: 480 }} onFinish={save}>
+    <Form form={form} layout="vertical" style={{ maxWidth: 480 }} initialValues={rules} onFinish={save}>
       <Form.Item name="loanDays" label="Số ngày mượn" rules={intRule('số ngày mượn', 1)}>
         <InputNumber min={1} precision={0} style={{ width: '100%' }} addonAfter="ngày" />
       </Form.Item>

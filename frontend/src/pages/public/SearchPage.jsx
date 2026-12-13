@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useState } from 'react'
-import { Alert, Button, Checkbox, Empty, Input, InputNumber, Pagination, Select, Space, Spin, Typography } from 'antd'
+import { Checkbox, Input, InputNumber, Pagination, Select, Space, Spin, Typography } from 'antd'
 import { useSearchParams } from 'react-router-dom'
 import { fetchBooks } from '../../api/books.js'
 import { fetchCatalog } from '../../api/catalog.js'
-import { getErrorMessage } from '../../api/errors.js'
+import { useAsync } from '../../hooks/useAsync.js'
 import BookGrid from './BookGrid.jsx'
+import PageState from '../../components/PageState.jsx'
 
 export const SEARCH_PAGE_SIZE = 12
 const toOptions = (list) => (list ?? []).map((i) => ({ value: i.id, label: i.name }))
@@ -16,11 +16,6 @@ const toInt = (v) => {
 /** Trang tra cứu công khai; bộ lọc và trang hiện tại nằm trên URL query. */
 export default function SearchPage() {
   const [params, setParams] = useSearchParams()
-  const [categories, setCategories] = useState([])
-  const [authors, setAuthors] = useState([])
-  const [data, setData] = useState({ content: [], totalElements: 0 })
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
 
   const keyword = params.get('keyword') ?? ''
   const categoryId = toInt(params.get('categoryId'))
@@ -30,37 +25,24 @@ export default function SearchPage() {
   const available = params.get('available') === 'true'
   const page = Math.max(toInt(params.get('page')) ?? 1, 1) // trên URL đếm từ 1
 
-  useEffect(() => {
-    fetchCatalog('categories').then(setCategories).catch(() => {})
-    fetchCatalog('authors').then(setAuthors).catch(() => {})
-  }, [])
-
-  const load = useCallback(async () => {
-    try {
-      setData(
-        await fetchBooks({
-          keyword: keyword || undefined,
-          categoryId,
-          authorId,
-          yearFrom,
-          yearTo,
-          available: available ? true : undefined,
-          page: page - 1,
-          size: SEARCH_PAGE_SIZE,
-          sort: 'title,asc',
-        }),
-      )
-      setError(null)
-    } catch (e) {
-      setError(getErrorMessage(e, 'Không tải được danh sách sách'))
-    } finally {
-      setLoading(false)
-    }
-  }, [keyword, categoryId, authorId, yearFrom, yearTo, available, page])
-
-  useEffect(() => {
-    load()
-  }, [load])
+  const { data: categories } = useAsync(() => fetchCatalog('categories').catch(() => []), [], { initialData: [] })
+  const { data: authors } = useAsync(() => fetchCatalog('authors').catch(() => []), [], { initialData: [] })
+  const { data, loading, error, reload: load } = useAsync(
+    () =>
+      fetchBooks({
+        keyword: keyword || undefined,
+        categoryId,
+        authorId,
+        yearFrom,
+        yearTo,
+        available: available ? true : undefined,
+        page: page - 1,
+        size: SEARCH_PAGE_SIZE,
+        sort: 'title,asc',
+      }),
+    [keyword, categoryId, authorId, yearFrom, yearTo, available, page],
+    { initialData: { content: [], totalElements: 0 }, errorMessage: 'Không tải được danh sách sách' },
+  )
 
   /** Cập nhật tham số URL; đổi bộ lọc thì về trang 1. */
   const update = (patch, { keepPage = false } = {}) => {
@@ -70,7 +52,6 @@ export default function SearchPage() {
       else next.set(k, String(v))
     })
     if (!keepPage) next.delete('page')
-    setLoading(true)
     setParams(next)
   }
 
@@ -83,14 +64,14 @@ export default function SearchPage() {
           allowClear
           defaultValue={keyword}
           placeholder="Tìm theo tên sách, tác giả, ISBN"
-          style={{ width: 320 }}
+          style={{ width: 320, maxWidth: '100%' }}
           onSearch={(value) => update({ keyword: value.trim() })}
         />
         <Select
           allowClear
           showSearch={{ optionFilterProp: 'label' }}
           placeholder="Thể loại"
-          style={{ width: 170 }}
+          style={{ width: 170, maxWidth: '100%' }}
           options={toOptions(categories)}
           value={categoryId}
           onChange={(v) => update({ categoryId: v })}
@@ -100,7 +81,7 @@ export default function SearchPage() {
           allowClear
           showSearch={{ optionFilterProp: 'label' }}
           placeholder="Tác giả"
-          style={{ width: 170 }}
+          style={{ width: 170, maxWidth: '100%' }}
           options={toOptions(authors)}
           value={authorId}
           onChange={(v) => update({ authorId: v })}
@@ -111,7 +92,7 @@ export default function SearchPage() {
           min={1000}
           max={9999}
           precision={0}
-          style={{ width: 110 }}
+          style={{ width: 110, maxWidth: '100%' }}
           value={yearFrom}
           onChange={(v) => update({ yearFrom: v })}
           aria-label="Từ năm"
@@ -121,7 +102,7 @@ export default function SearchPage() {
           min={1000}
           max={9999}
           precision={0}
-          style={{ width: 110 }}
+          style={{ width: 110, maxWidth: '100%' }}
           value={yearTo}
           onChange={(v) => update({ yearTo: v })}
           aria-label="Đến năm"
@@ -130,32 +111,18 @@ export default function SearchPage() {
           Chỉ còn sách
         </Checkbox>
       </Space>
-      {error && (
-        <Alert
-          type="error"
-          showIcon
-          message={error}
-          style={{ marginBottom: 16 }}
-          action={
-            <Button
-              size="small"
-              onClick={() => {
-                setLoading(true)
-                load()
-              }}
-            >
-              Thử lại
-            </Button>
-          }
-        />
-      )}
-      <Spin spinning={loading}>
-        {data.content.length > 0 ? (
+      <PageState
+        loading={loading && data.content.length === 0}
+        error={error}
+        empty={data.content.length === 0}
+        emptyText="Không tìm thấy sách phù hợp"
+        onRetry={load}
+        variant="spin"
+      >
+        <Spin spinning={loading}>
           <BookGrid books={data.content} />
-        ) : (
-          !loading && !error && <Empty description="Không tìm thấy sách phù hợp" />
-        )}
-      </Spin>
+        </Spin>
+      </PageState>
       {data.totalElements > 0 && (
         <Pagination
           style={{ marginTop: 24, textAlign: 'center' }}

@@ -11,3 +11,9 @@ export function formatMoney(value) {
 export function formatDate(value) {
   return value ? dayjs(value).format('DD/MM/YYYY') : ''
 }
+
+/** "2026-01" -> "01/2026" */
+export const formatMonth = (month) => {
+  const m = /^(\d{4})-(\d{2})/.exec(month ?? '')
+  return m ? `${m[2]}/${m[1]}` : (month ?? '')
+}

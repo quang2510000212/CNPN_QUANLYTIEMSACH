@@ -89,6 +89,7 @@ export default function LoanCreatePage() {
           }
         />
         <Table
+          scroll={{ x: 'max-content' }}
           rowKey="id"
           pagination={false}
           dataSource={result.items}
@@ -168,6 +169,7 @@ export default function LoanCreatePage() {
             onPressEnter={addBarcode}
           />
           <Table
+            scroll={{ x: 'max-content' }}
             rowKey={(code) => code}
             size="small"
             pagination={false}

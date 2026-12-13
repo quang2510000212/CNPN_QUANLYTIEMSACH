@@ -1,39 +1,32 @@
-import { useCallback, useEffect, useState } from 'react'
-import { Alert, Button, Drawer, Form, Input, Modal, Popconfirm, Select, Space, Table, Tag, message } from 'antd'
+import { useState } from 'react'
+import { Button, Drawer, Form, Input, Modal, Popconfirm, Select, Space, Table, Tag, message } from 'antd'
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons'
 import { createCopy, deleteCopy, fetchCopies, updateCopy } from '../../api/books.js'
 import { getErrorMessage, toFormFieldErrors } from '../../api/errors.js'
+import { useAsync } from '../../hooks/useAsync.js'
 import Can from '../../auth/Can.jsx'
 import { COPY_STATUS, EDITABLE_STATUSES } from './copyStatus.js'
+import { ErrorAlert } from '../../components/PageState.jsx'
+import { useOverlayWidth } from '../../hooks/useResponsive.js'
 
 /** Drawer quản lý bản sao của một đầu sách. onChanged: gọi khi thêm/sửa/xóa để làm mới số lượng. */
 export default function CopiesDrawer({ book, onClose, onChanged }) {
+  const overlayWidth = useOverlayWidth(640)
   const bookId = book?.id
-  const [copies, setCopies] = useState([])
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState(null)
+  const {
+    data: loaded,
+    loading,
+    error,
+    reload: load,
+  } = useAsync(() => fetchCopies(bookId), [bookId], {
+    initialData: [],
+    errorMessage: 'Không tải được danh sách bản sao',
+    enabled: bookId != null,
+  })
+  const copies = loading ? [] : loaded
   const [editing, setEditing] = useState(null) // null = đóng, {} = thêm mới, copy = sửa
   const [saving, setSaving] = useState(false)
   const [form] = Form.useForm()
-
-  const load = useCallback(async () => {
-    if (bookId == null) return
-    try {
-      setCopies(await fetchCopies(bookId))
-      setError(null)
-    } catch (e) {
-      setError(getErrorMessage(e, 'Không tải được danh sách bản sao'))
-    } finally {
-      setLoading(false)
-    }
-  }, [bookId])
-
-  useEffect(() => {
-    if (bookId == null) return
-    setLoading(true)
-    setCopies([])
-    load()
-  }, [bookId, load])
 
   const isEdit = Boolean(editing?.id)
   const borrowed = editing?.status === 'BORROWED'
@@ -135,27 +128,11 @@ export default function CopiesDrawer({ book, onClose, onChanged }) {
       title={book ? `Bản sao: ${book.title}` : ''}
       open={Boolean(book)}
       onClose={onClose}
-      size={640}
+      size={overlayWidth}
       destroyOnHidden
     >
       {error && (
-        <Alert
-          type="error"
-          showIcon
-          message={error}
-          style={{ marginBottom: 16 }}
-          action={
-            <Button
-              size="small"
-              onClick={() => {
-                setLoading(true)
-                load()
-              }}
-            >
-              Thử lại
-            </Button>
-          }
-        />
+        <ErrorAlert message={error} onRetry={load} />
       )}
       <Can perm="BOOK_MANAGE">
         <div style={{ marginBottom: 16 }}>
@@ -165,6 +142,7 @@ export default function CopiesDrawer({ book, onClose, onChanged }) {
         </div>
       </Can>
       <Table
+        scroll={{ x: 'max-content' }}
         rowKey="id"
         columns={columns}
         dataSource={copies}
@@ -173,6 +151,7 @@ export default function CopiesDrawer({ book, onClose, onChanged }) {
         locale={{ emptyText: 'Đầu sách chưa có bản sao nào' }}
       />
       <Modal
+        width={overlayWidth === '100%' ? '100%' : 520}
         title={isEdit ? `Sửa bản sao ${editing.barcode}` : 'Thêm bản sao'}
         open={editing !== null}
         onCancel={() => setEditing(null)}

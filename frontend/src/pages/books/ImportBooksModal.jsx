@@ -3,15 +3,8 @@ import { Alert, Button, Checkbox, Modal, Result, Space, Table, Upload, message }
 import { DownloadOutlined, InboxOutlined } from '@ant-design/icons'
 import { downloadImportTemplate, importBooks } from '../../api/books.js'
 import { getBlobErrorMessage, saveFile } from '../../utils/download.js'
-
-export const MAX_IMPORT_SIZE = 5 * 1024 * 1024
-
-/** Trả về thông báo lỗi nếu file không hợp lệ, ngược lại null. */
-export function validateImportFile(file) {
-  if (!/\.xlsx$/i.test(file.name ?? '')) return 'Chỉ nhận file .xlsx'
-  if (file.size > MAX_IMPORT_SIZE) return 'File vượt quá 5MB'
-  return null
-}
+import { validateImportFile } from './importValidation.js'
+import { useOverlayWidth } from '../../hooks/useResponsive.js'
 
 const ERROR_COLUMNS = [
   { title: 'Dòng', dataIndex: 'row', width: 90 },
@@ -20,6 +13,7 @@ const ERROR_COLUMNS = [
 
 /** Modal import sách từ Excel (KAN-126). */
 export default function ImportBooksModal({ open, onClose, onImported }) {
+  const overlayWidth = useOverlayWidth(640)
   const [file, setFile] = useState(null)
   const [skipErrors, setSkipErrors] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -79,6 +73,7 @@ export default function ImportBooksModal({ open, onClose, onImported }) {
   const noneImported = result && !result.skipErrors && result.errors.length > 0
   const errorTable = result?.errors.length > 0 && (
     <Table
+      scroll={{ x: 'max-content' }}
       size="small"
       rowKey={(r, i) => `${r.row}-${i}`}
       columns={ERROR_COLUMNS}
@@ -92,7 +87,7 @@ export default function ImportBooksModal({ open, onClose, onImported }) {
       title="Import sách từ Excel"
       open={open}
       onCancel={close}
-      width={640}
+      width={overlayWidth}
       destroyOnHidden
       footer={
         result ? (

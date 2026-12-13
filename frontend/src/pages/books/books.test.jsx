@@ -5,7 +5,7 @@ import { AuthContext, defaultAuthValue } from '../../auth/AuthContext.js'
 import * as api from '../../api/books.js'
 import * as catalog from '../../api/catalog.js'
 import BooksPage from './BooksPage.jsx'
-import { validateCover } from './BookFormDrawer.jsx'
+import { validateCover } from './coverValidation.js'
 
 vi.mock('../../api/books.js', async (importOriginal) => {
   const actual = await importOriginal()

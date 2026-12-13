@@ -4,7 +4,7 @@ import { cloneElement } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import * as dash from '../../api/dashboard.js'
 import ReportsPage from './ReportsPage.jsx'
-import { formatMonth } from './DashboardTab.jsx'
+import { formatMonth } from '../../utils/format.js'
 
 vi.mock('../../api/dashboard.js')
 // jsdom không có layout: cho ResponsiveContainer kích thước cố định.

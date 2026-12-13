@@ -1,7 +1,7 @@
 # Triển khai production/VPS: PostgreSQL + Keycloak + Backend + Frontend (+ Mailpit tùy chọn).
 # Chuẩn bị: cp infra/.env.prod.example infra/.env   (xem docs/trien-khai.md), rồi:
 #   docker compose -f infra/docker-compose.prod.yml --env-file infra/.env up -d --build
-# Lưu ý: service "frontend" build từ frontend/Dockerfile (do nhóm FE cung cấp); phải có file này trước khi build.
+# Lưu ý: service "frontend" build từ frontend/Dockerfile (Vite build -> nginx cổng 80); các biến VITE_* nhúng lúc build qua build-arg.
 # Reverse proxy HTTPS (Caddy/Nginx) đặt phía trước và trỏ về các cổng 3000 (web), 8081 (API), 8080 (Keycloak).
 services:
   postgres:
@@ -80,13 +80,13 @@ services:
       start_period: 60s
 
   frontend:
-    # PHỤ THUỘC: frontend/Dockerfile do nhóm FE tạo (build Vite rồi phục vụ bằng nginx, lắng nghe cổng 80)
+    # frontend/Dockerfile: build Vite rồi phục vụ bằng nginx cổng 80. Build-arg trùng tên ARG trong Dockerfile.
     build:
       context: ../frontend
       dockerfile: Dockerfile
       args:
         VITE_API_URL: ${API_PUBLIC_URL:?Phai dat API_PUBLIC_URL, vi du https://api.example.com}
-        VITE_KEYCLOAK_URL: ${KEYCLOAK_PUBLIC_URL}
+        VITE_KEYCLOAK_URL: ${KEYCLOAK_PUBLIC_URL:?Phai dat KEYCLOAK_PUBLIC_URL, vi du https://auth.example.com}
         VITE_KEYCLOAK_REALM: thu-vien
         VITE_KEYCLOAK_CLIENT_ID: thuvien-frontend
     restart: unless-stopped

@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
-import { Alert, Button, Form, Input, Modal, Popconfirm, Space, Table, message } from 'antd'
+import { useState } from 'react'
+import { Button, Form, Input, Modal, Popconfirm, Space, Table, message } from 'antd'
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons'
 import {
   createCatalogItem,
@@ -8,38 +8,23 @@ import {
   updateCatalogItem,
 } from '../../api/catalog.js'
 import { getErrorMessage, toFormFieldErrors } from '../../api/errors.js'
+import { useAsync } from '../../hooks/useAsync.js'
+import { ErrorAlert } from '../../components/PageState.jsx'
+import { useOverlayWidth } from '../../hooks/useResponsive.js'
 
 /**
  * Bảng CRUD dùng chung cho thể loại / tác giả / nhà xuất bản.
  * resource: 'categories' | 'authors' | 'publishers'; label: tên hiển thị thường ("thể loại").
  */
 export default function CatalogTable({ resource, label }) {
-  const [items, setItems] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
+  const overlayWidth = useOverlayWidth(520)
+  const { data: items, loading, error, reload: load } = useAsync(() => fetchCatalog(resource), [resource], {
+    initialData: [],
+    errorMessage: `Không tải được danh sách ${label}`,
+  })
   const [editing, setEditing] = useState(null) // null = đóng, {} = thêm mới, item = sửa
   const [saving, setSaving] = useState(false)
   const [form] = Form.useForm()
-
-  const load = useCallback(async () => {
-    try {
-      setItems(await fetchCatalog(resource))
-      setError(null)
-    } catch (e) {
-      setError(getErrorMessage(e, `Không tải được danh sách ${label}`))
-    } finally {
-      setLoading(false)
-    }
-  }, [resource, label])
-
-  useEffect(() => {
-    load()
-  }, [load])
-
-  const reload = () => {
-    setLoading(true)
-    load()
-  }
 
   const isEdit = Boolean(editing?.id)
 
@@ -122,17 +107,7 @@ export default function CatalogTable({ resource, label }) {
   return (
     <>
       {error && (
-        <Alert
-          type="error"
-          showIcon
-          message={error}
-          style={{ marginBottom: 16 }}
-          action={
-            <Button size="small" onClick={reload}>
-              Thử lại
-            </Button>
-          }
-        />
+        <ErrorAlert message={error} onRetry={load} />
       )}
       <div style={{ marginBottom: 16 }}>
         <Button type="primary" icon={<PlusOutlined />} onClick={() => openModal(null)}>
@@ -140,6 +115,7 @@ export default function CatalogTable({ resource, label }) {
         </Button>
       </div>
       <Table
+        scroll={{ x: 'max-content' }}
         rowKey="id"
         columns={columns}
         dataSource={items}
@@ -148,6 +124,7 @@ export default function CatalogTable({ resource, label }) {
         pagination={{ pageSize: 10, hideOnSinglePage: true }}
       />
       <Modal
+        width={overlayWidth}
         title={isEdit ? `Sửa ${label}` : `Thêm ${label}`}
         open={editing !== null}
         onCancel={() => setEditing(null)}
