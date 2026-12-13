@@ -31,3 +31,39 @@ describe('download', () => {
     expect(await getBlobErrorMessage({}, 'fb')).toBe('fb')
   })
 })
+
+describe('download bổ sung', () => {
+  it('filenameFromDisposition xử lý filename* hỏng và dạng không có dấu nháy', () => {
+    expect(filenameFromDisposition("attachment; filename*=UTF-8''%E0%A4%A; filename=ok.pdf")).toBe('ok.pdf')
+    expect(filenameFromDisposition('attachment; filename=plain.xlsx')).toBe('plain.xlsx')
+    expect(filenameFromDisposition('attachment')).toBeNull()
+  })
+
+  it('saveFile đọc header kiểu Headers và thu hồi URL sau 10 giây', () => {
+    vi.useFakeTimers()
+    URL.createObjectURL = vi.fn(() => 'blob:y')
+    URL.revokeObjectURL = vi.fn()
+    const spy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    const headers = new Headers({ 'content-disposition': 'attachment; filename="h.pdf"' })
+    expect(saveFile({ data: new Blob(['a']), headers })).toBe('h.pdf')
+    expect(URL.revokeObjectURL).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(10000)
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:y')
+    expect(document.querySelector('a[download]')).toBeNull()
+    spy.mockRestore()
+    vi.useRealTimers()
+  })
+
+  it('saveFile dùng tên mặc định khi không truyền fallback', () => {
+    URL.createObjectURL = vi.fn(() => 'blob:z')
+    URL.revokeObjectURL = vi.fn()
+    const spy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    expect(saveFile(new Blob(['a']))).toBe('tai-xuong')
+    spy.mockRestore()
+  })
+
+  it('getBlobErrorMessage dùng fallback mặc định khi blob JSON không có message', async () => {
+    const blob = new Blob([JSON.stringify({})], { type: 'application/json' })
+    expect(await getBlobErrorMessage({ response: { data: blob } })).toBe('Đã xảy ra lỗi, vui lòng thử lại')
+  })
+})
