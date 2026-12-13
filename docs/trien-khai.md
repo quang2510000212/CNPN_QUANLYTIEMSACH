@@ -70,7 +70,7 @@ Yêu cầu: VPS Linux 2 vCPU / 4 GB RAM trở lên, Docker + Docker Compose, 3 t
 5. Cấu hình reverse proxy: `WEB_PUBLIC_URL` về `localhost:3000`, `API_PUBLIC_URL` về `localhost:8081`, `KEYCLOAK_PUBLIC_URL` về `localhost:8080`, có header `X-Forwarded-*`. Chỉ mở cổng 80/443 ra ngoài.
 6. Kiểm tra: `curl https://<api>/actuator/health` trả `UP`, đăng nhập thử trên web.
 
-Lưu ý: `frontend/Dockerfile` do nhóm FE cung cấp (build Vite, phục vụ bằng nginx cổng 80, nhận build arg `VITE_*`); compose production không build được nếu thiếu file này. Cập nhật: `git pull && docker compose ... up -d --build`. Sao lưu: volume `pgdata` (`docker compose exec postgres pg_dump -U thuvien thuvien > backup.sql`) và `uploads`.
+Lưu ý: `frontend/Dockerfile` build Vite rồi phục vụ bằng nginx cổng 80 (`frontend/nginx.conf`, SPA fallback), nhận build arg `VITE_*` (nhúng lúc build). Triển khai Vercel: dùng `frontend/vercel.json`, đặt các biến `VITE_*` trong Project Settings. Cập nhật: `git pull && docker compose ... up -d --build`. Sao lưu: volume `pgdata` (`docker compose exec postgres pg_dump -U thuvien thuvien > backup.sql`) và `uploads`.
 
 ## 6. Triển khai lên Render/Railway + Vercel/Netlify
 

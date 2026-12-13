@@ -2,7 +2,7 @@
 
 > Cập nhật sau mỗi wave. Đọc file này + `rule.md` + `CLAUDE.md` là đủ để làm tiếp, KHÔNG cần đọc lại lịch sử chat hay toàn bộ code.
 
-Cập nhật lần cuối: 2026-12-13 09:10 (+07) – tạm dừng theo yêu cầu người dùng, FE Wave 6 dở dang.
+Cập nhật lần cuối: 2026-12-13 (+07) – FE Wave 6 xong.
 
 ## 1. Dự án
 
@@ -41,13 +41,8 @@ Cập nhật lần cuối: 2026-12-13 09:10 (+07) – tạm dừng theo yêu c�
 
 ## 5. Bước tiếp theo
 
-### 5.1 FE Wave 6 – DỞ DANG (agent Sonnet dừng do hết hạn mức 5 giờ)
-- Worktree `/home/claude/wt-fe` (chỉ có trong phiên cloud cũ; phiên mới phải dựng lại từ nhánh nếu đã push) – nhánh `feature/KAN-143-KAN-154-test-responsive-docker-fe`, **CHƯA push, CHƯA review**:
-  - đã commit: `f2c8c11 KAN-149` (hook tải dữ liệu chung, hết cảnh báo lint, ổn định test), `6e1a715 KAN-154` (responsive, trạng thái tải/rỗng/lỗi);
-  - chưa commit: `frontend/package.json`, `package-lock.json`, `vite.config.js` (đang cấu hình coverage cho KAN-143);
-  - chưa làm: KAN-143 (test + coverage ≥ 70% cho auth/api/utils/hooks), KAN-152 (`frontend/Dockerfile`, `nginx.conf`, `vercel.json`, khớp `infra/docker-compose.prod.yml`).
-- Jira In Progress: KAN-143, 149, 152, 154 (+ story KAN-45, 47, 48, 49).
-- Cách tiếp tục: gửi tin nhắn cho agent cũ (SendMessage) nếu còn trong phiên, hoặc giao agent Sonnet mới tiếp từ nhánh trên; review (lint 0 error, vitest chạy 5 lần sạch, build) → merge → push → Done.
+### 5.1 FE Wave 6 – XONG
+KAN-149 (hook `useAsync`, lint 0 warning, sửa lỗi vitest "window is not defined" bằng `src/test/guardLateWork.js`), KAN-154 (responsive: Drawer menu < 992px, overlay 100% < 576px, `PageState`), KAN-143 (283 test, coverage dòng 100% cho api/auth/hooks/utils, `npm run test:coverage`), KAN-152 phần cấu hình (`frontend/Dockerfile`, `nginx.conf`, `vercel.json`) — đã merge. KAN-152 để In Progress vì chưa deploy thật (chưa chạy `docker build` được trong sandbox).
 
 ### 5.2 Còn lại
 | Việc | Ghi chú |
