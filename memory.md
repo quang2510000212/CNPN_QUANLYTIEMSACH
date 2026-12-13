@@ -2,7 +2,7 @@
 
 > Cập nhật sau mỗi wave. Đọc file này + `rule.md` + `CLAUDE.md` là đủ để làm tiếp, KHÔNG cần đọc lại lịch sử chat hay toàn bộ code.
 
-Cập nhật lần cuối: 2026-12-13 (+07) – sau Wave 6 backend + Wave 5 frontend.
+Cập nhật lần cuối: 2026-12-13 09:10 (+07) – tạm dừng theo yêu cầu người dùng, FE Wave 6 dở dang.
 
 ## 1. Dự án
 
@@ -27,7 +27,8 @@ Cập nhật lần cuối: 2026-12-13 (+07) – sau Wave 6 backend + Wave 5 fron
 
 - **Toàn bộ chức năng nghiệp vụ BE + FE đã xong** (Wave 1–5): xác thực Keycloak, RBAC động, audit, quản trị vai trò/quyền/người dùng, danh mục, sách (+ảnh bìa, tìm không dấu), bản sao, độc giả, mượn/trả/đặt trước/gia hạn/phạt (+biên nhận PDF tiếng Việt), quy định mượn, import/export Excel, dashboard (recharts), báo cáo PDF/Excel, thông báo + job nhắc hạn email (Mailpit), gợi ý sách. FE 157 test pass.
 - **Wave 6 BE xong**: rà soát biên dịch toàn bộ (KAN-150, vẫn để In Progress tới khi build thật), integration test Testcontainers (`ThuVienApplicationIT`, failsafe), unit test bổ sung, CI `mvn verify` + JaCoCo summary + job `api-test` chạy Newman (`tests/postman/`, client realm `thuvien-api-test` CHỈ dev/CI), `backend/Dockerfile`, `infra/docker-compose.prod.yml`, `infra/.env.prod.example`, `docs/trien-khai.md`. Migration V1..V6 đã chạy thật trên PostgreSQL 16 tạm (agent BE tự dựng).
-- **Story Done**: KAN-22, 26, 28, 29, 31, 34, 35, 36, 38, 39, 40, 42, 43, 46.
+- **Tài liệu xong**: `docs/analysis/` (khảo sát, actor, quy trình, SRS 41 FR/34 NFR, 28 UC + 12 đặc tả, kiến trúc + OIDC, ma trận quyền) – KAN-57..63, 68, 70 Done; `docs/testing/` (review SRS, test plan, 258 test case, truy vết UC, tổng hợp kết quả) – KAN-64, 80, 88, 91, 94, 99, 106, 112, 115, 124, 133, 139, 140, 157 Done. Trong `docs/analysis/01-khao-sat.md` còn ô `[...]` để nhóm tự điền (tên người phỏng vấn, ngày, chữ ký).
+- **Story Done**: KAN-16, 17, 19, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 46.
 - Tra trạng thái từng sub-task trên Jira (JQL `project = KAN AND status != Done ORDER BY key`) thay vì liệt kê ở đây.
 
 ## 4. Rủi ro / việc treo
@@ -40,13 +41,21 @@ Cập nhật lần cuối: 2026-12-13 (+07) – sau Wave 6 backend + Wave 5 fron
 
 ## 5. Bước tiếp theo
 
-| Việc | Trạng thái |
+### 5.1 FE Wave 6 – DỞ DANG (agent Sonnet dừng do hết hạn mức 5 giờ)
+- Worktree `/home/claude/wt-fe` (chỉ có trong phiên cloud cũ; phiên mới phải dựng lại từ nhánh nếu đã push) – nhánh `feature/KAN-143-KAN-154-test-responsive-docker-fe`, **CHƯA push, CHƯA review**:
+  - đã commit: `f2c8c11 KAN-149` (hook tải dữ liệu chung, hết cảnh báo lint, ổn định test), `6e1a715 KAN-154` (responsive, trạng thái tải/rỗng/lỗi);
+  - chưa commit: `frontend/package.json`, `package-lock.json`, `vite.config.js` (đang cấu hình coverage cho KAN-143);
+  - chưa làm: KAN-143 (test + coverage ≥ 70% cho auth/api/utils/hooks), KAN-152 (`frontend/Dockerfile`, `nginx.conf`, `vercel.json`, khớp `infra/docker-compose.prod.yml`).
+- Jira In Progress: KAN-143, 149, 152, 154 (+ story KAN-45, 47, 48, 49).
+- Cách tiếp tục: gửi tin nhắn cho agent cũ (SendMessage) nếu còn trong phiên, hoặc giao agent Sonnet mới tiếp từ nhánh trên; review (lint 0 error, vitest chạy 5 lần sạch, build) → merge → push → Done.
+
+### 5.2 Còn lại
+| Việc | Ghi chú |
 |---|---|
-| FE Wave 6: KAN-149 sửa lỗi/lint, KAN-154 responsive, KAN-143 test + coverage, KAN-152 Dockerfile + nginx FE | **đang chạy** |
-| Tài liệu BA (agent BE): KAN-57, 58, 59, 60, 61, 62, 63, 68, 70 → `docs/analysis/` | **đang chạy** |
-| Tài liệu QA (agent BE, sau BA): KAN-64 review SRS, 139 test plan, 140 test case; các ticket QA test case theo module KAN-80, 88, 91, 94, 99, 106, 112, 115, 124, 133 → `docs/testing/`; KAN-157 tổng hợp | kế tiếp |
-| KAN-155 cập nhật SRS bản cuối, KAN-158 slide bảo vệ (có thể làm bằng Slides artifact) | sau QA |
-| Kết thúc: merge develop → main, tag v1.0.0 (KAN-161), cập nhật README | cuối |
+| KAN-155 cập nhật SRS/thiết kế bản cuối | sau FE Wave 6 |
+| KAN-158 slide bảo vệ | Slides artifact hoặc Marp markdown |
+| KAN-150 sửa lỗi backend khi build thật | chờ CI/Maven |
+| KAN-161 merge develop → main, tag v1.0.0, cập nhật README | cuối cùng |
 
 **Không làm được từ phiên Claude** (để To Do, báo người dùng): KAN-54 bật Sprint + mời giảng viên, KAN-55 cài GitHub for Jira, KAN-71/72 Figma, KAN-148 manual test thật, KAN-151/153 deploy thật + smoke test (cần tài khoản), KAN-159 video, KAN-160 diễn tập. KAN-152 chỉ làm phần cấu hình build.
 
