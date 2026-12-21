@@ -203,3 +203,4 @@ Sinh từ backlog, đã đối chiếu với Jira (epic KAN-4→14, story KAN-15
 | **KAN-52** | 8 | **US-11.5 Bảo vệ và nộp đồ án** |
 | KAN-160 | 8 | [BA] Diễn tập bảo vệ, chuẩn bị câu hỏi phản biện |
 | KAN-161 | 8 | [DEVOPS] Tạo release v1.0.0 và nộp sản phẩm |
+| KAN-162 | 7 | [DEVOPS] Docker Compose chạy toàn bộ hệ thống bằng 1 lệnh (con của KAN-48) |

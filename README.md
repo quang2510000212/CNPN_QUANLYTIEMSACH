@@ -105,6 +105,23 @@ tools/      Script tạo issue GitHub từ backlog
 
 ## Chạy dự án
 
+### Chạy nhanh bằng 1 lệnh (Docker)
+
+Yêu cầu: Docker Desktop/Engine có Docker Compose ≥ 2.20.
+
+```bash
+docker compose up -d --build
+```
+
+- Frontend: http://localhost:5173
+- API: http://localhost:8081 (Swagger: `/swagger-ui.html`)
+- Keycloak: http://localhost:8080 (`admin / admin`)
+- Mailpit: http://localhost:8025
+
+Lần đầu build lâu vì phải tải Maven/npm dependencies. Xem log: `docker compose logs -f backend`. Dừng: `docker compose down`; dừng và xóa dữ liệu: `docker compose down -v`. Nếu đang chạy `npm run dev` hoặc `mvn spring-boot:run` thì cổng 5173/8081 sẽ trùng, hãy tắt trước.
+
+### Chạy để phát triển
+
 ```bash
 docker compose -f infra/docker-compose.yml up -d  # PostgreSQL :5432, Keycloak :8080 (import realm thu-vien)
 cd backend && mvn spring-boot:run         # API :8081, Swagger /swagger-ui.html, Flyway tự migrate
