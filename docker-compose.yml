@@ -1,0 +1,76 @@
+# Chạy toàn bộ hệ thống (PostgreSQL, Keycloak, Mailpit, Backend, Frontend) bằng 1 lệnh:
+#   docker compose up -d --build
+# Lần đầu build lâu vì phải tải Maven/npm dependencies.
+#
+# Địa chỉ sau khi chạy:
+#   Frontend : http://localhost:5173
+#   API      : http://localhost:8081  (Swagger: /swagger-ui.html)
+#   Keycloak : http://localhost:8080  (admin / admin)
+#   Mailpit  : http://localhost:8025
+#
+# Tài khoản demo trong realm thu-vien (CHỈ dùng dev):
+#   admin1 / Admin@123, thuthu1 / Thuthu@123, docgia1 / Docgia@123
+#
+# Dừng: docker compose down
+# Dừng và XÓA dữ liệu (database, file upload): docker compose down -v
+# Lưu ý: cổng 5173 và 8081 sẽ trùng nếu bạn đang chạy npm run dev / mvn spring-boot:run.
+name: thuvien
+
+include:
+  - infra/docker-compose.yml   # postgres, keycloak, mailpit
+
+services:
+  backend:
+    build: ./backend
+    container_name: thuvien-backend
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      DB_URL: jdbc:postgresql://postgres:5432/thuvien
+      DB_USERNAME: thuvien
+      DB_PASSWORD: thuvien
+      MAIL_HOST: mailpit
+      MAIL_PORT: "1025"
+      # Token do trình duyệt lấy có iss = localhost:8080. Trong container "localhost" là chính nó,
+      # nên backend lấy JWKS qua keycloak:8080 và chỉ dùng issuer-uri để kiểm tra claim iss
+      # (Spring Boot ưu tiên jwk-set-uri nếu có, không gọi discovery qua issuer-uri).
+      KEYCLOAK_ISSUER: http://localhost:8080/realms/thu-vien
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/thu-vien/protocol/openid-connect/certs
+      KEYCLOAK_URL: http://keycloak:8080
+      KEYCLOAK_ADMIN_CLIENT_SECRET: dev-only-change-me
+      CORS_ORIGINS: http://localhost:5173
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+      mailpit:
+        condition: service_started
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8081' || exit 1"]
+      interval: 10s
+      retries: 30
+      start_period: 60s
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://localhost:8081
+        VITE_KEYCLOAK_URL: http://localhost:8080
+        VITE_KEYCLOAK_REALM: thu-vien
+        VITE_KEYCLOAK_CLIENT_ID: thuvien-frontend
+    container_name: thuvien-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      backend:
+        condition: service_started
+    restart: unless-stopped
+
+volumes:
+  uploads:

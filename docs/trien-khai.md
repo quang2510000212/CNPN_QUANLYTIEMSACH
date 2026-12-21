@@ -23,6 +23,12 @@ Cổng dùng: 5432 (PostgreSQL), 8080 (Keycloak), 8081 (API), 5173 (frontend dev
 5. Chạy kiểm thử: `cd backend && mvn verify` (unit test + integration test dùng Testcontainers, cần Docker; báo cáo coverage ở `backend/target/site/jacoco/index.html`).
 6. Chạy API test: `npx newman run tests/postman/thu-vien.postman_collection.json -e tests/postman/thu-vien.local.postman_environment.json` (cần bước 2 và 3).
 
+## 2a. Môi trường demo local chạy bằng 1 lệnh
+
+Yêu cầu Docker Compose ≥ 2.20. Tại thư mục gốc repo: `docker compose up -d --build` (file `docker-compose.yml` dùng `include` để nạp `infra/docker-compose.yml` và thêm service `backend`, `frontend`). Mở `http://localhost:5173`; API `http://localhost:8081`, Keycloak `http://localhost:8080`, Mailpit `http://localhost:8025`. Dừng: `docker compose down` (thêm `-v` để xóa dữ liệu). Log: `docker compose logs -f backend`.
+
+Về issuer/JWKS: trình duyệt đăng nhập qua `http://localhost:8080` nên token có `iss` là `http://localhost:8080/realms/thu-vien` (Keycloak đặt `KC_HOSTNAME` cố định). Trong container, `localhost` là chính container nên backend lấy khóa công khai (JWKS) qua `http://keycloak:8080` (biến `SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI`), còn `KEYCLOAK_ISSUER` chỉ dùng để kiểm tra claim `iss`. Cấu hình này chỉ dành cho demo local, không dùng cho production.
+
 ## 3. Biến môi trường
 
 ### Backend (`backend/src/main/resources/application.yml`)
