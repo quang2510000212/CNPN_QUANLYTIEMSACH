@@ -51,6 +51,23 @@ Website quản lý thư viện với nghiệp vụ trọng tâm là **phân quy�
 - Tài liệu phân tích – thiết kế (khảo sát, SRS, use case, kiến trúc, ma trận quyền): [docs/analysis/README.md](docs/analysis/README.md)
 - Tài liệu kiểm thử (test plan, test case theo module, kết quả kiểm thử): [docs/testing/README.md](docs/testing/README.md)
 
+## Tài liệu
+
+| Thư mục / tệp | Nội dung |
+|---|---|
+| [docs/analysis](docs/analysis/README.md) | Khảo sát, actor, quy trình, SRS (v1.0), use case, kiến trúc, ma trận quyền |
+| [docs/testing](docs/testing/README.md) | Test plan, 258 test case, truy vết, kết quả kiểm thử |
+| [docs/slides](docs/slides/noi-dung-slide.md) | Nội dung slide bảo vệ và câu hỏi phản biện dự kiến |
+| [docs/trien-khai.md](docs/trien-khai.md) | Cài đặt, biến môi trường, Docker, triển khai |
+| [docs/api-contract.md](docs/api-contract.md) | Hợp đồng API giữa frontend và backend |
+
+## Trạng thái (2026-12-21)
+
+- **Chức năng**: toàn bộ nghiệp vụ backend và frontend đã hoàn thành (xác thực, RBAC động, sách, độc giả, mượn trả, phạt, đặt trước, gia hạn, báo cáo, thông báo, gợi ý sách).
+- **Frontend**: 283 test Vitest đạt (26 tệp); coverage dòng 100% cho `auth`, `api`, `utils`, `hooks`.
+- **Backend**: đã viết 57 lớp test (395 `@Test`) và integration test Testcontainers, nhưng **chưa được build và chạy thật**; chờ lần chạy đầu của GitHub Actions.
+- **Chưa làm**: triển khai trực tuyến, kiểm thử thủ công 258 test case, video demo.
+
 ## Kế hoạch 8 tuần
 
 | Tuần | Nội dung | Epic |
@@ -80,7 +97,7 @@ Website quản lý thư viện với nghiệp vụ trọng tâm là **phân quy�
 backend/    Spring Boot 3 (Java 21, Maven) – REST API, Spring Security Resource Server, Flyway
 frontend/   ReactJS (Vite, Ant Design, React Router, Axios, keycloak-js)
 infra/      docker-compose.yml: PostgreSQL 16 + Keycloak 26 (import realm thu-vien)
-docs/       Phân tích chọn đề tài, hướng dẫn GitHub + Jira, docs/analysis (SRS, use case, kiến trúc, ma trận quyền), docs/testing (kế hoạch và test case)
+docs/       Phân tích chọn đề tài, hướng dẫn GitHub + Jira, docs/analysis, docs/testing, docs/slides, trien-khai.md
 jira/       Backlog dự phòng (đã có trên Jira, không import lại)
 tools/      Script tạo issue GitHub từ backlog
 .claude/    Skill quy trình làm việc cho Claude (kan-jira-github-workflow)
@@ -96,4 +113,4 @@ cd frontend && npm install && npm run dev # ReactJS :5173
 
 Tài khoản dev trong realm `thu-vien` (chỉ dùng ở máy local): `admin1 / Admin@123` (ADMIN), `thuthu1 / Thuthu@123` (LIBRARIAN), `docgia1 / Docgia@123` (READER). Keycloak admin console: http://localhost:8080 (`admin / admin`).
 
-Link demo: _(cập nhật tuần 7)_
+Link demo: _(chưa triển khai trực tuyến)_

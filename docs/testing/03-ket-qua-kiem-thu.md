@@ -2,7 +2,7 @@
 
 Ticket **KAN-157**, user story US-10.1, US-10.2, US-10.4. Tài liệu ghi **số liệu thực tế đã đo** và đánh dấu rõ phần **chưa thực hiện**. Không có kết quả nào trong tài liệu này được suy đoán.
 
-Ngày lập: 2026-12-13. Nhánh: `feature/KAN-139-KAN-157-tai-lieu-kiem-thu` (từ `develop`, commit `a42e34d`).
+Ngày lập: 2026-12-13; cập nhật bản cuối 2026-12-21 (KAN-155, nhánh `feature/KAN-155-KAN-158-tai-lieu-cuoi-slide`, từ `develop` sau FE Wave 6). Số liệu frontend ở mục 1 và 3 là số đo lại ngày 2026-12-21.
 
 ## 1. Tóm tắt trạng thái
 
@@ -11,9 +11,9 @@ Ngày lập: 2026-12-13. Nhánh: `feature/KAN-139-KAN-157-tai-lieu-kiem-thu` (t�
 | Test tự động backend (JUnit 5, Mockito, MockMvc) | **Đã viết, chưa chạy ở môi trường soạn tài liệu**; chờ kết quả CI | 57 lớp, 395 phương thức `@Test` (thêm 1 `@ParameterizedTest`) |
 | Integration test backend (Testcontainers) | **Chưa chạy** (môi trường không có Docker daemon) | 1 lớp `ThuVienApplicationIT`, 7 phương thức |
 | Coverage backend (JaCoCo) | **Chưa đo**; sẽ lấy từ CI (`GITHUB_STEP_SUMMARY` và artifact `jacoco-report`) | — |
-| Test tự động frontend (Vitest) | **Đã chạy: đạt** | 18 file, 157 test, 157 pass, 0 fail |
-| Lint frontend (oxlint) | Đã chạy: exit 0 (có cảnh báo, không có lỗi) | 30 dòng cảnh báo |
-| Coverage frontend | **Chưa đo**: `package.json` chưa có script `test:coverage` và chưa cài `@vitest/coverage-v8` | — |
+| Test tự động frontend (Vitest) | **Đã chạy: đạt** (2026-12-21) | 26 file, 283 test, 283 pass, 0 fail |
+| Lint frontend (oxlint) | Đã chạy (2026-12-21): exit 0, không có cảnh báo hay lỗi in ra | 0 cảnh báo |
+| Coverage frontend | **Đã đo** (`npm run test:coverage`, 2026-12-21) | All files: Statements 99,74%; Branches 96,35%; Functions 97,8%; Lines 100% |
 | API test Newman | **Chưa chạy cục bộ**; chạy ở CI job `api-test` | 24 request trong 7 nhóm |
 | Test case thủ công (file 10 đến 19) | **Chưa thực hiện** | 258 test case |
 | Kiểm hiệu năng tra cứu (NFR-09) | **Chưa thực hiện** | — |
@@ -42,7 +42,7 @@ Phân loại: 56 lớp unit test (service dùng Mockito, controller dùng MockMv
 
 ### 2.1 Trạng thái chạy backend
 
-**Chưa chạy được ở môi trường soạn tài liệu** (không có Docker daemon nên không chạy được `ThuVienApplicationIT`; chưa chạy `mvn verify`). Số test pass/fail của backend vì vậy **chưa có**. Cách lấy số liệu thật:
+**Chưa chạy được ở môi trường soạn tài liệu** (không có Docker daemon nên không chạy được `ThuVienApplicationIT`; chưa chạy `mvn verify`). Tính đến 2026-12-21, **workflow GitHub Actions chưa chạy lần nào**, nên số test pass/fail và coverage của backend **chưa có**. Cách lấy số liệu thật:
 
 1. Mở GitHub Actions, workflow `CI`, job `Backend (Spring Boot)`; bước `Build, unit test, integration test, coverage` chạy `mvn -B verify`.
 2. Số test: mục `Tests run: N, Failures: F, Errors: E, Skipped: S` cuối log; báo cáo ở `backend/target/surefire-reports` và `failsafe-reports`.
@@ -56,52 +56,30 @@ Bảng cập nhật khi có kết quả CI (để trống đến khi có số li
 
 ## 3. Test tự động frontend
 
-### 3.1 Số lượng (đếm từ mã nguồn)
+### 3.1 Kết quả chạy thật (bản cuối, 2026-12-21)
 
-| Tệp test | Số test |
-|---|---:|
-| `src/App.test.jsx` | 3 |
-| `src/api/client.test.js` | 5 |
-| `src/auth/auth.test.jsx` | 10 |
-| `src/layout/notifications.test.jsx` | 5 |
-| `src/pages/admin/audit/audit.test.jsx` | 7 |
-| `src/pages/admin/roles/roles.test.jsx` | 10 |
-| `src/pages/admin/users/users.test.jsx` | 8 |
-| `src/pages/books/books.test.jsx` | 20 |
-| `src/pages/catalog/catalog.test.jsx` | 8 |
-| `src/pages/fines/fines.test.jsx` | 8 |
-| `src/pages/loans/loans.test.jsx` | 15 |
-| `src/pages/profile/profile.test.jsx` | 17 |
-| `src/pages/public/public.test.jsx` | 16 |
-| `src/pages/readers/readers.test.jsx` | 10 |
-| `src/pages/reports/export.test.jsx` | 6 |
-| `src/pages/reports/reports.test.jsx` | 4 |
-| `src/utils/download.test.js` | 3 |
-| `src/utils/format.test.js` | 2 |
-| **Tổng** | **157** (18 tệp) |
+Lệnh: `cd frontend && npm ci && npx vitest --run` (Vitest 5.1.2) trên nhánh `feature/KAN-155-KAN-158-tai-lieu-cuoi-slide`.
 
-### 3.2 Kết quả chạy thật
+| Chỉ số | Kết quả |
+|---|---|
+| Test Files | **26 passed (26)** |
+| Tests | **283 passed (283)** |
+| Thời gian | 83,66 giây |
+| Lint (`npx oxlint`) | exit 0, không có cảnh báo in ra |
 
-Lệnh: `cd frontend && npm ci && npx vitest --run` (Vitest 5.1.2, Node 22) trên nhánh này, ngày 2026-12-13.
+So với bản 2026-12-13 (18 file, 157 test), FE Wave 6 thêm 8 tệp và 126 test (hook `useAsync`, `PageState`, responsive, bổ sung cho `api`, `auth`, `hooks`, `utils`). Lỗi không ổn định `window is not defined` ghi nhận ở lần chạy ngày 2026-12-13 đã được xử lý bằng `src/test/guardLateWork.js` (KAN-149); lần chạy này không có lỗi chưa bắt.
 
-| Lần chạy | Kết quả | Thời gian | Ghi chú |
-|---|---|---|---|
-| Lần 1 | Test Files **18 passed (18)**; Tests **157 passed (157)**; có **1 lỗi chưa được bắt** (`ReferenceError: window is not defined`, phát sinh từ `src/pages/catalog/catalog.test.jsx`, vị trí `react-dom-client.development.js` qua bộ lập lịch của React) | 150,58 giây | Máy đang chạy đồng thời tiến trình khác nên tải CPU cao. Vitest báo "Errors 1 error": mã thoát khác 0 theo mặc định của Vitest khi có lỗi chưa bắt (chưa ghi lại mã thoát lần này) |
-| Lần 2 | Test Files **18 passed (18)**; Tests **157 passed (157)**; **không có lỗi**; mã thoát `0` | 143,24 giây | Cùng mã nguồn, cùng lệnh |
+### 3.2 Coverage frontend
 
-Nhận xét: 157/157 test đạt ở cả hai lần. Lỗi `window is not defined` ở lần 1 là lỗi **không ổn định** (không tái hiện ở lần 2), có dấu hiệu là một tác vụ bất đồng bộ của React chạy sau khi môi trường jsdom của tệp `catalog.test.jsx` đã bị hủy. Rủi ro: nếu xảy ra trên CI, job `Frontend` sẽ đỏ dù mọi test đạt. Đề xuất cho Frontend: kiểm tra dọn dẹp (`cleanup`, hủy bộ đếm thời gian, `await` thao tác bất đồng bộ cuối test) trong `catalog.test.jsx`. Ghi nhận thành lỗi theo mẫu ở mục 5 nếu tái hiện trên CI.
-
-Lint: `npx oxlint` thoát với mã `0`, có 30 dòng cảnh báo (chủ yếu `react(set-state-in-effect)` và `react(only-export-components)`), không có lỗi.
-
-Chưa thực hiện: `npm run build` (Vite build), đo coverage (xem 3.3).
-
-### 3.3 Coverage frontend
-
-`frontend/package.json` hiện chỉ có các script `dev`, `build`, `lint`, `preview`, `test`; **không có `test:coverage`** và chưa cài `@vitest/coverage-v8`. Vì vậy **không có số liệu coverage frontend**. Đề xuất (ngoài phạm vi ticket này, giao Frontend): thêm devDependency `@vitest/coverage-v8` và script `"test:coverage": "vitest --run --coverage"`, rồi đưa số liệu vào bảng dưới đây.
+Lệnh: `cd frontend && npm run test:coverage` (Vitest + `@vitest/coverage-v8`), chạy ngày 2026-12-21, cùng 283 test đạt.
 
 | Ngày | Statements | Branches | Functions | Lines |
 |---|---:|---:|---:|---:|
-| (chưa đo) | | | | |
+| 2026-12-21 (dòng "All files") | 99,74% | 96,35% | 97,8% | 100% |
+
+Phạm vi đo (`frontend/vite.config.js`): chỉ `src/auth`, `src/api`, `src/utils`, `src/hooks`; **không** gồm các trang và component giao diện. Con số "All files" vì vậy chỉ phản ánh lớp logic dùng chung, không phải toàn bộ frontend.
+
+Chưa thực hiện: `npm run build` (Vite build) trong phiên soạn tài liệu này; job CI `Frontend (ReactJS)` sẽ chạy.
 
 ## 4. Kết quả test thủ công
 
@@ -197,7 +175,6 @@ Critical - sai tiền phạt
 |---|---|---|
 | Chạy `mvn verify` (unit và integration backend), số liệu pass/fail | Môi trường soạn tài liệu không có Docker daemon; chưa có kết quả CI trong tài liệu | Cập nhật bảng ở mục 2.1 từ CI khi job `backend` chạy |
 | Coverage backend (JaCoCo) | Phụ thuộc kết quả `mvn verify` | Lấy từ CI |
-| Coverage frontend | Chưa có script và thư viện coverage | Đề xuất ở mục 3.3 |
 | `npm run build` frontend | Chưa chạy trong phạm vi ticket | CI job `Frontend (ReactJS)` chạy |
 | Newman (24 request) | Cần backend, Keycloak, PostgreSQL chạy thật | CI job `api-test` |
 | 258 test case thủ công | Chưa tổ chức vòng chạy | Tuần 6, xem [01-test-plan.md](01-test-plan.md) mục 7 |
