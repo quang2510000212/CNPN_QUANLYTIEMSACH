@@ -1,5 +1,12 @@
 # 04. Đặc tả yêu cầu phần mềm (SRS)
 
+## Lịch sử phiên bản
+
+| Phiên bản | Ngày | Nội dung | Ticket |
+|---|---|---|---|
+| 0.1 | 2026-12-13 | Bản nháp đầu: 41 FR, 34 NFR theo hệ thống đã cài đặt | KAN-60, KAN-61 |
+| 1.0 | 2026-12-21 | **Bản cuối**: cập nhật giao diện responsive (menu Drawer, `PageState`, hook `useAsync`), đóng gói frontend (Dockerfile, nginx, `vercel.json`), CI Newman, integration test Testcontainers, số liệu kiểm thử thực tế | KAN-155 |
+
 Theo cấu trúc IEEE 830. Tickets KAN-60 (yêu cầu chức năng) và KAN-61 (yêu cầu phi chức năng), user story US-01.3.
 Mã yêu cầu: **FR-xx** (chức năng), **NFR-xx** (phi chức năng). Cột "US" là mã user story trong `jira/backlog-jira-import.csv`; cột "Quyền" là mã quyền trong bảng `permissions` (xem [08-ma-tran-quyen.md](08-ma-tran-quyen.md)).
 
@@ -167,7 +174,7 @@ Quy ước: quyền ghi `công khai` là không cần đăng nhập; `đăng nh�
 | Mã | Yêu cầu | Cách đáp ứng |
 |---|---|---|
 | NFR-13 | Giao diện tiếng Việt, thông báo lỗi tiếng Việt, rõ nguyên nhân (ví dụ "Đã gia hạn tối đa 1 lần") | Thông điệp lỗi trong service và `GlobalExceptionHandler` |
-| NFR-14 | Giao diện responsive, hiển thị tốt ở 375 px và 1440 px; có trạng thái đang tải, rỗng, lỗi | Ant Design, ticket US-11.2 |
+| NFR-14 | Giao diện responsive, hiển thị tốt ở 375 px và 1440 px; có trạng thái đang tải, rỗng, lỗi | Ant Design; dưới 992 px menu thu thành Drawer, dưới 576 px lớp phủ rộng 100%; component `PageState` thống nhất trạng thái đang tải, rỗng, lỗi; hook `useAsync` tải dữ liệu; ticket US-11.2 |
 | NFR-15 | Menu và nút chỉ hiện khi người dùng có quyền; người không đủ quyền gặp trang 403 thân thiện | `RequirePermission` |
 | NFR-16 | Thao tác quầy nhanh: nhập hoặc quét mã vạch liên tiếp ở màn hình mượn và trả | Màn hình `/muon-tra/muon`, `/muon-tra/tra` |
 | NFR-17 | Tài liệu API tự sinh, truy cập được ở `/swagger-ui.html` | springdoc |
@@ -178,7 +185,7 @@ Quy ước: quyền ghi `công khai` là không cần đăng nhập; `đăng nh�
 |---|---|
 | NFR-18 | Chạy trên trình duyệt hiện đại (Chrome, Edge, Firefox, Safari bản mới) |
 | NFR-19 | File Excel đúng chuẩn .xlsx mở được bằng Microsoft Excel và LibreOffice; PDF dùng phông Unicode hiển thị đúng tiếng Việt |
-| NFR-20 | Máy chủ chạy được trên Linux có Docker; yêu cầu JDK 21, Node.js 20+ khi phát triển |
+| NFR-20 | Máy chủ chạy được trên Linux có Docker (backend và frontend đều có Dockerfile); yêu cầu JDK 21, Node.js 20+ khi phát triển |
 
 ### 4.5 Độ tin cậy và toàn vẹn dữ liệu
 
@@ -195,7 +202,7 @@ Quy ước: quyền ghi `công khai` là không cần đăng nhập; `đăng nh�
 | NFR-24 | Mã chia module rõ ràng theo lớp web, service, repository, entity | Xem [07-kien-truc.md](07-kien-truc.md) |
 | NFR-25 | Unit test backend (JUnit 5, Mockito) với độ phủ JaCoCo tối thiểu 70% cho lớp service (mục tiêu của US-10.2) | `mvn verify`, báo cáo `target/site/jacoco` |
 | NFR-26 | Integration test Spring Boot với Testcontainers (PostgreSQL) cho luồng chính; test truy cập trái phép bằng MockMvc `jwt()` | US-03.5, US-10.3 |
-| NFR-27 | Unit test frontend bằng Vitest và React Testing Library; kiểm tra tĩnh bằng oxlint | `npm test`, `npm run lint` |
+| NFR-27 | Unit test frontend bằng Vitest và React Testing Library; kiểm tra tĩnh bằng oxlint | `npm test`, `npm run lint`, `npm run test:coverage` (283 test, xem [kết quả kiểm thử](../testing/03-ket-qua-kiem-thu.md)) |
 | NFR-28 | API test tự động bằng Postman/Newman chạy trong CI | `tests/postman` |
 | NFR-29 | Tích hợp liên tục (GitHub Actions): mỗi lần đẩy mã chạy build và test backend, API test Newman, build và test frontend | `.github/workflows/ci.yml` |
 | NFR-30 | Mỗi commit gắn mã ticket Jira `KAN-xx`; nhánh `feature/KAN-xx-...` hợp nhất vào `develop` bằng `--no-ff` | Quy trình `CLAUDE.md` |

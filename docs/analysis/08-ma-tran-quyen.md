@@ -53,6 +53,8 @@ Các endpoint **công khai** (không cần quyền): `GET /api/books`, `/api/boo
 
 ## 3. Trang frontend và quyền
 
+Mỗi route có quyền được bọc bởi `RequirePermission` (`frontend/src/routes/AppRoutes.jsx`); thiếu quyền chuyển sang `/403`, đường dẫn không tồn tại vào `*` (trang 404). Menu bên trái ẩn mục không đủ quyền; dưới 992 px menu hiển thị dạng Drawer.
+
 | Route | Quyền yêu cầu |
 |---|---|
 | `/`, `/tra-cuu`, `/sach/:id` | Công khai |

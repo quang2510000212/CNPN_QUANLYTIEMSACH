@@ -134,6 +134,10 @@ flowchart LR
 
 Chạy: `docker compose -f infra/docker-compose.yml up -d`, rồi `mvn spring-boot:run` (backend) và `npm run dev` (frontend).
 
+### 3.1a Đóng gói container frontend
+
+`frontend/Dockerfile` build hai giai đoạn: giai đoạn 1 (`node:20-alpine`) chạy `npm ci` và `npm run build`, các biến `VITE_API_URL`, `VITE_KEYCLOAK_URL`, `VITE_KEYCLOAK_REALM`, `VITE_KEYCLOAK_CLIENT_ID` được nhúng vào bundle lúc build qua `build-arg`; giai đoạn 2 chép thư mục build vào nginx. `frontend/nginx.conf` bật gzip, cache dài hạn cho `/assets/`, không cache `index.html` và `silent-check-sso.html`. Phương án Vercel dùng `frontend/vercel.json`. Backend có `backend/Dockerfile`. Chưa chạy `docker build` thật trong môi trường soạn tài liệu.
+
 ### 3.2 Môi trường production (`infra/docker-compose.prod.yml`)
 
 ```mermaid
@@ -159,7 +163,7 @@ flowchart TB
     BEC --> MPC
 ```
 
-Chỉ mở cổng 80/443 ra ngoài. Cấu hình bằng `infra/.env` (mật khẩu DB, mật khẩu admin Keycloak, `KEYCLOAK_ADMIN_CLIENT_SECRET`, `KEYCLOAK_PUBLIC_URL`, `API_PUBLIC_URL`, `WEB_PUBLIC_URL`, SMTP). Health check backend: `/actuator/health`. Phương án thay thế: Render/Railway cho backend, Keycloak, PostgreSQL và Vercel/Netlify cho frontend (xem `docs/trien-khai.md` mục 6).
+Container `frontend` là nginx phục vụ bản build Vite (SPA), không chứa mã phía máy chủ. Chỉ mở cổng 80/443 ra ngoài. Cấu hình bằng `infra/.env` (mật khẩu DB, mật khẩu admin Keycloak, `KEYCLOAK_ADMIN_CLIENT_SECRET`, `KEYCLOAK_PUBLIC_URL`, `API_PUBLIC_URL`, `WEB_PUBLIC_URL`, SMTP). Health check backend: `/actuator/health`. Phương án thay thế: Render/Railway cho backend, Keycloak, PostgreSQL và Vercel/Netlify cho frontend (xem `docs/trien-khai.md` mục 6).
 
 ## 4. Luồng đăng nhập OIDC Authorization Code + PKCE
 
