@@ -118,7 +118,7 @@ docker compose up -d --build
 - Keycloak: http://localhost:8080 (`admin / admin`)
 - Mailpit: http://localhost:8025
 
-Lần đầu build lâu vì phải tải Maven/npm dependencies. Xem log: `docker compose logs -f backend`. Dừng: `docker compose down`; dừng và xóa dữ liệu: `docker compose down -v`. Nếu đang chạy `npm run dev` hoặc `mvn spring-boot:run` thì cổng 5173/8081 sẽ trùng, hãy tắt trước.
+Lần đầu build lâu vì phải tải Maven/npm dependencies. Xem log: `docker compose logs -f backend`. Dừng: `docker compose down`; dừng và xóa dữ liệu: `docker compose down -v`. Nếu đang chạy `npm run dev` hoặc `mvn spring-boot:run` thì cổng 5173/8081 sẽ trùng, hãy tắt trước. Nếu trước đó đã chạy `docker compose -f infra/docker-compose.yml up` thì chạy `docker compose -f infra/docker-compose.yml down` trước để tránh trùng tên container (dữ liệu của hai cách chạy nằm ở hai volume riêng).
 
 ### Chạy để phát triển
 

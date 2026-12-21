@@ -15,6 +15,8 @@ Monorepo: `backend/` Spring Boot 3 (Java 21, Maven) · `frontend/` ReactJS (Vite
 Chạy local:
 
 ```bash
+docker compose up -d --build                         # cả hệ thống bằng 1 lệnh (FE :5173, API :8081, Keycloak :8080, Mailpit :8025)
+# hoặc chạy để phát triển:
 docker compose -f infra/docker-compose.yml up -d    # PostgreSQL :5432, Keycloak :8080
 cd backend && mvn spring-boot:run                    # API :8081, /swagger-ui.html
 cd frontend && npm install && npm run dev            # http://localhost:5173
