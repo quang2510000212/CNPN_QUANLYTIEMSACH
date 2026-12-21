@@ -2,7 +2,7 @@
 
 > Cập nhật sau mỗi wave. Đọc file này + `rule.md` + `CLAUDE.md` là đủ để làm tiếp, KHÔNG cần đọc lại lịch sử chat hay toàn bộ code.
 
-Cập nhật lần cuối: 2026-12-13 (+07) – FE Wave 6 xong.
+Cập nhật lần cuối: 2026-12-21 (+07) – tài liệu cuối, slide xong; main = v1.0.0-rc.1 (tag chưa push được).
 
 ## 1. Dự án
 
@@ -44,13 +44,17 @@ Cập nhật lần cuối: 2026-12-13 (+07) – FE Wave 6 xong.
 ### 5.1 FE Wave 6 – XONG
 KAN-149 (hook `useAsync`, lint 0 warning, sửa lỗi vitest "window is not defined" bằng `src/test/guardLateWork.js`), KAN-154 (responsive: Drawer menu < 992px, overlay 100% < 576px, `PageState`), KAN-143 (283 test, coverage dòng 100% cho api/auth/hooks/utils, `npm run test:coverage`), KAN-152 phần cấu hình (`frontend/Dockerfile`, `nginx.conf`, `vercel.json`) — đã merge. KAN-152 để In Progress vì chưa deploy thật (chưa chạy `docker build` được trong sandbox).
 
-### 5.2 Còn lại
+### 5.2 Đã xong ngày 2026-12-21
+- KAN-155 (SRS v1.0, kiến trúc, ma trận quyền, kết quả kiểm thử thật) và KAN-158 (`docs/slides/noi-dung-slide.md` + 10 câu phản biện; bộ slide 18 trang là artifact Slides https://claude.ai/artifact/KWQE7EtLXvRYFneLKcgUhk, xuất PPTX/PDF qua Share › Export) → Done. Story KAN-50 → Done.
+- KAN-161 In Progress: đã merge `develop` → `main` (`649a5b2`, đã push). Tag `v1.0.0-rc.1` tạo ở local nhưng proxy chặn push tag (403) → người dùng tạo tag/release trên GitHub UI (Releases › Draft a new release, tag `v1.0.0-rc.1`, target `main`). `v1.0.0` chính thức sau khi CI backend pass.
+- KAN-51 (slide + video) và KAN-52 (bảo vệ, nộp) để In Progress.
+
+### 5.3 Còn lại
 | Việc | Ghi chú |
 |---|---|
-| KAN-155 cập nhật SRS/thiết kế bản cuối | sau FE Wave 6 |
-| KAN-158 slide bảo vệ | Slides artifact hoặc Marp markdown |
-| KAN-150 sửa lỗi backend khi build thật | chờ CI/Maven |
-| KAN-161 merge develop → main, tag v1.0.0, cập nhật README | cuối cùng |
+| KAN-150 sửa lỗi backend khi build thật | chờ bật GitHub Actions / cho phép `repo.maven.apache.org` |
+| KAN-161 tag `v1.0.0` + release | sau khi CI pass |
+| Điền `[Tên SV]`, `[Tên GV]` | slide bìa/cuối, `docs/analysis/01-khao-sat.md` |
 
 **Không làm được từ phiên Claude** (để To Do, báo người dùng): KAN-54 bật Sprint + mời giảng viên, KAN-55 cài GitHub for Jira, KAN-71/72 Figma, KAN-148 manual test thật, KAN-151/153 deploy thật + smoke test (cần tài khoản), KAN-159 video, KAN-160 diễn tập. KAN-152 chỉ làm phần cấu hình build.
 
