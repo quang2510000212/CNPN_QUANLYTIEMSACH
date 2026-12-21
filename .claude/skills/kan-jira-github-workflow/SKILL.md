@@ -20,6 +20,8 @@ Lọc ticket theo mảng: `project = KAN AND labels = role-backend` / `role-fron
 
 ## Vai trò
 
+Đọc `memory.md` (trạng thái + kế hoạch wave) và `rule.md` (phân công model) trước. Cập nhật `memory.md` sau mỗi wave.
+
 - **Điều phối (phiên chính, model mặc định):** chọn ticket, chuyển trạng thái Jira, tạo nhánh/worktree, giao việc, review, merge, commit, push. Chỉ điều phối mới merge vào `develop` và push.
 - **Subagent BE (model `sonnet`):** chỉ sửa trong `backend/` (và `infra/` nếu ticket `[DEVOPS]` được giao), trong worktree của mình.
 - **Subagent FE (model `sonnet`):** chỉ sửa trong `frontend/`, trong worktree của mình.
@@ -27,6 +29,7 @@ Lọc ticket theo mảng: `project = KAN AND labels = role-backend` / `role-fron
 
 ## Quy tắc bắt buộc
 
+0. **Tra đúng mã ticket** trong `docs/jira-ticket-map.md` (hoặc JQL `project = KAN AND summary ~ "..."`) trước khi chuyển trạng thái hay commit. Không tự suy ra số từ thứ tự.
 1. **Trước khi bắt đầu ticket:** chuyển ticket (sub-task, và story cha nếu đang To Do) sang **In Progress** bằng `transitionJiraIssue` với `targetStatus: {"name": "In Progress"}`.
 2. **Mỗi ticket một nhánh:** `feature/KAN-xx-mo-ta-ngan` tạo từ `develop`. Các ticket nối tiếp nhau giao cho cùng một subagent có thể làm trên một nhánh (`feature/KAN-74-KAN-79-...`), nhưng **mỗi commit chỉ thuộc một ticket** và bắt đầu bằng đúng mã đó. Subagent làm trong worktree riêng: `git worktree add ../wt-<fe|be> -b feature/KAN-xx-... develop`.
 3. **Commit phải bắt đầu bằng mã ticket:** `KAN-xx <mô tả ngắn, tiếng Việt không dấu hoặc có dấu>`. Nhiều ticket thì ghi đủ: `KAN-75 KAN-78 ...`. Không commit không có mã KAN.

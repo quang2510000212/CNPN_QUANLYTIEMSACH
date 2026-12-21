@@ -1,4 +1,4 @@
-# CNPN_QUANLYTIEMSACH – Website hỗ trợ hệ thống phân quyền vai trò trong thư viện
+# CNPN_QUANLYTIEMSACH 
 
 Đồ án Công nghệ phần mềm – Mã đề tài **LV23-038** – Nhóm 5 sinh viên – 8 tuần.
 
@@ -48,6 +48,8 @@ Website quản lý thư viện với nghiệp vụ trọng tâm là **phân quy�
 - GitHub ↔ Jira: ứng dụng GitHub for Jira, commit/nhánh/PR ghi mã `KAN-xx`
 - Hướng dẫn chi tiết: [docs/huong-dan-github-jira.md](docs/huong-dan-github-jira.md)
 - Lý do chọn đề tài: [docs/00-phan-tich-chon-de-tai.md](docs/00-phan-tich-chon-de-tai.md)
+- Tài liệu phân tích – thiết kế (khảo sát, SRS, use case, kiến trúc, ma trận quyền): [docs/analysis/README.md](docs/analysis/README.md)
+- Tài liệu kiểm thử (test plan, test case theo module, kết quả kiểm thử): [docs/testing/README.md](docs/testing/README.md)
 
 ## Kế hoạch 8 tuần
 
@@ -78,7 +80,7 @@ Website quản lý thư viện với nghiệp vụ trọng tâm là **phân quy�
 backend/    Spring Boot 3 (Java 21, Maven) – REST API, Spring Security Resource Server, Flyway
 frontend/   ReactJS (Vite, Ant Design, React Router, Axios, keycloak-js)
 infra/      docker-compose.yml: PostgreSQL 16 + Keycloak 26 (import realm thu-vien)
-docs/       Phân tích chọn đề tài, hướng dẫn GitHub + Jira
+docs/       Phân tích chọn đề tài, hướng dẫn GitHub + Jira, docs/analysis (SRS, use case, kiến trúc, ma trận quyền), docs/testing (kế hoạch và test case)
 jira/       Backlog dự phòng (đã có trên Jira, không import lại)
 tools/      Script tạo issue GitHub từ backlog
 .claude/    Skill quy trình làm việc cho Claude (kan-jira-github-workflow)

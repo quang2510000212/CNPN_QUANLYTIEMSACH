@@ -2,6 +2,8 @@
 
 Monorepo: `backend/` Spring Boot 3 (Java 21, Maven) · `frontend/` ReactJS (Vite) · `infra/` PostgreSQL + Keycloak (Docker Compose) · `docs/` tài liệu · `jira/` backlog dự phòng.
 
+**Mở phiên mới: đọc `memory.md` (trạng thái, bước tiếp theo) và `rule.md` (Opus 5.5 chỉ lên plan/review; Sonnet 5.5 subagent làm code và tác vụ nhẹ) trước khi làm gì.**
+
 **Mọi việc code trong repo này phải theo skill `kan-jira-github-workflow`** (`.claude/skills/kan-jira-github-workflow/SKILL.md`). Tóm tắt:
 
 - Làm theo ticket Jira project `KAN` (cloudId `579f71eb-f839-4ea9-8f52-247d526b98df`).

@@ -1,0 +1,108 @@
+# Triển khai production/VPS: PostgreSQL + Keycloak + Backend + Frontend (+ Mailpit tùy chọn).
+# Chuẩn bị: cp infra/.env.prod.example infra/.env   (xem docs/trien-khai.md), rồi:
+#   docker compose -f infra/docker-compose.prod.yml --env-file infra/.env up -d --build
+# Lưu ý: service "frontend" build từ frontend/Dockerfile (Vite build -> nginx cổng 80); các biến VITE_* nhúng lúc build qua build-arg.
+# Reverse proxy HTTPS (Caddy/Nginx) đặt phía trước và trỏ về các cổng 3000 (web), 8081 (API), 8080 (Keycloak).
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: thuvien
+      POSTGRES_USER: ${DB_USERNAME:-thuvien}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Phai dat DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/init-keycloak-db.sql:/docker-entrypoint-initdb.d/init-keycloak-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-thuvien} -d thuvien"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    restart: unless-stopped
+    # "start" = chế độ production (không phải start-dev); cần hostname và proxy headers khi đặt sau reverse proxy
+    command: ["start", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Phai dat KEYCLOAK_ADMIN_PASSWORD}
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: ${DB_USERNAME:-thuvien}
+      KC_DB_PASSWORD: ${DB_PASSWORD}
+      KC_HTTP_ENABLED: "true"
+      KC_HOSTNAME: ${KEYCLOAK_PUBLIC_URL:?Phai dat KEYCLOAK_PUBLIC_URL, vi du https://auth.example.com}
+      KC_PROXY_HEADERS: xforwarded
+      KC_HEALTH_ENABLED: "true"
+    volumes:
+      - ./keycloak/realm-thu-vien.json:/opt/keycloak/data/import/realm-thu-vien.json:ro
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/thuvien
+      DB_USERNAME: ${DB_USERNAME:-thuvien}
+      DB_PASSWORD: ${DB_PASSWORD}
+      # issuer phải khớp đúng URL công khai của Keycloak (trường iss trong token)
+      KEYCLOAK_ISSUER: ${KEYCLOAK_PUBLIC_URL}/realms/thu-vien
+      # backend gọi Admin API qua mạng nội bộ Docker
+      KEYCLOAK_URL: http://keycloak:8080
+      KEYCLOAK_ADMIN_CLIENT_SECRET: ${KEYCLOAK_ADMIN_CLIENT_SECRET:?Phai dat KEYCLOAK_ADMIN_CLIENT_SECRET}
+      CORS_ORIGINS: ${WEB_PUBLIC_URL:?Phai dat WEB_PUBLIC_URL, vi du https://thuvien.example.com}
+      MAIL_HOST: ${MAIL_HOST:-mailpit}
+      MAIL_PORT: ${MAIL_PORT:-1025}
+      MAIL_FROM: ${MAIL_FROM:-noreply@thuvien.local}
+      UPLOAD_DIR: /app/uploads
+    volumes:
+      - uploads:/app/uploads
+    ports:
+      - "8081:8081"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8081/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+  frontend:
+    # frontend/Dockerfile: build Vite rồi phục vụ bằng nginx cổng 80. Build-arg trùng tên ARG trong Dockerfile.
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: ${API_PUBLIC_URL:?Phai dat API_PUBLIC_URL, vi du https://api.example.com}
+        VITE_KEYCLOAK_URL: ${KEYCLOAK_PUBLIC_URL:?Phai dat KEYCLOAK_PUBLIC_URL, vi du https://auth.example.com}
+        VITE_KEYCLOAK_REALM: thu-vien
+        VITE_KEYCLOAK_CLIENT_ID: thuvien-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+  # Tùy chọn: hộp thư giả để thử gửi email. Bật bằng: docker compose ... --profile mail up -d
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    profiles: ["mail"]
+    ports:
+      - "8025:8025"
+
+volumes:
+  pgdata:
+  uploads:
