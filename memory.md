@@ -54,6 +54,7 @@ KAN-149 (hook `useAsync`, lint 0 warning, sửa lỗi vitest "window is not defi
 |---|---|
 | KAN-150 sửa lỗi backend khi build thật | chờ bật GitHub Actions / cho phép `repo.maven.apache.org` |
 | KAN-161 tag `v1.0.0` + release | sau khi CI pass |
+| KAN-162 `docker-compose.yml` gốc (1 lệnh `docker compose up -d --build`) | đã merge, chưa chạy thật (sandbox không có Docker daemon); để In Progress tới khi người dùng chạy thử OK |
 | Điền `[Tên SV]`, `[Tên GV]` | slide bìa/cuối, `docs/analysis/01-khao-sat.md` |
 
 **Không làm được từ phiên Claude** (để To Do, báo người dùng): KAN-54 bật Sprint + mời giảng viên, KAN-55 cài GitHub for Jira, KAN-71/72 Figma, KAN-148 manual test thật, KAN-151/153 deploy thật + smoke test (cần tài khoản), KAN-159 video, KAN-160 diễn tập. KAN-152 chỉ làm phần cấu hình build.
